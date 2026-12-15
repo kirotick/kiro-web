@@ -198,3 +198,16 @@
   .paper { padding: 22px 12px 18px; font-size: 11px; }
   .pp-item { grid-template-columns: 36px 1fr auto; gap: 7px; } .pp-item svg { width: 36px; height: 36px; }
 }
+/* Owner, 15 Dec 2026: "that print must print in the screen" — prints line by line like a thermal printer, holds, tears off, prints again */
+.paper { animation: paper-loop 11s linear .3s infinite; }
+@keyframes paper-loop {
+  0%   { transform: translateY(-101%); opacity: 1; animation-timing-function: steps(36, end); }
+  55%  { transform: translateY(0); opacity: 1; animation-timing-function: ease-in; }
+  88%  { transform: translateY(0); opacity: 1; animation-timing-function: ease-in; }
+  97%  { transform: translateY(14%); opacity: 0; }
+  100% { transform: translateY(-101%); opacity: 0; }
+}
+.printer-led { animation: led 11s linear .3s infinite; }
+@keyframes led { 0%, 55% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 56%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+.lead-hero.is-paused .paper, .lead-hero.is-paused .printer-led { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none; } }
