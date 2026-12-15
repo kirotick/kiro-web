@@ -1,7 +1,17 @@
-// Builds website v3 from web/src/v3 into web/site/assets/v3 and stamps file versions into index.html.
-//   node tools/build-v3.mjs          build (needs TypeScript: npx tsc or /opt/node-tools)
-//   node tools/build-v3.mjs --check  fail if the committed files are not what the sources produce (CI)
-// No outside packages are loaded by the website itself; TypeScript is only used here, at build time.
+// Builds website v3 from web/src/v3 into web/site.
+//   node tools/build-v3.mjs          build (TypeScript from node_modules/.bin/tsc, $TSC or /opt/node-tools)
+//   node tools/build-v3.mjs --check  fail if the committed files are not what the sources produce (CI runs this)
+//
+// What it does:
+//   1. CSS: the numbered files in web/src/v3/css joined into web/site/assets/v3/kiro.css (one request).
+//   2. JS: TypeScript (strict) compiled to web/site/assets/v3/js.
+//   3. Pages: every web/src/v3/pages/<name>.html becomes web/site/<name>.html =
+//        partials/head.html + partials/header.html + the page + partials/footer.html
+//      A page starts with a small header block:  <!-- title: … / description: … / theme: bill|kot|upi|gst / path: … -->
+//      "%%INCLUDE name%%" inserts partials/name.html. A JSON-LD <script> at the top of a page moves into <head>.
+//      The menu link for the current page gets aria-current="page".
+//   4. Version stamps (?v=<fingerprint>) so browsers fetch new files after every change.
+// The website itself loads no outside code; TypeScript is only used here, at build time.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -10,44 +20,71 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'web/src/v3');
-const out = path.join(root, 'web/site/assets/v3');
-const page = path.join(root, 'web/site/index.html');
+const site = path.join(root, 'web/site');
+const out = path.join(site, 'assets/v3');
 const check = process.argv.includes('--check');
+const read = (p) => fs.readFileSync(p, 'utf8');
+const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
 function tscBin() {
   for (const c of [process.env.TSC, path.join(root, 'node_modules/.bin/tsc'), '/opt/node-tools/node_modules/.bin/tsc']) if (c && fs.existsSync(c)) return c;
   return null;
 }
-const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
 
-// 1. CSS: the numbered files, in order, joined into one file (one request for the whole design system).
+// 1. CSS
 const cssFiles = fs.readdirSync(path.join(src, 'css')).filter((f) => f.endsWith('.css')).sort();
 const css = '/* KIRO website v3. Built from web/src/v3/css by tools/build-v3.mjs. Do not edit here. */\n' +
-  cssFiles.map((f) => `/* ---- ${f} ---- */\n` + fs.readFileSync(path.join(src, 'css', f), 'utf8').trim() + '\n').join('\n');
+  cssFiles.map((f) => `/* ---- ${f} ---- */\n` + read(path.join(src, 'css', f)).trim() + '\n').join('\n');
 
-// 2. JS: TypeScript compiled to plain ES modules (when the compiler is here); otherwise use the committed output.
+// 2. JS
 const jsDir = path.join(out, 'js');
 if (!check) {
   const tsc = tscBin();
   if (tsc) execFileSync(tsc, ['-p', path.join(src, 'tsconfig.json')], { stdio: 'inherit' });
   else console.log('TypeScript not found: keeping the committed JavaScript.');
 }
-const jsAll = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort().map((f) => fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
-
-// 3. Version stamps, so browsers and Netlify's cache fetch new files after every change.
+const jsAll = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort().map((f) => read(path.join(jsDir, f))).join('\n');
 const cssHash = hash(css), jsHash = hash(jsAll);
-const html = fs.readFileSync(page, 'utf8')
-  .replace(/kiro\.css\?v=[^"]+"/, `kiro.css?v=${cssHash}"`)
-  .replace(/(js\/[a-z]+\.js)\?v=[^"]+"/g, `$1?v=${jsHash}"`);
 
+// 3. Pages
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const partial = (name) => read(path.join(src, 'partials', name + '.html'));
+function buildPage(file) {
+  let body = read(path.join(src, 'pages', file));
+  const fm = body.match(/^<!--\n([\s\S]*?)\n-->\n/);
+  if (!fm) throw new Error(file + ': missing the <!-- title / description / theme / path --> block');
+  const meta = Object.fromEntries(fm[1].split('\n').map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+  for (const k of ['title', 'description', 'theme']) if (!meta[k]) throw new Error(`${file}: "${k}" is missing`);
+  if (!['bill', 'kot', 'upi', 'gst'].includes(meta.theme)) throw new Error(`${file}: theme must be bill, kot, upi or gst`);
+  body = body.slice(fm[0].length);
+  let jsonld = '';
+  const ld = body.match(/^<script type="application\/ld\+json">[\s\S]*?<\/script>\n/);
+  if (ld) { jsonld = ld[0]; body = body.slice(ld[0].length); }
+  body = body.replace(/^[ \t]*%%INCLUDE ([a-z-]+)%%\n?/gm, (_, n) => partial(n));
+  if (/%%|@@/.test(body)) throw new Error(file + ': an unknown %%placeholder%% is left');
+  const pagePath = meta.path || '';
+  const head = partial('head').replace(/%%TITLE%%/g, esc(meta.title)).replace(/%%DESC%%/g, esc(meta.description))
+    .replace('%%PATH%%', pagePath).replace('%%JSONLD%%', jsonld)
+    .replace('@@CSSHASH@@', cssHash).replace(/@@JSHASH@@/g, jsHash);
+  let header = partial('header').replace('%%THEME%%', meta.theme);
+  const navHref = pagePath || 'index.html';
+  header = header.replace(new RegExp(`(<a href="${navHref.replace('.', '\\.')}")>`), '$1 aria-current="page">');
+  const html = head + header + '\n' + body + '\n' + partial('footer');
+  if (/%%|@@/.test(html)) throw new Error(file + ': a placeholder was not filled');
+  return html;
+}
+const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html')).sort();
+const built = Object.fromEntries(pages.map((f) => [f, buildPage(f)]));
+
+// 4. Write or check
 if (check) {
   const bad = [];
-  if (fs.readFileSync(path.join(out, 'kiro.css'), 'utf8') !== css) bad.push('assets/v3/kiro.css');
-  if (fs.readFileSync(page, 'utf8') !== html) bad.push('index.html version stamps');
+  if (read(path.join(out, 'kiro.css')) !== css) bad.push('assets/v3/kiro.css');
+  for (const [f, html] of Object.entries(built)) if (!fs.existsSync(path.join(site, f)) || read(path.join(site, f)) !== html) bad.push(f);
   if (bad.length) { console.error('Out of date, run node tools/build-v3.mjs: ' + bad.join(', ')); process.exit(1); }
-  console.log('Website v3 build is up to date.');
+  console.log(`Website v3 build is up to date (${pages.length} pages).`);
 } else {
   fs.writeFileSync(path.join(out, 'kiro.css'), css);
-  fs.writeFileSync(page, html);
-  console.log(`Built: kiro.css (${(css.length / 1024).toFixed(1)} KB, v=${cssHash}), js v=${jsHash}`);
+  for (const [f, html] of Object.entries(built)) fs.writeFileSync(path.join(site, f), html);
+  console.log(`Built ${pages.length} pages, kiro.css ${(css.length / 1024).toFixed(1)} KB (v=${cssHash}), js v=${jsHash}`);
 }

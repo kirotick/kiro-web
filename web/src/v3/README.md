@@ -2,6 +2,8 @@
 
 ```
 web/src/v3/
+  pages/*.html          one file per page (Home, Pricing, Features, Downloads, Blog, Marketplace, Contact, Sign in)
+  partials/             head, header, footer and plans: shared by every page, edited once
   css/00-tokens.css     colours, type scale, spacing: the design system (edit here first)
   css/10-base.css       resets, focus ring, reduced motion
   css/20-buttons.css    the two button kinds
@@ -11,6 +13,7 @@ web/src/v3/
   css/60-sections.css   "four jobs" cards, the numbers band, FAQ
   css/70-pricing.css    plans (same prices as claude/PLANS-2026-11.md)
   css/80-footer.css     footer
+  css/90-pages.css      inner pages: page hero, tables, downloads, blog, contact form, sign-in tabs
   ts/money.ts           paise-only money and GST (5% = 2.5% CGST + 2.5% SGST), lakh formatting
   ts/slides.ts          the four hero slides (words and sample bills)
   ts/receipt.ts         draws the bill with textContent only (no innerHTML)
@@ -18,11 +21,14 @@ web/src/v3/
   ts/hero.ts            slide picker: auto-turn, pause, keyboard, screen-reader announcements
   ts/nav.ts             phone menu
   ts/faq.ts             questions: one answer open at a time
+  ts/forms.ts           contact form: plain-word checks, cleaned answers, opens WhatsApp
+  ts/filters.ts         blog topic buttons
+  ts/tabs.ts            sign-in tabs
   ts/main.ts            starts each part separately so one fault never blanks the page
 ```
 
 Build: `node tools/build-v3.mjs` (TypeScript strict → `web/site/assets/v3/js`, CSS joined → `web/site/assets/v3/kiro.css`,
-version stamps written into `web/site/index.html`). CI runs `node tools/build-v3.mjs --check`.
+pages assembled into `web/site/*.html` with version stamps). CI runs `node tools/build-v3.mjs --check`.
 
-Rules: no inline scripts or styles on the home page (it runs under a strict Content-Security-Policy, see netlify.toml),
+Rules: no inline scripts or styles on any page (it runs under a strict Content-Security-Policy, see netlify.toml),
 all text in the HTML (works without JavaScript, readable by search engines), every colour pair WCAG AA.

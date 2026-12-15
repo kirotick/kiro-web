@@ -1,12 +1,12 @@
 /* Hero: colours per slide. Text/background pairs checked for WCAG AA (see tools/check-v3.mjs). */
 [data-theme="bill"] { --bg: var(--forest); --bg2: #0A2A1E; --fg: #ECFBF2; --fg-soft: #BFE9D0; --accent: var(--mint); --on-accent: #062014;
-  --word: #1E6B48; --dev-a: #6EF5AB; --dev-b: #1BAF62; --dev-edge: #0E7A43; --key: #F2FFF7; --screen: #062014; --logo: #ECFBF2; --focus: var(--mint); }
+  --word: #1E6B48; --dev-a: #6EF5AB; --dev-b: #1BAF62; --dev-edge: #0E7A43; --key: #F2FFF7; --screen: #062014; --focus: var(--mint); }
 [data-theme="kot"] { --bg: var(--violet); --bg2: #1D0B57; --fg: #F7F0FF; --fg-soft: #DCCBFF; --accent: var(--pink); --on-accent: #2A0420;
-  --word: #4B2BB0; --dev-a: #FF8FCF; --dev-b: #E0368F; --dev-edge: #A71C66; --key: #FFF2FA; --screen: #22062F; --logo: #F7F0FF; --focus: var(--pink); }
+  --word: #4B2BB0; --dev-a: #FF8FCF; --dev-b: #E0368F; --dev-edge: #A71C66; --key: #FFF2FA; --screen: #22062F; --focus: var(--pink); }
 [data-theme="upi"] { --bg: var(--sky); --bg2: #C6D7FF; --fg: #0B1A4A; --fg-soft: #2E3F73; --accent: var(--cobalt); --on-accent: #FFFFFF;
-  --word: #B3C8FF; --dev-a: #4E74FF; --dev-b: #1A35B8; --dev-edge: #12267F; --key: #EEF2FF; --screen: #07123A; --logo: var(--kiro-red); --focus: var(--cobalt); }
+  --word: #B3C8FF; --dev-a: #4E74FF; --dev-b: #1A35B8; --dev-edge: #12267F; --key: #EEF2FF; --screen: #07123A; --focus: var(--cobalt); }
 [data-theme="gst"] { --bg: var(--chai); --bg2: #2A1408; --fg: #FFF4E6; --fg-soft: #F2D3AE; --accent: var(--saffron); --on-accent: #2A1408;
-  --word: #6A3A16; --dev-a: #FFC061; --dev-b: #F08A0C; --dev-edge: #B35F00; --key: #FFF7EC; --screen: #2A1408; --logo: #FFF4E6; --focus: var(--saffron); }
+  --word: #6A3A16; --dev-a: #FFC061; --dev-b: #F08A0C; --dev-edge: #B35F00; --key: #FFF7EC; --screen: #2A1408; --focus: var(--saffron); }
 
 .hero {
   position: relative; overflow: hidden; isolation: isolate;

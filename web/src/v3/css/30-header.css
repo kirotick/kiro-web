@@ -5,8 +5,9 @@
 }
 .head-bar { display: flex; align-items: center; gap: var(--s-3); min-height: 84px; }
 .logo { display: inline-flex; align-items: center; text-decoration: none; }
-.logo svg { height: 30px; width: auto; }
-.logo-word { fill: var(--logo, var(--kiro-red)); transition: fill .5s var(--ease); }
+/* The KIRO logo is the same image as in the POS app (red wordmark). On dark slides it sits on a small white tile so it stays readable. */
+.logo img { display: block; height: 30px; width: auto; }
+.logo { padding: 8px 12px; border-radius: 12px; background: var(--logo-tile, #FFFFFF); }
 .nav { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
 .nav-links { display: flex; gap: .3rem; }
 .nav-links a {
@@ -34,4 +35,3 @@
   .nav-links a { font-size: var(--t-1); min-height: 52px; }
   .nav-actions .btn { flex: 1; }
 }
-.logo-dot { fill: var(--accent, var(--mint)); transition: fill .5s var(--ease); }

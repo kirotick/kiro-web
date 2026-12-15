@@ -1,0 +1,34 @@
+<!--
+title: Sign in to KIRO
+description: Shop owners and staff sign in inside the KIRO app, with a PIN on the shop's device or with email and password.
+theme: bill
+path: login.html
+-->
+<main id="main">
+  <section class="page-hero" data-theme="bill">
+    <div class="page-word" aria-hidden="true">PIN</div>
+    <div class="wrap">
+      <h1 class="page-title">Sign in <span class="serif">to KIRO.</span></h1>
+      <p class="page-lead">You sign in inside the KIRO app itself. Choose how your shop signs in to see what to keep ready.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-title">
+    <div class="wrap narrow">
+      <h2 class="sr-only" id="how-title">How you sign in</h2>
+      <div class="tabs" role="tablist" aria-label="How you sign in" data-tabs>
+        <button type="button" role="tab" id="t-pin" aria-controls="p-pin" aria-selected="true">PIN on the shop's device</button>
+        <button type="button" role="tab" id="t-email" aria-controls="p-email" aria-selected="false" tabindex="-1">Email and password</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="p-pin" aria-labelledby="t-pin">
+        <p>Each person has their own 4 to 6 digit PIN on the shop's phone, tablet or computer. Open KIRO, tap your name, and type your PIN. After 5 wrong tries the screen waits before letting anyone try again.</p>
+        <a class="btn btn-solid" href="app/">Open KIRO</a>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="p-email" aria-labelledby="t-email" hidden>
+        <p>Owners who connected their shop online (Settings → Business → Online payments) sign in with the email and password they chose. Forgot it? Message us on WhatsApp from your registered number and we will send a reset link to your email.</p>
+        <a class="btn btn-solid" href="app/">Open KIRO</a>
+      </div>
+      <p class="note">KIRO never asks for your password on WhatsApp or by phone.</p>
+    </div>
+  </section>
+</main>
