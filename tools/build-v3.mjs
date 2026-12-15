@@ -79,6 +79,7 @@ function buildPage(file) {
   body = body.replace(/^[ \t]*%%INCLUDE ([a-z-]+)%%\n?/gm, (_, n) => partial(n));
   body = body.replace('%%PAGEART%%', pageArt(meta.art));
   body = body.replace('%%COUNTRIES%%', () => countryCards());
+  body = body.replace('%%LHPEOPLE%%', () => countries.map((c, i) => `<li><a href="${c.slug}.html">${portrait(c, 'lh-person', i > 2)}</a></li>`).join(''));
   body = body.replace('%%LHFLAGS%%', () => countries.map((c) => `<li><a href="${c.slug}.html"><span aria-hidden="true">${c.flag}</span> ${esc(c.code === 'GB' ? 'UK' : c.code === 'US' ? 'US' : c.code === 'AE' ? 'UAE' : c.name)}</a></li>`).join(''));
   body = body.replace('%%STAMPS%%', () => types.map((t, i) => stamp(t.art, esc(t.short), esc(t.stamp), t.slug + '.html', i % 2 ? 'r' : 'l')).join('\n        '));
   if (/%%|@@/.test(body)) throw new Error(file + ': an unknown %%placeholder%% is left');
