@@ -115,3 +115,17 @@
   .lh-kicker { font-size: .8rem; letter-spacing: .22em; }
   .lh-title { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 3.4rem); }
 }
+/* Six countries, right under the promise (owner, 15 Dec 2026: "in starting it must mention that") */
+.lh-flags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: var(--s-2); }
+.lh-flags a { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 0 .8rem; border-radius: var(--r-pill);
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #FFFFFF; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.lh-flags a:hover { background: rgba(255,255,255,.26); }
+.lh-flags a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+.lh-title { max-width: 16ch; }
+@media (max-width: 959px) {
+  .lh-flags { gap: .35rem; }
+  .lh-flags a { min-height: 32px; padding: 0 .6rem; font-size: .8rem; }
+  .lh-title { font-size: clamp(2rem, 1.2rem + 4.2vw, 3.2rem); }
+}
+@media (min-width: 960px) { .lh-title { font-size: clamp(2.6rem, 1.2rem + 3vw, 4.4rem); max-width: 12ch; } }
+@media (max-width: 959px) { .lh-devices { width: min(56vw, 25svh, 260px); margin: 0 0 var(--s-2); } }
