@@ -111,6 +111,7 @@ for (const t of types) {
 // Country pages (India, UAE, UK, US, Canada, Australia) come from data/countries.json + partials/country.html.
 // Prices: owner decision 15 Dec 2026 ("Higher local price"). Settings match the app's COUNTRY table.
 const countries = JSON.parse(read(path.join(src, 'data/countries.json')));
+const portrait = (c, cls, lazy) => `<picture class="${cls}"><source srcset="assets/v3/people/${c.slug}.webp" type="image/webp"><img src="assets/v3/people/${c.slug}.jpg" width="560" height="630" alt="${esc(c.portraitAlt)}"${lazy ? ' loading="lazy"' : ''}></picture>`;
 const TICK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
 function plansFor(c) {
   const li = (x) => `<li>${TICK}${esc(x)}</li>`;
@@ -123,18 +124,19 @@ function plansFor(c) {
   ].join('\n') + '\n      </div>';
 }
 for (const c of countries) {
-  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
+  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn', 'portraitAlt']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
   if (!/^[a-z-]+$/.test(c.slug)) throw new Error('bad slug ' + c.slug);
   const links = countries.map((o) => `<li><a href="${o.slug}.html"${o.slug === c.slug ? ' aria-current="page"' : ''}>${o.flag} ${esc(o.name)}</a></li>`).join('');
   const payNote = c.code === 'IN' ? '' : 'Paying from outside India? <a href="contact.html">Talk to us</a> and we will set up your yearly plan.';
   const body = partial('country').replaceAll('%%THEME%%', c.theme).replaceAll('%%WORD%%', esc(c.word)).replaceAll('%%FLAG%%', c.flag)
     .replaceAll('%%NAME%%', esc(c.name)).replace('%%LEAD%%', esc(c.lead)).replace('%%TAIL%%', esc(c.tail)).replace('%%INTRO%%', esc(c.intro))
     .replace('%%COUNTRYLINKS%%', links).replaceAll('%%MONEY%%', esc(c.money)).replace('%%TAX%%', esc(c.tax)).replace('%%BILL%%', esc(c.bill))
-    .replace('%%PAY%%', esc(c.pay)).replace('%%PRICEIN%%', esc(c.priceIn)).replace('%%PLANS%%', plansFor(c)).replace('%%PRICENOTE%%', esc(c.priceNote)).replace('%%PAYNOTE%%', payNote);
+    .replace('%%PAY%%', esc(c.pay)).replace('%%PRICEIN%%', esc(c.priceIn)).replace('%%PORTRAIT%%', portrait(c, 'page-portrait', false)).replace('%%PLANS%%', plansFor(c)).replace('%%PRICENOTE%%', esc(c.priceNote)).replace('%%PAYNOTE%%', payNote);
   virtual[c.slug + '.html'] = `<!--\ntitle: KIRO in ${c.name}: billing, ${c.tax.split(/[ ,:·]/)[0]} and prices in ${c.money}\ndescription: ${c.intro}\ntheme: ${c.theme}\npath: ${c.slug}.html\n-->\n` + body;
 }
 function countryCards() {
   return countries.map((c) => `        <li><a class="country" href="${c.slug}.html">
+          ${portrait(c, 'country-pic', true).replace(/alt="[^"]*"/, 'alt=""')}
           <span class="country-flag" aria-hidden="true">${c.flag}</span>
           <h3 class="country-name">${esc(c.name)}</h3>
           <dl class="country-facts"><div><dt>Money</dt><dd>${esc(c.money)}</dd></div><div><dt>Tax</dt><dd>${esc(c.tax)}</dd></div><div><dt>Basic</dt><dd>${esc(c.basic)} a year</dd></div></dl>

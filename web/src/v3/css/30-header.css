@@ -60,3 +60,6 @@
   .sticky-cta { transition: transform .25s var(--ease), opacity .25s var(--ease); }
   .sticky-cta.is-away { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
+/* Keep every header link on one line on small laptops and tablets */
+.nav-links a, .nav-actions a { white-space: nowrap; }
+@media (min-width: 960px) and (max-width: 1099px) { .nav { gap: var(--s-2); } .nav-links { gap: 0; } .nav-links a { padding-inline: .5rem; font-size: .9rem; } }

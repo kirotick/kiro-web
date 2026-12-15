@@ -20,7 +20,8 @@
     "custom": "₹24,999",
     "outlet": "₹7,999",
     "priceNote": "Prices include 18% GST. One payment a year per business.",
-    "priceIn": "rupees"
+    "priceIn": "rupees",
+    "portraitAlt": "Drawing of a smiling chef in a white cap with a KIRO bill: dosa x2 180, chai x3 90, total 270 rupees, paid."
   },
   {
     "slug": "uae",
@@ -43,7 +44,8 @@
     "custom": "AED 2,599",
     "outlet": "AED 849",
     "priceNote": "Prices are before any local taxes. One payment a year per business.",
-    "priceIn": "dirhams"
+    "priceIn": "dirhams",
+    "portraitAlt": "Drawing of a smiling café owner with gold hoop earrings beside a KIRO card machine showing AED 48.00 approved."
   },
   {
     "slug": "uk",
@@ -66,7 +68,8 @@
     "custom": "£549",
     "outlet": "£179",
     "priceNote": "Prices are before any local taxes. One payment a year per business.",
-    "priceIn": "pounds"
+    "priceIn": "pounds",
+    "portraitAlt": "Drawing of a smiling café owner with a red beard and round glasses beside a KIRO VAT receipt for £12.40."
   },
   {
     "slug": "usa",
@@ -89,7 +92,8 @@
     "custom": "$699",
     "outlet": "$229",
     "priceNote": "Prices are before any local taxes. One payment a year per business.",
-    "priceIn": "US dollars"
+    "priceIn": "US dollars",
+    "portraitAlt": "Drawing of a smiling diner owner with curly hair beside a KIRO receipt: burger, shake and tax, total $18.75, paid."
   },
   {
     "slug": "canada",
@@ -112,7 +116,8 @@
     "custom": "CA$949",
     "outlet": "CA$299",
     "priceNote": "Prices are before any local taxes. One payment a year per business.",
-    "priceIn": "Canadian dollars"
+    "priceIn": "Canadian dollars",
+    "portraitAlt": "Drawing of a smiling barista in a red knit hat beside a KIRO card machine showing CA$6.25 approved."
   },
   {
     "slug": "australia",
@@ -135,6 +140,7 @@
     "custom": "A$1,049",
     "outlet": "A$339",
     "priceNote": "Prices are before any local taxes. One payment a year per business.",
-    "priceIn": "Australian dollars"
+    "priceIn": "Australian dollars",
+    "portraitAlt": "Drawing of a smiling café owner with a blonde bob beside a KIRO card machine showing A$9.50 approved."
   }
 ]

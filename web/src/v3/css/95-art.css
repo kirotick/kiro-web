@@ -78,3 +78,16 @@ a.country { display: block; text-decoration: none; transition: transform .2s var
 a.country:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #1A1410; }
 a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .country-go { display: inline-block; margin-top: .9rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Six original flat portraits, one per country (owner's flat-illustration reference, 15 Dec 2026) */
+.page-portrait { position: absolute; right: 0; top: 50%; width: 270px; transform: translateY(-50%) rotate(3deg); }
+.page-portrait img, .country-pic img { display: block; width: 100%; height: auto; }
+.page-portrait img { border-radius: 22px; box-shadow: 0 0 0 6px #FBF4E6, 0 30px 60px rgba(0,0,0,.45); }
+.page-hero:has(.page-portrait) .page-title, .page-hero:has(.page-portrait) .page-lead { max-width: min(100%, 40rem); }
+@media (max-width: 1099px) { .page-hero:has(.page-portrait) .page-title, .page-hero:has(.page-portrait) .page-lead { max-width: calc(100% - 300px); } }
+@media (max-width: 859px) {
+  .page-portrait { position: relative; top: auto; right: auto; display: block; width: 190px; margin-top: var(--s-4); transform: rotate(-3deg); }
+  .page-hero:has(.page-portrait) .page-title, .page-hero:has(.page-portrait) .page-lead { max-width: none; }
+}
+.country-pic { display: block; margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) var(--s-2); }
+.country-pic img { aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 18%; border-radius: 17px 17px 0 0; border-bottom: 2.5px solid #1A1410; }
