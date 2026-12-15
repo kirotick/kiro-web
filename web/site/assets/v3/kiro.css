@@ -632,3 +632,62 @@ input, textarea { caret-color: currentColor; }
 .checks h3 { font-size: var(--t-1); }
 .checks p { margin-top: .3rem; color: var(--ink-soft); }
 .split-cta { margin-top: var(--s-3); }
+
+/* ---- 95-art.css ---- */
+/* ---- KIRO art (owner's references, 15 Dec 2026): postage stamps, a mosaic band and one-object pictures ---- */
+:root { --folk-cream: #FBF4E6; --folk-teal: #1F9E8F; --folk-saffron: #E8622C; --folk-mustard: #E8A33A; --folk-red: #B8341B;
+  --folk-wine: #7A1212; --folk-pink: #D9707E; --folk-purple: #5B4BB7; --folk-green: #2E7D4F; }
+
+/* Stamp: cream paper with punched edges (CSS mask), a drawing, and a caption */
+.stamp { display: block; filter: drop-shadow(0 14px 18px rgba(30, 15, 5, .28)); transition: transform .25s var(--ease); }
+.stamp-paper {
+  display: grid; gap: 10px; padding: 16px 16px 14px; background: var(--folk-cream); color: #2A1A12;
+  -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - 16px) calc(100% - 16px) no-repeat, radial-gradient(circle 5.5px, #0000 96%, #000) -8px -8px / 16px 16px;
+          mask: linear-gradient(#000 0 0) center / calc(100% - 16px) calc(100% - 16px) no-repeat, radial-gradient(circle 5.5px, #0000 96%, #000) -8px -8px / 16px 16px;
+}
+.stamp-paper svg { display: block; width: 100%; height: auto; border-radius: 6px; }
+.stamp-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stamp-name { font-weight: 800; font-size: 1.02rem; letter-spacing: .04em; text-transform: uppercase; }
+.stamp-val { padding: .2rem .55rem; border-radius: 6px; background: #2A1A12; color: var(--folk-cream); font-weight: 800; font-size: .82rem; white-space: nowrap; }
+.stamp-tilt-l { transform: rotate(-2.5deg); }
+.stamp-tilt-r { transform: rotate(2deg); }
+a.stamp:hover, a.stamp:focus-visible { transform: rotate(0) translateY(-4px); }
+a.stamp { text-decoration: none; color: inherit; }
+a.stamp:focus-visible { outline: none; }
+a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offset: -12px; }
+
+/* Business types as a wall of stamps (Home) */
+.stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); margin-top: var(--s-5); }
+@media (max-width: 899px) { .stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-3); } }
+@media (max-width: 459px) { .stamps { gap: var(--s-3) var(--s-2); } .stamp-paper { padding: 13px 13px 11px; gap: 8px; } .stamp-name { font-size: .86rem; } .stamp-val { font-size: .72rem; } }
+
+/* Stamp in a page's first screen (computers and tablets) */
+.page-hero .wrap { position: relative; }
+.page-art { position: absolute; right: 0; top: 50%; width: 260px; transform: translateY(-50%) rotate(4deg); }
+@media (max-width: 859px) { .page-art { position: relative; top: auto; right: auto; width: 170px; margin-top: var(--s-4); transform: rotate(-3deg); } }
+.page-hero:has(.page-art) .page-word { opacity: .5; }
+
+/* One object on a bold colour (Pricing): a single printed bill with a long shadow */
+.page-hero.hero-object { background: #1D3FD6; }
+.hero-object .page-word { color: #2A4FE0; }
+.page-object { position: absolute; right: 4vw; top: 50%; width: 220px; transform: translateY(-50%) rotate(-8deg); filter: drop-shadow(-26px 28px 0 rgba(8, 20, 90, .35)); }
+.page-object svg { display: block; width: 100%; height: auto; }
+@media (max-width: 859px) { .page-object { position: relative; right: auto; top: auto; width: 150px; margin-top: var(--s-4); transform: rotate(-8deg); } }
+
+/* Mosaic band: drawings and KIRO's own words, tile by tile */
+.mosaic-sec { padding-block: 0; background: #2A1A12; }
+.mosaic { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tile { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 10%; overflow: hidden; text-align: center; }
+.tile svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile b { position: relative; font-size: clamp(1rem, .6rem + 1.4vw, 1.7rem); line-height: 1.05; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+.tile-round b { display: grid; place-items: center; width: 82%; aspect-ratio: 1; border-radius: 50%; background: var(--folk-cream); color: #2A1A12; padding: 8%; }
+.t-teal { background: var(--folk-teal); color: #2A1A12; } .t-saffron { background: var(--folk-saffron); color: #2A1A12; }
+.t-mustard { background: var(--folk-mustard); color: #2A1A12; } .t-wine { background: var(--folk-wine); color: var(--folk-cream); }
+.t-pink { background: var(--folk-pink); color: #2A1A12; } .t-purple { background: var(--folk-purple); color: var(--folk-cream); }
+.t-green { background: var(--folk-green); color: var(--folk-cream); }
+@media (max-width: 759px) { .mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.types-lead { margin-top: var(--s-1); color: var(--ink-soft); font-size: var(--t-1); }
+.hero-object { --accent: #FFE27A; --fg-soft: #FFFFFF; }
+/* Tilted stamps must never push a small phone sideways */
+#types, .page-hero { overflow-x: clip; }
+@media (max-width: 459px) { .stamp-tilt-l { transform: rotate(-1.5deg); } .stamp-tilt-r { transform: rotate(1.2deg); } }

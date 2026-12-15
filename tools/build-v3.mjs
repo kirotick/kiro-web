@@ -44,9 +44,25 @@ if (!check) {
   else console.log('TypeScript not found: keeping the committed JavaScript.');
 }
 const jsAll = fs.readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort().map((f) => read(path.join(jsDir, f))).join('\n');
+const art = read(path.join(src, 'art/art.svg'));
 const cssHash = hash(css), jsHash = hash(jsAll);
 
 // 3. Pages
+// Stamps and one-object pictures from web/src/v3/art/art.svg (copied to assets/v3/art.svg).
+const ART_IDS = ['biryani', 'chai', 'bar', 'laddu', 'delivery', 'dosa', 'receipt', 'ticket', 'phone', 'book', 'basket', 'chat', 'lock'];
+function stamp(id, name, value, href, tilt) {
+  if (!ART_IDS.includes(id)) throw new Error('unknown art: ' + id);
+  const tag = href ? 'a' : 'div';
+  const link = href ? ` href="${href}"` : ' aria-hidden="true"';
+  return `<${tag} class="stamp stamp-tilt-${tilt || 'l'}"${link}><span class="stamp-paper"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="assets/v3/art.svg#${id}"/></svg>` +
+    `<span class="stamp-cap"><span class="stamp-name">${name}</span><span class="stamp-val">${value}</span></span></span></${tag}>`;
+}
+function pageArt(spec) {
+  if (!spec) return '';
+  const [id, name, value] = spec.split('|').map((x) => x.trim());
+  if (id === 'receipt') return '<div class="page-object" aria-hidden="true"><svg viewBox="0 0 200 260"><use href="assets/v3/art.svg#receipt"/></svg></div>';
+  return '<div class="page-art">' + stamp(id, name, value, null, 'r') + '</div>';
+}
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const partial = (name) => read(path.join(src, 'partials', name + '.html'));
 function buildPage(file) {
@@ -61,6 +77,8 @@ function buildPage(file) {
   const ld = body.match(/^<script type="application\/ld\+json">[\s\S]*?<\/script>\n/);
   if (ld) { jsonld = ld[0]; body = body.slice(ld[0].length); }
   body = body.replace(/^[ \t]*%%INCLUDE ([a-z-]+)%%\n?/gm, (_, n) => partial(n));
+  body = body.replace('%%PAGEART%%', pageArt(meta.art));
+  body = body.replace('%%STAMPS%%', () => types.map((t, i) => stamp(t.art, esc(t.short), esc(t.stamp), t.slug + '.html', i % 2 ? 'r' : 'l')).join('\n        '));
   if (/%%|@@/.test(body)) throw new Error(file + ': an unknown %%placeholder%% is left');
   const pagePath = meta.path || '';
   const head = partial('head').replace(/%%TITLE%%/g, esc(meta.title)).replace(/%%DESC%%/g, esc(meta.description))
@@ -77,7 +95,7 @@ function buildPage(file) {
 const virtual = {};
 const types = JSON.parse(read(path.join(src, 'data/business-types.json')));
 for (const t of types) {
-  for (const k of ['slug', 'name', 'theme', 'word', 'lead', 'tail', 'intro', 'points', 'plan']) if (!t[k]) throw new Error(`business type ${t.slug || '?'}: "${k}" is missing`);
+  for (const k of ['slug', 'name', 'short', 'art', 'stamp', 'theme', 'word', 'lead', 'tail', 'intro', 'points', 'plan']) if (!t[k]) throw new Error(`business type ${t.slug || '?'}: "${k}" is missing`);
   if (!/^[a-z-]+$/.test(t.slug)) throw new Error('bad slug ' + t.slug);
   const links = types.map((o) => `<li><a href="${o.slug}.html"${o.slug === t.slug ? ' aria-current="page"' : ''}>${esc(o.name)}</a></li>`).join('');
   const points = t.points.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('');
@@ -85,7 +103,7 @@ for (const t of types) {
     .replace('%%TAIL%%', esc(t.tail)).replace('%%INTRO%%', esc(t.intro)).replace('%%NAME%%', esc(t.name))
     .replace('%%NAMELOWER%%', esc(t.name.toLowerCase().replace(/^café$/, 'cafés').replace(/^restaurant$/, 'restaurants')))
     .replace('%%TYPELINKS%%', links).replace('%%POINTS%%', points).replace('%%PLAN%%', esc(t.plan));
-  virtual[t.slug + '.html'] = `<!--\ntitle: KIRO for ${t.name.toLowerCase()}: billing, kitchen tickets and GST\ndescription: ${t.intro}\ntheme: ${t.theme}\npath: ${t.slug}.html\n-->\n` + body;
+  virtual[t.slug + '.html'] = `<!--\ntitle: KIRO for ${t.name.toLowerCase()}: billing, kitchen tickets and GST\ndescription: ${t.intro}\ntheme: ${t.theme}\npath: ${t.slug}.html\nart: ${t.art} | ${t.short} | ${t.stamp}\n-->\n` + body;
 }
 const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html')).sort().concat(Object.keys(virtual).sort());
 const built = Object.fromEntries(pages.map((f) => [f, buildPage(f)]));
@@ -94,11 +112,13 @@ const built = Object.fromEntries(pages.map((f) => [f, buildPage(f)]));
 if (check) {
   const bad = [];
   if (read(path.join(out, 'kiro.css')) !== css) bad.push('assets/v3/kiro.css');
+  if (!fs.existsSync(path.join(out, 'art.svg')) || read(path.join(out, 'art.svg')) !== art) bad.push('assets/v3/art.svg');
   for (const [f, html] of Object.entries(built)) if (!fs.existsSync(path.join(site, f)) || read(path.join(site, f)) !== html) bad.push(f);
   if (bad.length) { console.error('Out of date, run node tools/build-v3.mjs: ' + bad.join(', ')); process.exit(1); }
   console.log(`Website v3 build is up to date (${pages.length} pages).`);
 } else {
   fs.writeFileSync(path.join(out, 'kiro.css'), css);
+  fs.writeFileSync(path.join(out, 'art.svg'), art);
   for (const [f, html] of Object.entries(built)) fs.writeFileSync(path.join(site, f), html);
   console.log(`Built ${pages.length} pages, kiro.css ${(css.length / 1024).toFixed(1)} KB (v=${cssHash}), js v=${jsHash}`);
 }
