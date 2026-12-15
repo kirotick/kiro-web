@@ -295,7 +295,7 @@ input, textarea { caret-color: currentColor; }
 .lh-people a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 5px; }
 .lh-person img { display: block; width: 100%; height: auto; }
 .lh-accent { color: var(--red-soft); }
-@media (min-width: 960px) { .lh-copy { padding-right: min(46vw, 620px); } .lh-title { max-width: 13ch; font-size: clamp(2.4rem, 1rem + 3vw, 4.2rem); } }
+@media (min-width: 960px) { .lh-title { max-width: 14ch; font-size: clamp(2.8rem, 1.2rem + 3.6vw, 5.2rem); } }
 @media (max-width: 959px) {
   .lh-devices { width: min(86vw, 360px); }
   .lh-people { position: relative; right: auto; top: auto; transform: rotate(-2deg); width: 100%; gap: 9px; }
