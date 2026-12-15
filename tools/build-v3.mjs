@@ -135,7 +135,7 @@ for (const c of countries) {
   virtual[c.slug + '.html'] = `<!--\ntitle: KIRO in ${c.name}: billing, ${c.tax.split(/[ ,:·]/)[0]} and prices in ${c.money}\ndescription: ${c.intro}\ntheme: ${c.theme}\npath: ${c.slug}.html\n-->\n` + body;
 }
 function countryCards() {
-  return countries.map((c) => `        <li><a class="country" href="${c.slug}.html">
+  return countries.map((c) => `        <li><a class="country country-${c.slug}" href="${c.slug}.html">
           ${portrait(c, 'country-pic', true).replace(/alt="[^"]*"/, 'alt=""')}
           <span class="country-flag" aria-hidden="true">${c.flag}</span>
           <h3 class="country-name">${esc(c.name)}</h3>
