@@ -291,6 +291,22 @@ input, textarea { caret-color: currentColor; }
 .stat span { display: block; margin-top: .6rem; color: #BFE9D0; max-width: 22ch; }
 @media (max-width: 759px) { .stats { grid-template-columns: 1fr; } }
 
+
+/* FAQ: one answer open at a time. Without JavaScript every answer stays visible. */
+.faq-wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--s-5); align-items: start; }
+.faq-list { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item h3 { font-size: var(--t-1); }
+.faq-q {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--s-2);
+  min-height: 64px; padding: var(--s-2) 0; border: 0; background: none; text-align: left; font-weight: 700; cursor: pointer;
+}
+.faq-q svg { flex: none; width: 22px; height: 22px; transition: transform .25s var(--ease); }
+.faq-q[aria-expanded="true"] svg { transform: rotate(180deg); }
+.faq-a p { padding-bottom: var(--s-3); color: var(--ink-soft); max-width: 60ch; }
+.js .faq-a[hidden] { display: none; }
+@media (max-width: 899px) { .faq-wrap { grid-template-columns: 1fr; gap: var(--s-3); } }
+
 /* ---- 70-pricing.css ---- */
 /* Pricing: same three plans and prices as the app (claude/PLANS-2026-11.md). */
 .pricing { background: var(--mist); }

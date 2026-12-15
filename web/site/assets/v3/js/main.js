@@ -2,6 +2,7 @@
 // the HTML already holds every word; the scripts only add the slide picker and the counting total.
 import { initHero } from './hero.js';
 import { initNav } from './nav.js';
+import { initFaq } from './faq.js';
 function safely(name, fn) {
     try {
         fn();
@@ -11,6 +12,7 @@ function safely(name, fn) {
     }
 }
 safely('menu', initNav);
+safely('faq', initFaq);
 const hero = document.querySelector('[data-hero]');
 if (hero)
     safely('hero', () => initHero(hero));
