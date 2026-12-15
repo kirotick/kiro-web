@@ -7,8 +7,10 @@
   transition: transform .18s var(--ease), background-color .18s var(--ease);
 }
 .btn:active { transform: translateY(1px) scale(.98); }
-.btn-solid { background: var(--btn-bg, var(--ink)); color: var(--btn-fg, var(--paper)); }
-.btn-solid:hover { background: var(--btn-bg-hover, #000); }
+.btn-solid { background: var(--btn-bg, var(--red)); color: var(--btn-fg, #FFFFFF); }
+.btn-solid:hover { background: var(--btn-bg-hover, var(--red-hover)); }
+.btn-grey { background: rgba(255, 255, 255, .16); color: #FFFFFF; }
+.btn-grey:hover { background: rgba(255, 255, 255, .26); }
 .btn-line { border-color: currentColor; background: transparent; }
 .btn-line:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .btn-sm { min-height: 44px; padding: .55rem 1.1rem; }

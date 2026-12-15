@@ -3,7 +3,8 @@
 ```
 web/src/v3/
   pages/*.html          one file per page (Home, Pricing, Features, Downloads, Blog, Marketplace, Contact, Sign in)
-  partials/             head, header, footer and plans: shared by every page, edited once
+  partials/             head, header (with the full-screen phone menu), footer (with the phone's sticky button), plans, biz (business-type template)
+  data/business-types.json   the six business-type pages (Restaurant, Café, Bar, Bakery, Cloud kitchen, Quick service): one entry each
   css/00-tokens.css     colours, type scale, spacing: the design system (edit here first)
   css/10-base.css       resets, focus ring, reduced motion
   css/20-buttons.css    the two button kinds

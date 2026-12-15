@@ -1,12 +1,10 @@
 /* Hero: colours per slide. Text/background pairs checked for WCAG AA (see tools/check-v3.mjs). */
-[data-theme="bill"] { --bg: var(--forest); --bg2: #0A2A1E; --fg: #ECFBF2; --fg-soft: #BFE9D0; --accent: var(--mint); --on-accent: #062014;
-  --word: #1E6B48; --dev-a: #6EF5AB; --dev-b: #1BAF62; --dev-edge: #0E7A43; --key: #F2FFF7; --screen: #062014; --focus: var(--mint); }
-[data-theme="kot"] { --bg: var(--violet); --bg2: #1D0B57; --fg: #F7F0FF; --fg-soft: #DCCBFF; --accent: var(--pink); --on-accent: #2A0420;
-  --word: #4B2BB0; --dev-a: #FF8FCF; --dev-b: #E0368F; --dev-edge: #A71C66; --key: #FFF2FA; --screen: #22062F; --focus: var(--pink); }
-[data-theme="upi"] { --bg: var(--sky); --bg2: #C6D7FF; --fg: #0B1A4A; --fg-soft: #2E3F73; --accent: var(--cobalt); --on-accent: #FFFFFF;
-  --word: #B3C8FF; --dev-a: #4E74FF; --dev-b: #1A35B8; --dev-edge: #12267F; --key: #EEF2FF; --screen: #07123A; --focus: var(--cobalt); }
-[data-theme="gst"] { --bg: var(--chai); --bg2: #2A1408; --fg: #FFF4E6; --fg-soft: #F2D3AE; --accent: var(--saffron); --on-accent: #2A1408;
-  --word: #6A3A16; --dev-a: #FFC061; --dev-b: #F08A0C; --dev-edge: #B35F00; --key: #FFF7EC; --screen: #2A1408; --focus: var(--saffron); }
+[data-theme="bill"] { --bg: #16201B; --bg2: #0E1411; --word: #24332B; --dev-a: #6EF5AB; --dev-b: #1BAF62; --dev-edge: #0E7A43; --key: #F2FFF7; --screen: #062014; }
+[data-theme="kot"] { --bg: #1E1828; --bg2: #121016; --word: #2E2540; --dev-a: #FF8FCF; --dev-b: #E0368F; --dev-edge: #A71C66; --key: #FFF2FA; --screen: #22062F; }
+[data-theme="upi"] { --bg: #161C2A; --bg2: #0E1118; --word: #232C42; --dev-a: #4E74FF; --dev-b: #1A35B8; --dev-edge: #12267F; --key: #EEF2FF; --screen: #07123A; }
+[data-theme="gst"] { --bg: #261C14; --bg2: #16110D; --word: #3A2B1F; --dev-a: #FFC061; --dev-b: #F08A0C; --dev-edge: #B35F00; --key: #FFF7EC; --screen: #2A1408; }
+/* Every slide shares the dark, red-accented look (owner's Lightspeed reference, 15 Dec 2026); only the tint and the machine colour change. */
+[data-theme] { --fg: #FFFFFF; --fg-soft: #D4D4D4; --accent: var(--red-soft); --on-accent: #FFFFFF; --focus: #FFFFFF; }
 
 .hero {
   position: relative; overflow: hidden; isolation: isolate;
@@ -33,7 +31,7 @@
 .hero-sub { margin-top: var(--s-3); font-size: var(--t-1); line-height: 1.55; color: var(--fg-soft); max-width: 34ch; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: var(--s-4); }
 .hero-note { margin-top: var(--s-2); font-size: .95rem; color: var(--fg-soft); }
-.hero-ctas .btn-solid { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-bg-hover: var(--accent); }
+
 
 
 /* Slide picker */
@@ -43,7 +41,7 @@
   min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: var(--r-pill); background: transparent;
   font-weight: 700; cursor: pointer; color: var(--fg);
 }
-.hero-tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.hero-tab[aria-selected="true"] { background: #FFFFFF; color: var(--night); }
 .hero-pause {
   min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 2px solid color-mix(in srgb, var(--fg) 40%, transparent);
   background: transparent; color: var(--fg); font-weight: 700; cursor: pointer; display: inline-flex; gap: .45rem; align-items: center;

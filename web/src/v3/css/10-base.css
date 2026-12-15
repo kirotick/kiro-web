@@ -12,7 +12,7 @@ img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus, var(--cobalt)); outline-offset: 3px; border-radius: 6px; }
-::selection { background: var(--mint); color: #062014; }
+::selection { background: var(--red); color: #FFFFFF; }
 input, textarea { caret-color: currentColor; }
 .skip {
   position: absolute; left: var(--s-2); top: -100px; z-index: 50; padding: .7rem 1rem;

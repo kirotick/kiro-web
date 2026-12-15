@@ -11,13 +11,13 @@
 .plan-price small { font-size: var(--t-0); font-weight: 600; letter-spacing: 0; color: var(--ink-soft); }
 .plan ul { display: grid; gap: .55rem; }
 .plan li { padding-left: 1.6rem; position: relative; }
-.plan li svg { position: absolute; left: 0; top: .3em; width: 1.05rem; height: 1.05rem; color: #127A47; }
+.plan li svg { position: absolute; left: 0; top: .3em; width: 1.05rem; height: 1.05rem; color: var(--red); }
 .plan .btn { margin-top: auto; }
-.plan-pro { background: var(--violet); color: #F7F0FF; border-color: transparent; transform: translateY(-14px); box-shadow: 0 30px 60px -20px rgba(43,19,122,.6); }
-.plan-pro .plan-who, .plan-pro .plan-price small { color: #DCCBFF; }
-.plan-pro li svg { color: var(--pink); }
-.plan-pro .btn-solid { --btn-bg: var(--pink); --btn-fg: #2A0420; --btn-bg-hover: #FF7AC6; }
-.plan-flag { align-self: flex-start; padding: .3rem .75rem; border-radius: var(--r-pill); background: var(--pink); color: #2A0420; font-size: .85rem; font-weight: 800; }
+.plan-pro { background: var(--night); color: #F7F0FF; border-color: transparent; transform: translateY(-14px); box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
+.plan-pro .plan-who, .plan-pro .plan-price small { color: #CFCFCF; }
+.plan-pro li svg { color: var(--red-soft); }
+
+.plan-flag { align-self: flex-start; padding: .3rem .75rem; border-radius: var(--r-pill); background: var(--red); color: #FFFFFF; font-size: .85rem; font-weight: 800; }
 .pricing-note { margin-top: var(--s-4); text-align: center; color: var(--ink-soft); font-size: .95rem; }
 @media (max-width: 959px) { .plans { grid-template-columns: 1fr; max-width: 34rem; margin-inline: auto; } .plan-pro { transform: none; } }
 .plan-extra { margin-top: -.6rem; font-weight: 700; color: var(--ink-soft); }

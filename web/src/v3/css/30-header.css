@@ -1,37 +1,60 @@
-/* Header: sits on top of the hero and takes its colours, so the first screen reads as one piece. */
-.site-head {
-  position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--fg);
-  transition: color .5s var(--ease);
-}
+/* Header: on top of the dark hero. Computers get the full menu; phones get a call button and ☰ (like a native app). */
+.site-head { position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--fg); }
 .head-bar { display: flex; align-items: center; gap: var(--s-3); min-height: 84px; }
-.logo { display: inline-flex; align-items: center; text-decoration: none; }
-/* The KIRO logo is the same image as in the POS app (red wordmark). On dark slides it sits on a small white tile so it stays readable. */
-.logo img { display: block; height: 30px; width: auto; }
-.logo { padding: 8px 12px; border-radius: 12px; background: var(--logo-tile, #FFFFFF); }
+.logo { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 12px; background: #FFFFFF; text-decoration: none; }
+.logo img { display: block; height: 28px; width: auto; }
 .nav { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
 .nav-links { display: flex; gap: .3rem; }
 .nav-links a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 .8rem; border-radius: var(--r-pill);
   text-decoration: none; font-weight: 600; font-size: .98rem;
 }
-.nav-links a:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.nav-links a:hover, .nav-links a[aria-current="page"] { background: color-mix(in srgb, currentColor 14%, transparent); }
 .nav-actions { display: flex; gap: .5rem; align-items: center; }
-.nav-actions .btn-solid { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-bg-hover: var(--accent); }
-.nav-toggle {
-  display: none; margin-left: auto; min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill);
-  background: transparent; border: 2px solid currentColor; font-weight: 700; cursor: pointer;
+.head-icons { display: none; margin-left: auto; gap: .4rem; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent;
+  color: inherit; cursor: pointer; text-decoration: none;
 }
+.icon-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
+.icon-btn svg { width: 26px; height: 26px; }
 @media (max-width: 959px) {
-  .nav-toggle { display: inline-flex; align-items: center; }
-  .nav {
-    position: fixed; inset: 0 0 auto 0; top: 84px; margin: 0; padding: var(--s-3) 1.25rem var(--s-4);
-    flex-direction: column; align-items: stretch; gap: var(--s-3);
-    background: var(--bg); color: var(--fg); box-shadow: 0 24px 40px rgba(0, 0, 0, .25);
-    visibility: hidden; opacity: 0; transform: translateY(-8px);
-    transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s;
+  .nav { display: none; }
+  .head-icons { display: inline-flex; }
+}
+
+/* Full-screen menu */
+.menu { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--night); color: #FFFFFF; overflow-y: auto; }
+.menu[hidden] { display: none; }
+.menu-top { display: flex; align-items: center; justify-content: space-between; min-height: 72px; padding: 0 .75rem 0 1.25rem; background: var(--red); }
+.menu-top img { height: 26px; width: auto; padding: 6px 10px; border-radius: 10px; background: #FFFFFF; box-sizing: content-box; }
+.menu-body { display: grid; gap: var(--s-2); padding: var(--s-3) 1.25rem var(--s-5); }
+.menu-group { border-bottom: 1px solid rgba(255,255,255,.14); }
+.menu-group summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 56px; cursor: pointer; list-style: none;
+  font-weight: 800; font-size: var(--t-1); letter-spacing: .01em;
+}
+.menu-group summary::-webkit-details-marker { display: none; }
+.menu-group summary::after { content: ""; width: 10px; height: 10px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); margin-right: 6px; transition: transform .2s var(--ease); }
+.menu-group[open] summary::after { transform: rotate(-135deg); }
+.menu-group ul { display: grid; padding-bottom: var(--s-2); }
+.menu-group a { display: flex; align-items: center; min-height: 48px; padding-left: var(--s-2); text-decoration: none; color: #E9E9E9; font-size: var(--t-0); }
+.menu-group a:hover { color: #FFFFFF; text-decoration: underline; }
+.menu-call { width: 100%; min-height: 56px; font-size: var(--t-1); margin-top: var(--s-2); }
+.menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.menu-actions .btn { color: #FFFFFF; }
+.nav-open body { overflow: hidden; }
+
+/* Phones: one red button always at the bottom, plus WhatsApp chat */
+.sticky-cta { display: none; }
+@media (max-width: 759px) {
+  .sticky-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: .6rem; align-items: center;
+    padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.18) 30%);
   }
-  .nav-open .nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
-  .nav-links { flex-direction: column; }
-  .nav-links a { font-size: var(--t-1); min-height: 52px; }
-  .nav-actions .btn { flex: 1; }
+  .sticky-cta .btn { flex: 1; min-height: 54px; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .chat-btn { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #FFFFFF; color: var(--night); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+  .chat-btn svg { width: 26px; height: 26px; }
+  body { padding-bottom: 84px; }
+  .nav-open .sticky-cta { display: none; }
 }

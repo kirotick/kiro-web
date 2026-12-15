@@ -50,7 +50,7 @@ const cssHash = hash(css), jsHash = hash(jsAll);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const partial = (name) => read(path.join(src, 'partials', name + '.html'));
 function buildPage(file) {
-  let body = read(path.join(src, 'pages', file));
+  let body = virtual[file] ?? read(path.join(src, 'pages', file));
   const fm = body.match(/^<!--\n([\s\S]*?)\n-->\n/);
   if (!fm) throw new Error(file + ': missing the <!-- title / description / theme / path --> block');
   const meta = Object.fromEntries(fm[1].split('\n').map((l) => { const i = l.indexOf(':'); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
@@ -73,7 +73,21 @@ function buildPage(file) {
   if (/%%|@@/.test(html)) throw new Error(file + ': a placeholder was not filled');
   return html;
 }
-const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html')).sort();
+// Business-type pages (Restaurant, Café, …) come from data/business-types.json + partials/biz.html.
+const virtual = {};
+const types = JSON.parse(read(path.join(src, 'data/business-types.json')));
+for (const t of types) {
+  for (const k of ['slug', 'name', 'theme', 'word', 'lead', 'tail', 'intro', 'points', 'plan']) if (!t[k]) throw new Error(`business type ${t.slug || '?'}: "${k}" is missing`);
+  if (!/^[a-z-]+$/.test(t.slug)) throw new Error('bad slug ' + t.slug);
+  const links = types.map((o) => `<li><a href="${o.slug}.html"${o.slug === t.slug ? ' aria-current="page"' : ''}>${esc(o.name)}</a></li>`).join('');
+  const points = t.points.map(([h, p]) => `<li><h3>${esc(h)}</h3><p>${esc(p)}</p></li>`).join('');
+  const body = partial('biz').replace('%%THEME%%', t.theme).replace('%%WORD%%', esc(t.word)).replace('%%LEAD%%', esc(t.lead))
+    .replace('%%TAIL%%', esc(t.tail)).replace('%%INTRO%%', esc(t.intro)).replace('%%NAME%%', esc(t.name))
+    .replace('%%NAMELOWER%%', esc(t.name.toLowerCase().replace(/^café$/, 'cafés').replace(/^restaurant$/, 'restaurants')))
+    .replace('%%TYPELINKS%%', links).replace('%%POINTS%%', points).replace('%%PLAN%%', esc(t.plan));
+  virtual[t.slug + '.html'] = `<!--\ntitle: KIRO for ${t.name.toLowerCase()}: billing, kitchen tickets and GST\ndescription: ${t.intro}\ntheme: ${t.theme}\npath: ${t.slug}.html\n-->\n` + body;
+}
+const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html')).sort().concat(Object.keys(virtual).sort());
 const built = Object.fromEntries(pages.map((f) => [f, buildPage(f)]));
 
 // 4. Write or check

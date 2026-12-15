@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "restaurant", "name": "Restaurant", "theme": "bill", "word": "DINE",
+    "lead": "Run the floor, the kitchen", "tail": "and the counter as one.",
+    "intro": "Tables, captains, kitchen tickets and the bill, on the phones and tablets you already have.",
+    "points": [
+      ["Order at the table", "Captains take orders on their phone. The KOT reaches the kitchen the moment they send it."],
+      ["Change bills safely", "Removing an item after the KOT needs a manager PIN, and every change is written to the log."],
+      ["Split any way", "UPI, cash, card or udhar, and a new bill with its own token when two groups share a table."],
+      ["Close the day", "One tap adds up the day and shows anything that does not match before you go home."]
+    ],
+    "plan": "Basic covers billing, tables and the kitchen. Pro adds stock, udhar, reports and salaries."
+  },
+  {
+    "slug": "cafe", "name": "Café", "theme": "kot", "word": "BREW",
+    "lead": "Morning rush,", "tail": "handled at the counter.",
+    "intro": "Fast billing for coffee, snacks and takeaway, with tokens the kitchen can follow.",
+    "points": [
+      ["Shortcuts for best-sellers", "Your most-sold items sit on the first screen, so a regular order takes a few taps."],
+      ["Token numbers", "Every takeaway bill gets a token, and the kitchen ticket shows it."],
+      ["Bill on WhatsApp", "Send the bill to the customer's phone instead of printing it."],
+      ["Table QR ordering", "Guests scan a QR on the table to see the menu and order. In Pro."]
+    ],
+    "plan": "Most cafés start on Basic and move to Pro when they want stock alerts and reports."
+  },
+  {
+    "slug": "bar", "name": "Bar and pub", "theme": "upi", "word": "POUR",
+    "lead": "Open tabs,", "tail": "closed cleanly.",
+    "intro": "Keep each table's bill open all night, then split and settle it in one place.",
+    "points": [
+      ["Bills stay open", "Add rounds to a table's bill all evening; send each round to the kitchen or bar as a ticket."],
+      ["Combos and packs", "Set items that come with a dish, and let staff swap them with a tap."],
+      ["Staff PINs", "Every person has their own PIN, and cancelled items show who cancelled them."],
+      ["Stock alerts", "Know when a fast-moving item is running low. In Pro."]
+    ],
+    "plan": "Pro is the usual choice for bars: stock, expenses, reports and staff salaries."
+  },
+  {
+    "slug": "bakery", "name": "Bakery and sweet shop", "theme": "gst", "word": "BAKE",
+    "lead": "Sell by the piece,", "tail": "the box or the kilo.",
+    "intro": "Sizes, packs and weighed items on one bill, with credit for your regular customers.",
+    "points": [
+      ["Sizes and packs", "Half kilo, one kilo or a box of six: each size has its own price."],
+      ["Weighing scale", "Connect a weighing scale so loose items are billed by weight. In Pro."],
+      ["Expiry alerts", "See what expires soon, before it has to be thrown away. In Pro."],
+      ["Udhar book", "Keep credit for regular customers, with part payments and reminders. In Pro."]
+    ],
+    "plan": "Pro suits most sweet shops because of the scale, stock and udhar book."
+  },
+  {
+    "slug": "cloud-kitchen", "name": "Cloud kitchen", "theme": "kot", "word": "COOK",
+    "lead": "Every order,", "tail": "straight to the stove.",
+    "intro": "Phone and WhatsApp orders become takeaway or delivery bills, and the kitchen sees them at once.",
+    "points": [
+      ["Takeaway and delivery bills", "Mark each order as takeaway or delivery and print the bill for the bag."],
+      ["Kitchen screen", "Any spare tablet or TV browser shows the orders to cook, in the order they came."],
+      ["Stock and expenses", "Track what each day costs to run. In Pro."],
+      ["Zomato and Swiggy", "Not live yet: connecting them needs partner approval. Until then, enter those orders as delivery bills."]
+    ],
+    "plan": "Start on Basic; move to Pro for stock, expenses and reports."
+  },
+  {
+    "slug": "quick-service", "name": "Quick service and food court", "theme": "bill", "word": "FAST",
+    "lead": "Long queue,", "tail": "short wait.",
+    "intro": "Tokens, kitchen tickets and quick payment, so the line keeps moving.",
+    "points": [
+      ["Three-tap bills", "Tap the items, tap how they paid, tap print."],
+      ["Tokens and KOT", "Each bill has a token; the kitchen ticket prints or shows on the kitchen screen."],
+      ["More than one counter", "Each counter keeps its own bill series, so numbers never clash."],
+      ["Works without internet", "Billing keeps going when the internet drops."]
+    ],
+    "plan": "Basic covers a single busy counter. More counters need more logins: Pro or Custom."
+  }
+]

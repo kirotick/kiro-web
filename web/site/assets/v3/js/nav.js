@@ -1,27 +1,48 @@
-// Phone menu: opens with the Menu button, closes with Escape, a link tap, or a tap outside.
+// Phone menu (full screen, like a native app): opens from the ☰ button, closes with ✕, Escape or a link tap.
+// Focus moves into the menu and back to ☰ when it closes; the page behind cannot scroll while it is open.
 export function initNav() {
     const btn = document.querySelector('[data-nav-toggle]');
-    const panel = document.getElementById('site-nav');
-    if (!btn || !panel)
+    const menu = document.getElementById('site-menu');
+    const close = document.querySelector('[data-nav-close]');
+    if (!btn || !menu)
         return;
+    const focusables = () => Array.from(menu.querySelectorAll('a[href], button, summary')).filter((el) => el.offsetParent !== null);
     const set = (open) => {
+        var _a;
         btn.setAttribute('aria-expanded', String(open));
+        menu.hidden = !open;
         document.documentElement.classList.toggle('nav-open', open);
+        if (open)
+            (_a = (close || focusables()[0])) === null || _a === void 0 ? void 0 : _a.focus();
+        else
+            btn.focus();
     };
-    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
-    panel.addEventListener('click', (e) => { if (e.target.closest('a'))
+    btn.addEventListener('click', () => set(true));
+    close === null || close === void 0 ? void 0 : close.addEventListener('click', () => set(false));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a'))
         set(false); });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        if (menu.hidden)
+            return;
+        if (e.key === 'Escape') {
             set(false);
-            btn.focus();
+            return;
+        }
+        if (e.key !== 'Tab')
+            return;
+        const f = focusables();
+        if (!f.length)
+            return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        }
+        else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
         }
     });
-    document.addEventListener('click', (e) => {
-        const t = e.target;
-        if (btn.getAttribute('aria-expanded') === 'true' && !panel.contains(t) && !btn.contains(t))
-            set(false);
-    });
-    matchMedia('(min-width: 960px)').addEventListener('change', (m) => { if (m.matches)
+    matchMedia('(min-width: 960px)').addEventListener('change', (m) => { if (m.matches && !menu.hidden)
         set(false); });
 }

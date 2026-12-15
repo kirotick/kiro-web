@@ -1,8 +1,7 @@
 <header class="site-head" data-theme="%%THEME%%" data-theme-follow>
   <div class="wrap head-bar">
     <a class="logo" href="index.html"><img src="assets/v3/kiro-logo.png" width="424" height="120" alt="KIRO home"></a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>Menu</button>
-    <nav class="nav" id="site-nav" aria-label="Main">
+    <nav class="nav" aria-label="Main">
       <div class="nav-links">
         <a href="features.html">Features</a>
         <a href="pricing.html">Pricing</a>
@@ -16,5 +15,52 @@
         <a class="btn btn-solid btn-sm" href="app/">Start free trial</a>
       </div>
     </nav>
+    <div class="head-icons">
+      <a class="icon-btn" href="tel:+919948966018" aria-label="Call KIRO: +91 99489 66018"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6-.4 1.6 4.2-2 1.5a12 12 0 0 0 6.4 6.4l1.5-2 4.2 1.6-.4 2.6A2.2 2.2 0 0 1 18.3 19 15.3 15.3 0 0 1 5 5.7a2.2 2.2 0 0 1 1.6-2.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+      <button class="icon-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open the menu" data-nav-toggle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="menu" id="site-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu-top">
+      <img src="assets/v3/kiro-logo.png" width="424" height="120" alt="">
+      <button class="icon-btn" type="button" aria-label="Close the menu" data-nav-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="menu-body">
+      <details class="menu-group" open>
+        <summary>Business types</summary>
+        <ul>
+          <li><a href="restaurant.html">Restaurant</a></li>
+          <li><a href="cafe.html">Café</a></li>
+          <li><a href="bar.html">Bar and pub</a></li>
+          <li><a href="bakery.html">Bakery and sweet shop</a></li>
+          <li><a href="cloud-kitchen.html">Cloud kitchen</a></li>
+          <li><a href="quick-service.html">Quick service and food court</a></li>
+        </ul>
+      </details>
+      <details class="menu-group">
+        <summary>Products</summary>
+        <ul>
+          <li><a href="features.html#counter">Billing and POS</a></li>
+          <li><a href="features.html#kitchen">Kitchen tickets and screen</a></li>
+          <li><a href="features.html#owner">Day close and staff</a></li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li><a href="downloads.html">Downloads</a></li>
+        </ul>
+      </details>
+      <details class="menu-group">
+        <summary>Company</summary>
+        <ul>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="marketplace.html">Marketplace</a></li>
+          <li><a href="lux/" target="_blank" rel="noopener">KIRO LUX</a></li>
+        </ul>
+      </details>
+      <a class="btn btn-solid menu-call" href="tel:+919948966018">Call us</a>
+      <div class="menu-actions">
+        <a class="btn btn-line" href="app/">Log in</a>
+        <a class="btn btn-line" href="app/">Try free for 3 days</a>
+      </div>
+    </div>
   </div>
 </header>
