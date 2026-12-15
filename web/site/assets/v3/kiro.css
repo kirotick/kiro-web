@@ -233,8 +233,11 @@ input, textarea { caret-color: currentColor; }
   background: linear-gradient(160deg, #3A3A3E, #111113); box-shadow: 0 40px 80px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08);
 }
 .lh-device img { display: block; width: 100%; height: auto; border-radius: 32px; }
-.lh-front { right: 7vw; top: 50%; width: 320px; transform: translateY(-46%) rotate(-7deg); }
-.lh-back { right: calc(7vw + 250px); top: 50%; width: 270px; transform: translateY(-56%) rotate(-14deg); filter: brightness(.7); }
+.lh-back { right: calc(6vw + 330px); top: 50%; width: 250px; transform: translateY(-50%) rotate(-12deg); filter: brightness(.75); }
+/* The drawn cashier with a paid KIRO bill (owner's illustration reference, 15 Dec 2026): an original drawing */
+.lh-art { position: absolute; right: 6vw; top: 50%; width: min(36vw, 460px); transform: translateY(-44%) rotate(3deg);
+  border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 6px #FBF4E6; }
+.lh-art img { display: block; width: 100%; height: auto; }
 .lh-copy { position: relative; }
 .lh-kicker { font-weight: 800; font-size: .95rem; letter-spacing: .32em; text-transform: uppercase; }
 .lh-title { margin-top: .5rem; font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; max-width: 13ch; }
@@ -258,11 +261,10 @@ input, textarea { caret-color: currentColor; }
 @media (max-width: 959px) {
   .lead-hero { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-top: 92px; }
   /* Phones: one phone at the top, showing the top of the app and fading into the dark, so the buttons stay on the first screen */
-  .lh-devices { position: relative; inset: auto; z-index: 0; align-self: center; width: min(64vw, 260px); height: clamp(150px, 30svh, 360px); margin-bottom: var(--s-2);
-    -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+  /* Phones: the drawing only, square, sized so the buttons stay on the first screen */
+  .lh-devices { position: relative; inset: auto; z-index: 0; align-self: center; width: min(72vw, 34svh, 320px); margin: var(--s-1) 0 var(--s-3); }
   .lh-back { display: none; }
-  .lh-front { position: absolute; left: 0; right: 0; top: 0; width: auto; padding: 8px; border-radius: 34px; transform: rotate(-5deg); transform-origin: 50% 0; }
-  .lh-front img { border-radius: 26px; }
+  .lh-art { position: relative; right: auto; top: auto; width: 100%; transform: rotate(-3deg); border-radius: 22px; box-shadow: 0 24px 50px rgba(0,0,0,.5), 0 0 0 5px #FBF4E6; }
   .lh-kicker { font-size: .8rem; letter-spacing: .22em; }
   .lh-title { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 3.4rem); }
 }
