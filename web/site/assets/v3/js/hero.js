@@ -48,7 +48,7 @@ export function initHero(root) {
         const bill = renderReceipt(paper, s);
         void paper.offsetWidth;
         paper.classList.add('is-printing');
-        countTo(amount, lastTotal, bill.totalPaise, (n) => inr(n, n % 100 !== 0));
+        countTo(amount, lastTotal, bill.totalPaise, (n) => inr(n, true)); // same format as the printed total
         lastTotal = bill.totalPaise;
         tabs.forEach((t, n) => {
             t.setAttribute('aria-selected', String(n === index));
