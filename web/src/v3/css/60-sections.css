@@ -1,0 +1,32 @@
+/* Sections after the hero */
+.section { padding-block: var(--s-7); }
+.h2 { font-size: var(--t-4); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; max-width: 18ch; }
+.h2 .serif { font-weight: 400; }
+
+/* What KIRO does: four cards, each its own colour, like the hero slides */
+.jobs-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s-3); margin-bottom: var(--s-5); }
+.jobs-head p { max-width: 34ch; color: var(--ink-soft); }
+.jobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.job { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3); border-radius: var(--r-lg); min-height: 420px; }
+.job h3 { font-size: var(--t-2); line-height: 1.1; letter-spacing: -.02em; }
+.job ul { display: grid; gap: .55rem; font-size: .98rem; }
+.job li { padding-left: 1.3rem; position: relative; }
+.job li::before { content: ""; position: absolute; left: 0; top: .62em; width: .55rem; height: .55rem; border-radius: 2px; background: currentColor; opacity: .55; }
+.job-plan { margin-top: auto; align-self: flex-start; padding: .35rem .8rem; border-radius: var(--r-pill); font-size: .9rem; font-weight: 700; background: rgba(255,255,255,.75); color: #102018; }
+.job-icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.8); color: #102018; }
+.job-icon svg { width: 28px; height: 28px; }
+.job-mint { background: #63E59A; color: #06261A; }
+.job-sun { background: var(--sun); color: #2A2000; }
+.job-violet { background: #6D45F2; color: #FFFFFF; }
+.job-blue { background: #2F5BF0; color: #FFFFFF; }
+@media (max-width: 1099px) { .jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .jobs { grid-template-columns: 1fr; } .job { min-height: 0; } }
+
+/* Numbers band */
+.numbers { background: var(--forest); color: #ECFBF2; }
+.numbers .h2 .serif { color: var(--mint); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-5); }
+.stat b { display: block; font-size: var(--t-5); line-height: .95; letter-spacing: -.04em; font-weight: 800; }
+.stat span { display: block; margin-top: .6rem; color: #BFE9D0; max-width: 22ch; }
+@media (max-width: 759px) { .stats { grid-template-columns: 1fr; } }
+

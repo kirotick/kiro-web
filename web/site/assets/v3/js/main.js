@@ -1,0 +1,17 @@
+// KIRO website v3. Each part starts on its own, so a fault in one never blanks the page:
+// the HTML already holds every word; the scripts only add the slide picker and the counting total.
+import { initHero } from './hero.js';
+import { initNav } from './nav.js';
+function safely(name, fn) {
+    try {
+        fn();
+    }
+    catch (e) {
+        console.warn('KIRO ' + name + ' did not start', e);
+    }
+}
+safely('menu', initNav);
+const hero = document.querySelector('[data-hero]');
+if (hero)
+    safely('hero', () => initHero(hero));
+document.documentElement.classList.add('js');

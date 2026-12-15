@@ -1,0 +1,37 @@
+/* Header: sits on top of the hero and takes its colours, so the first screen reads as one piece. */
+.site-head {
+  position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--fg);
+  transition: color .5s var(--ease);
+}
+.head-bar { display: flex; align-items: center; gap: var(--s-3); min-height: 84px; }
+.logo { display: inline-flex; align-items: center; text-decoration: none; }
+.logo svg { height: 30px; width: auto; }
+.logo-word { fill: var(--logo, var(--kiro-red)); transition: fill .5s var(--ease); }
+.nav { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+.nav-links { display: flex; gap: .3rem; }
+.nav-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .8rem; border-radius: var(--r-pill);
+  text-decoration: none; font-weight: 600; font-size: .98rem;
+}
+.nav-links a:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.nav-actions { display: flex; gap: .5rem; align-items: center; }
+.nav-actions .btn-solid { --btn-bg: var(--accent); --btn-fg: var(--on-accent); --btn-bg-hover: var(--accent); }
+.nav-toggle {
+  display: none; margin-left: auto; min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill);
+  background: transparent; border: 2px solid currentColor; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 959px) {
+  .nav-toggle { display: inline-flex; align-items: center; }
+  .nav {
+    position: fixed; inset: 0 0 auto 0; top: 84px; margin: 0; padding: var(--s-3) 1.25rem var(--s-4);
+    flex-direction: column; align-items: stretch; gap: var(--s-3);
+    background: var(--bg); color: var(--fg); box-shadow: 0 24px 40px rgba(0, 0, 0, .25);
+    visibility: hidden; opacity: 0; transform: translateY(-8px);
+    transition: opacity .2s var(--ease), transform .2s var(--ease), visibility 0s linear .2s;
+  }
+  .nav-open .nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .nav-links { flex-direction: column; }
+  .nav-links a { font-size: var(--t-1); min-height: 52px; }
+  .nav-actions .btn { flex: 1; }
+}
+.logo-dot { fill: var(--accent, var(--mint)); transition: fill .5s var(--ease); }

@@ -102,7 +102,7 @@ a{color:#0B4A58}a:hover{color:#073540}
 <sc-if value="{{done}}" hint-placeholder-val="{{false}}">
 <div role="status" style="width: 100%; max-width: 760px; background: #E3F3E9; border: 1px solid #A8D5B8; border-radius: 22px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
 <span style="font-size: 24px; font-weight: 800; color: #1E5E37">Thanks, {{sentName}}.</span>
-<span style="color: #1E5E37; font-size: 17px">We have your details for {{sentShop}}. Expect a call on {{sentPhone}}.</span>
+<span style="color: #1E5E37; font-size: 17px">WhatsApp has opened with your details for {{sentShop}}. Press Send there, and we will call you on {{sentPhone}}.</span>
 <button type="button" onClick="{{again}}" style="align-self: flex-start; border: 2px solid #1E5E37; background: transparent; color: #1E5E37; font: inherit; font-weight: 700; padding: 10px 18px; min-height: 44px; border-radius: 12px; cursor: pointer">Send another</button>
 </div>
 </sc-if>
@@ -232,7 +232,13 @@ class Component extends DCLogic {
         if (!v.type) errs.type = 'Choose the type of business.';
         if (!v.state) errs.state = 'Choose your state.';
         if (Object.keys(errs).length) { self.setState({ errs: errs }); return; }
-        self.setState({ errs: {}, done: true, sent: { name: v.name, shop: v.shop, phone: v.phone } });
+        // Send the details to KIRO on WhatsApp (Dec 2026: before this, the form only showed a thank-you and nothing was sent).
+        // Cleaned first: no control characters, each answer cut to a safe length, then URL-encoded.
+        var clean = function (x, n) { return String(x || '').replace(/[\u0000-\u001F\u007F<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
+        var msg = 'Hi KIRO, please call me about a demo.\nName: ' + clean(v.name, 60) + '\nMobile: +91 ' + clean(v.phone, 10) +
+          '\nShop: ' + clean(v.shop, 80) + '\nType: ' + clean(v.type, 40) + '\nState: ' + clean(v.state, 40) + '\nPlan: ' + clean(v.plan, 30);
+        window.open('https://wa.me/919948966018?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+        self.setState({ errs: {}, done: true, sent: { name: clean(v.name, 60), shop: clean(v.shop, 80), phone: clean(v.phone, 10) } });
       },
       again: function () {
         self.vals = { name: '', phone: '', shop: '', type: '', state: '', plan: 'Not sure' };
