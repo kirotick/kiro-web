@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KIRO admin</title>
+<style>
+  :root { color-scheme: light dark; --ink:#16181D; --muted:#5B616E; --line:#E3E5EA; --bg:#F6F7F9; --card:#FFFFFF; --brand:#C0272D; --ok:#1E7A44; --bad:#B3261E; --warn:#8A5300; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#ECEDF0; --muted:#A3A8B3; --line:#2A2E36; --bg:#0F1115; --card:#171A20; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  header { background:#16181D; color:#fff; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  header h1 { margin:0; font-size:19px; letter-spacing:.2px; } header h1 b { color:#FF5A5F; }
+  main { max-width:1100px; margin:0 auto; padding:18px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .narrow { max-width:420px; margin:24px auto; width:100%; }
+  label { font-weight:600; font-size:14px; display:flex; flex-direction:column; gap:6px; }
+  input, select { height:44px; padding:0 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-size:16px; width:100%; }
+  button { min-height:42px; padding:0 16px; border-radius:10px; border:0; background:var(--brand); color:#fff; font:inherit; font-weight:650; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--ink); border:1.5px solid var(--line); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #2563EB; outline-offset:2px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { color:var(--muted); font-weight:650; font-size:12.5px; text-transform:uppercase; letter-spacing:.4px; }
+  td .acts { display:flex; gap:6px; flex-wrap:wrap; } td .acts button { min-height:34px; padding:0 10px; font-size:13px; }
+  .tag { display:inline-block; padding:2px 9px; border-radius:9px; font-size:12.5px; font-weight:650; }
+  .on { background:#E3F3E9; color:var(--ok); } .off { background:#FBE4E2; color:var(--bad); } .wait { background:#FFF3DC; color:var(--warn); }
+  .muted { color:var(--muted); font-size:13.5px; } .err { color:var(--bad); font-weight:600; min-height:1.2em; } .okmsg { color:var(--ok); font-weight:600; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .grow { flex:1; }
+  .hidden { display:none !important; }
+  .qr { background:#fff; padding:10px; border-radius:12px; width:200px; align-self:center; } .qr img { width:180px; height:180px; display:block; }
+  code { font-size:13px; word-break:break-all; }
+  dialog { border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); padding:20px; width:min(460px, 92vw); }
+  dialog::backdrop { background:rgb(0 0 0 / .45); }
+  .tablewrap { overflow-x:auto; }
+  pre { white-space:pre-wrap; font-size:12.5px; background:var(--bg); padding:10px; border-radius:8px; max-height:50vh; overflow:auto; }
+</style>
+</head>
+<body>
+<header><h1>KIRO <b>admin</b></h1><button id="out" class="ghost hidden" style="color:#fff;border-color:#444">Sign out</button></header>
+<main>
+  <!-- 1. email + password -->
+  <section id="s-login" class="card narrow">
+    <h2 style="margin:0">Sign in</h2>
+    <p class="muted" style="margin:0">For the KIRO team only. Shops cannot see this page's data.</p>
+    <label>Email<input id="em" type="email" autocomplete="username"></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+    <span class="err" id="login-err" role="alert"></span>
+    <button id="login">Sign in</button>
+    <button id="forgot" class="ghost">Forgot password</button>
+  </section>
+  <!-- 2. two-step sign-in -->
+  <section id="s-mfa" class="card narrow hidden">
+    <h2 style="margin:0">Two-step sign-in</h2>
+    <div id="enroll" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+      <p class="muted" style="margin:0">First time: scan this with Google Authenticator, Microsoft Authenticator or any authenticator app. Then type the 6-digit code it shows.</p>
+      <div class="qr"><img id="qrimg" alt="QR code for the authenticator app"></div>
+      <span class="muted">Or type this key: <code id="secret"></code></span>
+    </div>
+    <p id="mfa-hint" class="muted" style="margin:0">Type the 6-digit code from your authenticator app.</p>
+    <label>Code<input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+    <span class="err" id="mfa-err" role="alert"></span>
+    <button id="verify">Continue</button>
+  </section>
+  <!-- 3. shops -->
+  <section id="s-board" class="card hidden">
+    <div class="row"><h2 class="grow" style="margin:0" id="count">Shops</h2><input id="q" placeholder="Search shop or email" style="max-width:260px"><button id="reload" class="ghost">Refresh</button></div>
+    <p class="muted" style="margin:0">You see plans and counts only, never a shop's bills or customers. Every change is written to that shop's activity log.</p>
+    <span class="err" id="board-err" role="alert"></span><span class="okmsg" id="board-ok" role="status"></span>
+    <div class="tablewrap"><table><thead><tr><th>Shop</th><th>Plan</th><th>Status</th><th>Ends</th><th>Outlets</th><th>Owner</th><th>Staff</th><th>Bills</th><th>Last sync</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+</main>
+
+<dialog id="d-plan">
+  <form method="dialog" id="f-plan" style="display:flex;flex-direction:column;gap:12px">
+    <h3 style="margin:0" id="plan-title">Change plan</h3>
+    <label>Plan<select id="p-plan"><option value="basic">Basic (₹9,999 a year, 1 location)</option><option value="pro">Pro (₹24,999 a year, 1 location)</option><option value="custom">Custom (Pro + ₹7,999 per extra outlet)</option></select></label>
+    <label>Status<select id="p-status"><option value="active">Active (paid)</option><option value="trial">Trial</option><option value="paused">Paused</option><option value="cancelled">Cancelled (works until the end date)</option><option value="expired">Ended (read only)</option></select></label>
+    <label>Valid till<input id="p-end" type="date"></label>
+    <label>Outlets (Custom only)<input id="p-outlets" type="number" min="1" max="500" value="1"></label>
+    <label>Reason (saved in the shop's activity log)<input id="p-reason" maxlength="200" placeholder="For example: paid by bank transfer, invoice 123"></label>
+    <span class="err" id="plan-err" role="alert"></span>
+    <div class="row"><button type="button" class="ghost grow" id="plan-cancel">Cancel</button><button type="button" class="grow" id="plan-save">Save</button></div>
+  </form>
+</dialog>
+<dialog id="d-log"><h3 style="margin:0 0 10px" id="log-title">Error log</h3><pre id="log-body"></pre><button class="ghost" id="log-close" style="width:100%">Close</button></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  // Public project address and publishable key only. Never put a service_role key here.
+  var SB_URL = 'https://smpqzjflsmtwkprrrbdw.supabase.co', SB_KEY = 'sb_publishable_5F9muO5Sx_1090cdYTC5bQ_LtVHwJzc';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmtD = function (iso) { return iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+  var plainErr = function (e) { var m = (e && (e.message || e.error_description)) || String(e); return m.replace(/^[a-z_]+: /, ''); };
+  if (!window.supabase) { $('login-err').textContent = 'Could not load the sign-in library. Check the internet connection.'; return; }
+  var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  var shops = [], factorId = null, current = null;
+
+  function show(which) {
+    ['s-login', 's-mfa', 's-board'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
+    $('out').classList.toggle('hidden', which === 's-login');
+  }
+  // After email + password: the admin must also pass two-step sign-in (the database refuses admin actions without it).
+  function afterPassword() {
+    return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
+      if (r.error) throw r.error;
+      if (r.data.currentLevel === 'aal2') return loadShops();
+      return sb.auth.mfa.listFactors().then(function (f) {
+        if (f.error) throw f.error;
+        var t = (f.data.totp || []).filter(function (x) { return x.status === 'verified'; })[0];
+        show('s-mfa'); $('code').value = ''; $('mfa-err').textContent = '';
+        if (t) { factorId = t.id; $('enroll').classList.add('hidden'); $('mfa-hint').classList.remove('hidden'); return; }
+        // remove half-finished enrolments, then start a new one
+        var stale = (f.data.all || []).filter(function (x) { return x.factor_type === 'totp' && x.status !== 'verified'; });
+        return Promise.all(stale.map(function (x) { return sb.auth.mfa.unenroll({ factorId: x.id }); })).then(function () {
+          return sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'KIRO admin' });
+        }).then(function (e) {
+          if (e.error) throw e.error;
+          factorId = e.data.id; $('qrimg').src = e.data.totp.qr_code; $('secret').textContent = e.data.totp.secret;
+          $('enroll').classList.remove('hidden'); $('mfa-hint').classList.add('hidden');
+        });
+      });
+    }).catch(function (e) { show('s-login'); $('login-err').textContent = plainErr(e); });
+  }
+  $('login').onclick = function () {
+    var em = $('em').value.trim(), pw = $('pw').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || !pw) { $('login-err').textContent = 'Type your email and password.'; return; }
+    $('login-err').textContent = ''; $('login').disabled = true;
+    sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      $('login').disabled = false; $('pw').value = '';
+      if (r.error) { $('login-err').textContent = 'Email or password is wrong, or the email is not confirmed yet.'; return; }
+      afterPassword();
+    });
+  };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
+  $('forgot').onclick = function () {
+    var em = $('em').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { $('login-err').textContent = 'Type your email first.'; return; }
+    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function () {
+      $('login-err').textContent = ''; alertMsg('If that email has an account, a reset link is on its way.');
+    });
+  };
+  function alertMsg(m) { $('login-err').textContent = m; }
+  $('verify').onclick = function () {
+    var code = $('code').value.trim();
+    if (!/^[0-9]{6}$/.test(code)) { $('mfa-err').textContent = 'Type the 6-digit code.'; return; }
+    $('verify').disabled = true;
+    sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code }).then(function (r) {
+      $('verify').disabled = false;
+      if (r.error) { $('mfa-err').textContent = 'That code is wrong or expired. Try the new code.'; return; }
+      loadShops();
+    });
+  };
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('verify').click(); });
+  $('out').onclick = function () { sb.auth.signOut().then(function () { shops = []; $('rows').innerHTML = ''; show('s-login'); }); };
+
+  function loadShops() {
+    show('s-board'); $('board-err').textContent = '';
+    return sb.rpc('admin_list_shops').then(function (r) {
+      if (r.error) { $('board-err').textContent = /not_allowed/.test(r.error.message) ? 'This login is not a KIRO admin, or two-step sign-in is missing.' : plainErr(r.error); shops = []; draw(); return; }
+      shops = r.data || []; draw();
+    });
+  }
+  function draw() {
+    var q = $('q').value.trim().toLowerCase();
+    var list = shops.filter(function (s) { return !q || (s.name + ' ' + (s.owner_email || '')).toLowerCase().indexOf(q) >= 0; });
+    $('count').textContent = shops.length + (shops.length === 1 ? ' shop' : ' shops');
+    $('rows').innerHTML = list.map(function (s, i) {
+      var live = s.status && (s.status === 'active' || s.status === 'trial' || s.status === 'cancelled') && new Date(s.current_period_end) > new Date();
+      var tag = !s.status ? '<span class="tag wait">No plan</span>' : live ? '<span class="tag on">' + esc(s.status) + '</span>' : '<span class="tag off">' + esc(s.status === 'active' || s.status === 'trial' ? 'ended' : s.status) + '</span>';
+      var k = shops.indexOf(s);
+      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + tag + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
+        '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || '') + '</td><td>' + esc(s.staff_count) + '</td><td>' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
+        '<td><div class="acts"><button data-plan="' + k + '">Plan</button><button class="ghost" data-reset="' + k + '"' + (s.owner_email ? '' : ' disabled') + '>Reset owner password</button><button class="ghost" data-log="' + k + '">Error log</button></div></td></tr>';
+    }).join('') || '<tr><td colspan="10" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
+  }
+  $('q').addEventListener('input', draw);
+  $('reload').onclick = loadShops;
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $('board-ok').textContent = ''; $('board-err').textContent = '';
+    if (b.dataset.plan != null) openPlan(shops[+b.dataset.plan]);
+    if (b.dataset.reset != null) {
+      var s = shops[+b.dataset.reset];
+      if (!confirm('Send a password reset email to ' + s.owner_email + '?')) return;
+      // Supabase sends the link to the owner's own email. KIRO staff never see or set the password.
+      sb.auth.resetPasswordForEmail(s.owner_email, { redirectTo: location.origin + '/app/' }).then(function (r) {
+        if (r.error) $('board-err').textContent = plainErr(r.error); else $('board-ok').textContent = 'Reset email sent to ' + s.owner_email + '.';
+      });
+    }
+    if (b.dataset.log != null) {
+      var s2 = shops[+b.dataset.log];
+      sb.rpc('admin_shop_errors', { p_company: s2.company_id }).then(function (r) {
+        $('log-title').textContent = 'Error log: ' + s2.name;
+        $('log-body').textContent = r.error ? plainErr(r.error) : (r.data || []).length ? r.data.map(function (x) { return fmtD(x.updated_at) + '  ' + JSON.stringify(x.data); }).join('\n') : 'No errors saved.';
+        $('d-log').showModal();
+      });
+    }
+  });
+  $('log-close').onclick = function () { $('d-log').close(); };
+  function openPlan(s) {
+    current = s; $('plan-err').textContent = '';
+    $('plan-title').textContent = 'Plan: ' + s.name;
+    $('p-plan').value = ['basic', 'pro', 'custom'].indexOf(s.plan_code) >= 0 ? s.plan_code : 'pro';
+    $('p-status').value = ['active', 'trial', 'paused', 'cancelled', 'expired'].indexOf(s.status) >= 0 ? s.status : 'active';
+    var end = s.current_period_end ? new Date(s.current_period_end) : new Date(Date.now() + 365 * 864e5);
+    $('p-end').value = end.toISOString().slice(0, 10);
+    $('p-outlets').value = s.outlets || 1; $('p-reason').value = '';
+    syncOutlets(); $('d-plan').showModal();
+  }
+  function syncOutlets() { var c = $('p-plan').value === 'custom'; $('p-outlets').disabled = !c; if (!c) $('p-outlets').value = 1; }
+  $('p-plan').onchange = syncOutlets;
+  $('plan-cancel').onclick = function () { $('d-plan').close(); };
+  $('plan-save').onclick = function () {
+    var reason = $('p-reason').value.trim(), outlets = parseInt($('p-outlets').value, 10), end = $('p-end').value;
+    if (reason.length < 3) { $('plan-err').textContent = 'Type a reason.'; return; }
+    if (!end) { $('plan-err').textContent = 'Choose the date it is valid till.'; return; }
+    if (!(outlets >= 1 && outlets <= 500)) { $('plan-err').textContent = 'Outlets must be 1 to 500.'; return; }
+    $('plan-save').disabled = true;
+    sb.rpc('admin_set_plan', { p_company: current.company_id, p_plan_code: $('p-plan').value, p_status: $('p-status').value,
+      p_period_end: new Date(end + 'T23:59:59+05:30').toISOString(), p_outlets: outlets, p_reason: reason }).then(function (r) {
+      $('plan-save').disabled = false;
+      if (r.error) { $('plan-err').textContent = plainErr(r.error); return; }
+      $('d-plan').close(); $('board-ok').textContent = 'Saved for ' + current.name + '.'; loadShops();
+    });
+  };
+
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterPassword(); else show('s-login'); });
+  // Arrived from a password reset email: ask for the new password.
+  sb.auth.onAuthStateChange(function (ev) {
+    if (ev !== 'PASSWORD_RECOVERY') return;
+    var np = prompt('Type a new password (at least 10 characters).');
+    if (!np || np.length < 10) { alert('Not changed: the password must be at least 10 characters.'); return; }
+    sb.auth.updateUser({ password: np }).then(function (r) { alert(r.error ? plainErr(r.error) : 'Password changed.'); afterPassword(); });
+  });
+})();
+</script>
+</body>
+</html>
