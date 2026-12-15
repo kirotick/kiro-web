@@ -5,7 +5,7 @@
 .foot-cta .h2 .serif { color: var(--red-soft); }
 
 .foot-cta .btn-line { color: #E6F2EC; }
-.foot-links { display: grid; grid-template-columns: repeat(4, minmax(0, 12rem)); gap: var(--s-4); margin-top: var(--s-6); }
+.foot-links { display: grid; grid-template-columns: repeat(5, minmax(0, 11rem)); gap: var(--s-4); margin-top: var(--s-6); }
 .foot-links h3 { font-size: .95rem; color: #9FC2B1; font-weight: 600; margin-bottom: .6rem; }
 .foot-links a { display: inline-flex; min-height: 36px; align-items: center; text-decoration: none; }
 .foot-links a:hover { text-decoration: underline; }

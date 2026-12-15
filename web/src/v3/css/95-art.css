@@ -60,8 +60,8 @@ a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offs
 .countries-lead { margin-top: var(--s-2); max-width: 46ch; color: var(--ink-soft); font-size: var(--t-1); }
 .countries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-4); }
 .country { padding: var(--s-3); border: 2.5px solid #1A1410; border-radius: 20px; background: var(--folk-cream); box-shadow: 5px 5px 0 #1A1410; color: #1A1410; }
-.country:nth-child(6n+1) { background: #F5B335; } .country:nth-child(6n+2) { background: #4CC3B6; } .country:nth-child(6n+3) { background: #A79FF2; }
-.country:nth-child(6n+4) { background: #F4917F; } .country:nth-child(6n+5) { background: #FBF4E6; } .country:nth-child(6n+6) { background: #8FD18F; }
+.countries li:nth-child(6n+1) .country { background: #F5B335; } .countries li:nth-child(6n+2) .country { background: #4CC3B6; } .countries li:nth-child(6n+3) .country { background: #A79FF2; }
+.countries li:nth-child(6n+4) .country { background: #F4917F; } .countries li:nth-child(6n+5) .country { background: #FBF4E6; } .countries li:nth-child(6n+6) .country { background: #8FD18F; }
 .country-flag { font-size: 2.4rem; line-height: 1; }
 .country-name { margin-top: .5rem; font-size: 1.3rem; font-weight: 800; }
 .country-facts { display: grid; gap: .45rem; margin-top: .8rem; }
@@ -72,3 +72,9 @@ a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offs
 .countries-note a { color: inherit; font-weight: 700; }
 @media (max-width: 899px) { .countries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 539px) { .countries { grid-template-columns: 1fr; } }
+.country-kicker { font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; margin-bottom: .6rem; }
+.country-kicker span { font-size: 1.5rem; vertical-align: -3px; margin-right: .3rem; }
+a.country { display: block; text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+a.country:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #1A1410; }
+a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.country-go { display: inline-block; margin-top: .9rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }

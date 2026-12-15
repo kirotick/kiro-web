@@ -78,6 +78,7 @@ function buildPage(file) {
   if (ld) { jsonld = ld[0]; body = body.slice(ld[0].length); }
   body = body.replace(/^[ \t]*%%INCLUDE ([a-z-]+)%%\n?/gm, (_, n) => partial(n));
   body = body.replace('%%PAGEART%%', pageArt(meta.art));
+  body = body.replace('%%COUNTRIES%%', () => countryCards());
   body = body.replace('%%STAMPS%%', () => types.map((t, i) => stamp(t.art, esc(t.short), esc(t.stamp), t.slug + '.html', i % 2 ? 'r' : 'l')).join('\n        '));
   if (/%%|@@/.test(body)) throw new Error(file + ': an unknown %%placeholder%% is left');
   const pagePath = meta.path || '';
@@ -104,6 +105,40 @@ for (const t of types) {
     .replace('%%NAMELOWER%%', esc(t.name.toLowerCase().replace(/^café$/, 'cafés').replace(/^restaurant$/, 'restaurants')))
     .replace('%%TYPELINKS%%', links).replace('%%POINTS%%', points).replace('%%PLAN%%', esc(t.plan));
   virtual[t.slug + '.html'] = `<!--\ntitle: KIRO for ${t.name.toLowerCase()}: billing, kitchen tickets and GST\ndescription: ${t.intro}\ntheme: ${t.theme}\npath: ${t.slug}.html\nart: ${t.art} | ${t.short} | ${t.stamp}\n-->\n` + body;
+}
+
+// Country pages (India, UAE, UK, US, Canada, Australia) come from data/countries.json + partials/country.html.
+// Prices: owner decision 15 Dec 2026 ("Higher local price"). Settings match the app's COUNTRY table.
+const countries = JSON.parse(read(path.join(src, 'data/countries.json')));
+const TICK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
+function plansFor(c) {
+  const li = (x) => `<li>${TICK}${esc(x)}</li>`;
+  const plan = (cls, flag, name, who, price, extra, items, btn) =>
+    `        <article class="plan${cls}">${flag}\n          <h3>${name}</h3>\n          <p class="plan-who">${who}</p>\n          <p class="plan-price">${esc(price)} <small>a year</small></p>${extra}\n          <ul>${items.map(li).join('')}</ul>\n          ${btn}\n        </article>`;
+  return '      <div class="plans">\n' + [
+    plan('', '', 'Basic', 'For one counter getting started', c.basic, '', ['Billing: ' + c.pay, 'Menu, tables and kitchen tickets', 'Printed and WhatsApp bills', '3 logins, 1 outlet'], '<a class="btn btn-line" href="app/">Start with Basic</a>'),
+    plan(' plan-pro', '<span class="plan-flag">Most shops pick this</span>', 'Pro', 'For a busy restaurant with a team', c.pro, '', ['Everything in Basic', 'Stock, expenses and ' + c.credit.toLowerCase(), c.reports, 'Staff attendance and salaries', '8 logins, 1 outlet, priority support'], '<a class="btn btn-solid" href="app/">Start with Pro</a>'),
+    plan('', '', 'Custom', 'For more than one outlet', c.custom, `\n          <p class="plan-extra">+ ${esc(c.outlet)} a year for each extra outlet</p>`, ['Everything in Pro', 'Branches and more logins', 'Help moving your old data', 'A support person for your team'], '<a class="btn btn-line" href="contact.html">Talk to us</a>'),
+  ].join('\n') + '\n      </div>';
+}
+for (const c of countries) {
+  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
+  if (!/^[a-z-]+$/.test(c.slug)) throw new Error('bad slug ' + c.slug);
+  const links = countries.map((o) => `<li><a href="${o.slug}.html"${o.slug === c.slug ? ' aria-current="page"' : ''}>${o.flag} ${esc(o.name)}</a></li>`).join('');
+  const payNote = c.code === 'IN' ? '' : 'Paying from outside India? <a href="contact.html">Talk to us</a> and we will set up your yearly plan.';
+  const body = partial('country').replaceAll('%%THEME%%', c.theme).replaceAll('%%WORD%%', esc(c.word)).replaceAll('%%FLAG%%', c.flag)
+    .replaceAll('%%NAME%%', esc(c.name)).replace('%%LEAD%%', esc(c.lead)).replace('%%TAIL%%', esc(c.tail)).replace('%%INTRO%%', esc(c.intro))
+    .replace('%%COUNTRYLINKS%%', links).replaceAll('%%MONEY%%', esc(c.money)).replace('%%TAX%%', esc(c.tax)).replace('%%BILL%%', esc(c.bill))
+    .replace('%%PAY%%', esc(c.pay)).replace('%%PRICEIN%%', esc(c.priceIn)).replace('%%PLANS%%', plansFor(c)).replace('%%PRICENOTE%%', esc(c.priceNote)).replace('%%PAYNOTE%%', payNote);
+  virtual[c.slug + '.html'] = `<!--\ntitle: KIRO in ${c.name}: billing, ${c.tax.split(/[ ,:·]/)[0]} and prices in ${c.money}\ndescription: ${c.intro}\ntheme: ${c.theme}\npath: ${c.slug}.html\n-->\n` + body;
+}
+function countryCards() {
+  return countries.map((c) => `        <li><a class="country" href="${c.slug}.html">
+          <span class="country-flag" aria-hidden="true">${c.flag}</span>
+          <h3 class="country-name">${esc(c.name)}</h3>
+          <dl class="country-facts"><div><dt>Money</dt><dd>${esc(c.money)}</dd></div><div><dt>Tax</dt><dd>${esc(c.tax)}</dd></div><div><dt>Basic</dt><dd>${esc(c.basic)} a year</dd></div></dl>
+          <span class="country-go">See ${c.code === 'IN' ? 'plans' : 'prices'} for ${esc(c.name)}</span>
+        </a></li>`).join('\n');
 }
 const pages = fs.readdirSync(path.join(src, 'pages')).filter((f) => f.endsWith('.html')).sort().concat(Object.keys(virtual).sort());
 const built = Object.fromEntries(pages.map((f) => [f, buildPage(f)]));
