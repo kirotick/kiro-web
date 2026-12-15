@@ -302,6 +302,10 @@ input, textarea { caret-color: currentColor; }
   .lh-people a { border-radius: 12px; box-shadow: 0 0 0 3px #FBF4E6, 0 12px 24px rgba(0,0,0,.45); }
   .lh-person img { aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; }
 }
+/* Owner, 15 Dec 2026: no yellow glow — a plain dark first screen */
+.lh-scene { background: var(--night, #121315); }
+.lh-scene::after { display: none; }
+.lead-hero { background: var(--night, #121315); }
 
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
