@@ -694,6 +694,23 @@ a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offs
 #types, .page-hero { overflow-x: clip; }
 @media (max-width: 459px) { .stamp-tilt-l { transform: rotate(-1.5deg); } .stamp-tilt-r { transform: rotate(1.2deg); } }
 
+/* Six countries the app supports (owner decision 15 Dec 2026: show them on the website) */
+.countries-lead { margin-top: var(--s-2); max-width: 46ch; color: var(--ink-soft); font-size: var(--t-1); }
+.countries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-4); }
+.country { padding: var(--s-3); border: 2.5px solid #1A1410; border-radius: 20px; background: var(--folk-cream); box-shadow: 5px 5px 0 #1A1410; color: #1A1410; }
+.country:nth-child(6n+1) { background: #F5B335; } .country:nth-child(6n+2) { background: #4CC3B6; } .country:nth-child(6n+3) { background: #A79FF2; }
+.country:nth-child(6n+4) { background: #F4917F; } .country:nth-child(6n+5) { background: #FBF4E6; } .country:nth-child(6n+6) { background: #8FD18F; }
+.country-flag { font-size: 2.4rem; line-height: 1; }
+.country-name { margin-top: .5rem; font-size: 1.3rem; font-weight: 800; }
+.country-facts { display: grid; gap: .45rem; margin-top: .8rem; }
+.country-facts div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .5rem; }
+.country-facts dt { font-weight: 800; }
+.country-facts dd { margin: 0; }
+.countries-note { margin-top: var(--s-4); color: var(--ink-soft); }
+.countries-note a { color: inherit; font-weight: 700; }
+@media (max-width: 899px) { .countries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 539px) { .countries { grid-template-columns: 1fr; } }
+
 /* ---- 96-flat-demo.css ---- */
 /* ---- "See how it works" in a flat poster style (owner's flat-illustration reference, 15 Dec 2026):
    one bold flat colour per slide, a fine dot texture, flat light and shadow planes, ink outlines, hard shadows ---- */
