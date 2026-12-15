@@ -3,6 +3,7 @@
 All notable changes are recorded here. Versions follow semantic versioning.
 
 ## Unreleased
+- POS app at /app/ now kiro-pos v2.0.0 (the app tested as the claude.ai artifact, with the UPI reference rule kept). Merge only after the kiro-pos tag v2.0.0 exists.
 - POS app at /app/ now kiro-pos v1.1.0 (UPI reference required, UPI shown as not verified, close-day UPI check).
 - Added /.well-known/security.txt (RFC 9116): private reporting through GitHub security advisories, expires 2027-11-05 (G-22).
 
