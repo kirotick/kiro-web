@@ -6,16 +6,42 @@ path:
 -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KIRO","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS, Web","offers":[{"@type":"Offer","name":"Basic","price":"9999","priceCurrency":"INR"},{"@type":"Offer","name":"Pro","price":"24999","priceCurrency":"INR"}]}</script>
 <main id="main">
-  <section class="hero" data-hero data-theme="bill" aria-roledescription="carousel" aria-label="What KIRO does at the counter">
+  <section class="lead-hero" aria-labelledby="lead-title">
+    <div class="lh-scene" aria-hidden="true"></div>
+    <div class="lh-devices">
+      <div class="lh-device lh-back" aria-hidden="true">
+        <picture><source srcset="assets/v3/kiro-app-home.webp" type="image/webp"><img src="assets/v3/kiro-app-home.jpg" width="720" height="1274" alt="" loading="lazy"></picture>
+      </div>
+      <div class="lh-device lh-front">
+        <picture>
+          <source srcset="assets/v3/kiro-app-sales.webp" type="image/webp">
+          <img src="assets/v3/kiro-app-sales.jpg" width="720" height="1356" fetchpriority="high"
+               alt="The KIRO app home screen: today's sales, bills today, money in, spent and to collect, shortcuts for the kitchen, online orders, menu and stock, and the red New bill button.">
+        </picture>
+      </div>
+    </div>
+    <div class="wrap lh-copy">
+      <p class="lh-kicker">Billing and payments platform</p>
+      <h1 class="lh-title" id="lead-title">Built for India’s food business</h1>
+      <p class="lh-sub">Bill, run the kitchen and close the day from one connected app, on the phone you already have.</p>
+      <div class="lh-ctas">
+        <a class="btn btn-grey" href="#demo">See how it works</a>
+        <a class="btn btn-outline-white" href="contact.html">Request a quote</a>
+      </div>
+      <p class="lh-note">3-day free trial. No card needed. <a href="app/">Start now</a></p>
+    </div>
+  </section>
+
+  <section class="hero hero-demo" id="demo" data-hero data-theme="bill" aria-roledescription="carousel" aria-label="Watch a bill get made">
     <div class="hero-word" data-hero-word aria-hidden="true">BILL</div>
     <div class="wrap">
       <div class="hero-grid">
         <div class="hero-copy">
-          <h1 class="hero-title"><span data-hero-lead>Bills done</span> <span class="serif" data-hero-tail>in three taps.</span></h1>
+          <h2 class="hero-title"><span data-hero-lead>Bills done</span> <span class="serif" data-hero-tail>in three taps.</span></h2>
           <p class="hero-sub" data-hero-sub>Tap the dishes, tap how they paid, tap print. The queue keeps moving, even on a Saturday night.</p>
           <div class="hero-ctas">
             <a class="btn btn-solid" href="app/">Try free for 3 days</a>
-            <a class="btn btn-grey" href="#products">See how it works</a>
+            <a class="btn btn-grey" href="#products">See every feature</a>
           </div>
           <p class="hero-note">3-day free trial. No card needed.</p>
         </div>

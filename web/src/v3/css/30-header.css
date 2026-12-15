@@ -57,4 +57,6 @@
   .chat-btn svg { width: 26px; height: 26px; }
   body { padding-bottom: 84px; }
   .nav-open .sticky-cta { display: none; }
+  .sticky-cta { transition: transform .25s var(--ease), opacity .25s var(--ease); }
+  .sticky-cta.is-away { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }

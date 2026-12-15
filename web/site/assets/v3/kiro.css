@@ -146,6 +146,8 @@ input, textarea { caret-color: currentColor; }
   .chat-btn svg { width: 26px; height: 26px; }
   body { padding-bottom: 84px; }
   .nav-open .sticky-cta { display: none; }
+  .sticky-cta { transition: transform .25s var(--ease), opacity .25s var(--ease); }
+  .sticky-cta.is-away { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
 
 /* ---- 40-hero.css ---- */
@@ -206,6 +208,63 @@ input, textarea { caret-color: currentColor; }
   .hero { padding-top: 96px; }
   .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: var(--s-3); text-align: left; }
   .hero-word { place-items: start center; padding-top: 70px; }
+}
+
+/* ---- First screen (owner's Lightspeed reference, 15 Dec 2026): the KIRO app on a phone, words at the bottom ---- */
+.lead-hero {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end;
+  min-height: max(100svh, 680px); padding: 0 0 var(--s-5); color: #FFFFFF; background: #1A1512;
+}
+/* A warm, softly lit counter (drawn, not a photo): the place the app is used */
+.lh-scene {
+  position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(60% 45% at 78% 18%, rgba(255, 196, 120, .55), transparent 70%),
+    radial-gradient(45% 35% at 15% 10%, rgba(255, 150, 90, .35), transparent 70%),
+    radial-gradient(80% 60% at 50% 55%, #4A3424 0%, #2A1E16 55%, #15110E 100%);
+}
+.lh-scene::after { /* darker at the bottom, so the words always read clearly */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(14,11,9,.55) 58%, rgba(14,11,9,.92) 100%);
+}
+.lh-devices { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.lh-device {
+  position: absolute; border-radius: 44px; padding: 12px;
+  background: linear-gradient(160deg, #3A3A3E, #111113); box-shadow: 0 40px 80px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08);
+}
+.lh-device img { display: block; width: 100%; height: auto; border-radius: 32px; }
+.lh-front { right: 7vw; top: 50%; width: 320px; transform: translateY(-46%) rotate(-7deg); }
+.lh-back { right: calc(7vw + 250px); top: 50%; width: 270px; transform: translateY(-56%) rotate(-14deg); filter: brightness(.7); }
+.lh-copy { position: relative; }
+.lh-kicker { font-weight: 800; font-size: .95rem; letter-spacing: .32em; text-transform: uppercase; }
+.lh-title { margin-top: .5rem; font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; max-width: 13ch; }
+.lh-sub { margin-top: var(--s-2); font-size: var(--t-1); line-height: 1.5; color: #ECECEC; max-width: 36ch; }
+.lh-ctas { display: grid; gap: .9rem; margin-top: var(--s-4); max-width: 30rem; }
+.lh-ctas .btn { min-height: 60px; font-size: var(--t-1); }
+.btn-outline-white { border-color: #FFFFFF; color: #FFFFFF; background: transparent; }
+.btn-outline-white:hover { background: rgba(255,255,255,.12); }
+.lh-ctas .btn-grey { background: rgba(255,255,255,.28); }
+.lh-ctas .btn-grey:hover { background: rgba(255,255,255,.38); }
+.lh-note { margin-top: var(--s-2); color: #D9D9D9; }
+.lh-note a { color: #FFFFFF; font-weight: 700; }
+@media (min-width: 960px) {
+  .lead-hero { align-items: center; padding-top: 84px; }
+  .lh-scene::after { background: linear-gradient(90deg, rgba(14,11,9,.9) 0%, rgba(14,11,9,.6) 45%, rgba(14,11,9,0) 75%); }
+  .lh-ctas { grid-template-columns: 1fr 1fr; }
+}
+
+/* The slide demo, now the second section of the home page */
+.hero-demo { min-height: 0; padding-top: var(--s-6); }
+@media (max-width: 959px) {
+  .lead-hero { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-top: 92px; }
+  /* Phones: one phone at the top, showing the top of the app and fading into the dark, so the buttons stay on the first screen */
+  .lh-devices { position: relative; inset: auto; z-index: 0; align-self: center; width: min(64vw, 260px); height: clamp(150px, 30svh, 360px); margin-bottom: var(--s-2);
+    -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+  .lh-back { display: none; }
+  .lh-front { position: absolute; left: 0; right: 0; top: 0; width: auto; padding: 8px; border-radius: 34px; transform: rotate(-5deg); transform-origin: 50% 0; }
+  .lh-front img { border-radius: 26px; }
+  .lh-kicker { font-size: .8rem; letter-spacing: .22em; }
+  .lh-title { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 3.4rem); }
 }
 
 /* ---- 50-machine.css ---- */

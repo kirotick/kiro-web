@@ -6,6 +6,7 @@ import { initFaq } from './faq.js';
 import { initContact } from './forms.js';
 import { initBlogFilters } from './filters.js';
 import { initTabs } from './tabs.js';
+import { initSticky } from './sticky.js';
 
 function safely(name: string, fn: () => void): void {
   try { fn(); } catch (e) { console.warn('KIRO ' + name + ' did not start', e); }
@@ -16,6 +17,7 @@ safely('faq', initFaq);
 safely('contact form', initContact);
 safely('blog filters', initBlogFilters);
 safely('tabs', initTabs);
+safely('sticky button', initSticky);
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) safely('hero', () => initHero(hero));
 document.documentElement.classList.add('js');
