@@ -57,8 +57,9 @@
   .chat-btn svg { width: 26px; height: 26px; }
   body { padding-bottom: 84px; }
   .nav-open .sticky-cta { display: none; }
-  .sticky-cta { transition: transform .25s var(--ease), opacity .25s var(--ease); }
-  .sticky-cta.is-away { transform: translateY(110%); opacity: 0; pointer-events: none; }
+  .sticky-cta { transition: transform .25s var(--ease), opacity .25s var(--ease), visibility 0s linear 0s; }
+  /* Hidden bar is truly hidden (visibility), so its buttons can't be reached or sit on top of the page (QA 16 Dec 2026). */
+  .sticky-cta.is-away { transform: translateY(110%); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .25s var(--ease), opacity .25s var(--ease), visibility 0s linear .25s; }
 }
 /* Keep every header link on one line on small laptops and tablets */
 .nav-links a, .nav-actions a { white-space: nowrap; }
