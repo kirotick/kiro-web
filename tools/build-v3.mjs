@@ -125,14 +125,14 @@ function plansFor(c) {
   ].join('\n') + '\n      </div>';
 }
 for (const c of countries) {
-  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn', 'portraitAlt']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
+  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn', 'portraitAlt', 'apps', 'scan']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
   if (!/^[a-z-]+$/.test(c.slug)) throw new Error('bad slug ' + c.slug);
   const links = countries.map((o) => `<li><a href="${o.slug}.html"${o.slug === c.slug ? ' aria-current="page"' : ''}>${o.flag} ${esc(o.name)}</a></li>`).join('');
   const payNote = c.code === 'IN' ? '' : 'Paying from outside India? <a href="contact.html">Talk to us</a> and we will set up your yearly plan.';
   const body = partial('country').replaceAll('%%THEME%%', c.theme).replaceAll('%%WORD%%', esc(c.word)).replaceAll('%%FLAG%%', c.flag)
     .replaceAll('%%NAME%%', esc(c.name)).replace('%%LEAD%%', esc(c.lead)).replace('%%TAIL%%', esc(c.tail)).replace('%%INTRO%%', esc(c.intro))
     .replace('%%COUNTRYLINKS%%', links).replaceAll('%%MONEY%%', esc(c.money)).replace('%%TAX%%', esc(c.tax)).replace('%%BILL%%', esc(c.bill))
-    .replace('%%PAY%%', esc(c.pay)).replace('%%PRICEIN%%', esc(c.priceIn)).replace('%%PORTRAIT%%', portrait(c, 'page-portrait', false)).replace('%%PLANS%%', plansFor(c)).replace('%%PRICENOTE%%', esc(c.priceNote)).replace('%%PAYNOTE%%', payNote);
+    .replace('%%PAY%%', esc(c.pay)).replace('%%APPS%%', esc(c.apps)).replace('%%SCAN%%', esc(c.scan)).replace('%%PRICEIN%%', esc(c.priceIn)).replace('%%PORTRAIT%%', portrait(c, 'page-portrait', false)).replace('%%PLANS%%', plansFor(c)).replace('%%PRICENOTE%%', esc(c.priceNote)).replace('%%PAYNOTE%%', payNote);
   virtual[c.slug + '.html'] = `<!--\ntitle: KIRO in ${c.name}: billing, ${c.tax.split(/[ ,:·]/)[0]} and prices in ${c.money}\ndescription: ${c.intro}\ntheme: ${c.theme}\npath: ${c.slug}.html\n-->\n` + body;
 }
 function countryCards() {
