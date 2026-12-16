@@ -10,6 +10,7 @@
 .foot-links a { display: inline-flex; min-height: 36px; align-items: center; text-decoration: none; }
 .foot-links a:hover { text-decoration: underline; }
 .foot-word { margin-top: var(--s-5); padding-bottom: var(--s-5); display: flex; justify-content: center; }
-.foot-word img { width: min(70vw, 560px); height: auto; padding: clamp(16px, 3vw, 40px); border-radius: clamp(16px, 3vw, 36px); background: #FFFFFF; }
+.foot-tile { display: block; width: min(70vw, 560px); padding: clamp(16px, 3vw, 40px); border-radius: clamp(16px, 3vw, 36px); background: #FFFFFF; box-sizing: border-box; }
+.foot-word img { display: block; width: 100%; height: auto; } /* padding sits on the tile, so the logo keeps its shape (QA 16 Dec 2026) */
 .foot-legal { margin-top: var(--s-5); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); padding-block: var(--s-3); border-top: 1px solid rgba(230,242,236,.15); color: #9FC2B1; font-size: .9rem; }
 @media (max-width: 859px) { .foot-links { grid-template-columns: 1fr 1fr; } }
