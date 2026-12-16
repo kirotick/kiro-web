@@ -380,6 +380,26 @@ input, textarea { caret-color: currentColor; }
 .printer-led { animation: led-smooth 12s .4s infinite both; }
 @keyframes led-smooth { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
 @media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none !important; transform: none !important; } }
+/* Four bills in turn (owner 16 Dec 2026, 12:24 pm): restaurant, pub and club, sweet shop, bakery café.
+   One 48 s cycle; each bill prints smoothly in its own 12 s quarter, holds, lifts away, then the next one prints. */
+.paper-window { position: relative; }
+.paper { position: absolute; inset: 0 0 auto 0; animation: paper-four 48s infinite both; will-change: transform, opacity; }
+.paper.p1 { position: relative; animation-delay: .4s; } .paper.p2 { animation-delay: 12.4s; } .paper.p3 { animation-delay: 24.4s; } .paper.p4 { animation-delay: 36.4s; }
+@keyframes paper-four {
+  0%    { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  14.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  21.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  24%   { transform: translate3d(0, 8%, 0); opacity: 0; }
+  24.1%, 100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.paper.p2, .paper.p3, .paper.p4 { transform: translate3d(0, -101%, 0); }
+.printer-led { animation: led-four 12s .4s infinite both; }
+@keyframes led-four { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) {
+  .paper, .printer-led { animation: none !important; }
+  .paper.p1 { transform: none !important; opacity: 1 !important; }
+  .paper.p2, .paper.p3, .paper.p4 { display: none; }
+}
 
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
