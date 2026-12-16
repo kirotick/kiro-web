@@ -1,0 +1,246 @@
+/* Hero: colours per slide. Text/background pairs checked for WCAG AA (see tools/check-v3.mjs). */
+[data-theme="bill"] { --bg: #16201B; --bg2: #0E1411; --word: #24332B; --dev-a: #6EF5AB; --dev-b: #1BAF62; --dev-edge: #0E7A43; --key: #F2FFF7; --screen: #062014; }
+[data-theme="kot"] { --bg: #1E1828; --bg2: #121016; --word: #2E2540; --dev-a: #FF8FCF; --dev-b: #E0368F; --dev-edge: #A71C66; --key: #FFF2FA; --screen: #22062F; }
+[data-theme="upi"] { --bg: #161C2A; --bg2: #0E1118; --word: #232C42; --dev-a: #4E74FF; --dev-b: #1A35B8; --dev-edge: #12267F; --key: #EEF2FF; --screen: #07123A; }
+[data-theme="gst"] { --bg: #261C14; --bg2: #16110D; --word: #3A2B1F; --dev-a: #FFC061; --dev-b: #F08A0C; --dev-edge: #B35F00; --key: #FFF7EC; --screen: #2A1408; }
+/* Every slide shares the dark, red-accented look (owner's Lightspeed reference, 15 Dec 2026); only the tint and the machine colour change. */
+[data-theme] { --fg: #FFFFFF; --fg-soft: #D4D4D4; --accent: var(--red-soft); --on-accent: #FFFFFF; --focus: #FFFFFF; }
+
+.hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  min-height: min(100svh, 980px); padding: 120px 0 var(--s-5);
+  background: radial-gradient(120% 90% at 50% 40%, var(--bg) 0%, var(--bg2) 100%);
+  color: var(--fg);
+  transition: background-color .6s var(--ease), color .6s var(--ease);
+}
+/* The giant word. Decorative: the headline carries the meaning. */
+.hero-word {
+  position: absolute; inset: 0; z-index: -1; display: grid; place-items: center;
+  font: 800 var(--t-giant)/.8 var(--f-sans); letter-spacing: -.06em; font-stretch: 75%;
+  color: var(--word); user-select: none; pointer-events: none; white-space: nowrap;
+  transition: color .6s var(--ease);
+}
+.hero-grid {
+  display: grid; align-items: center; gap: var(--s-4);
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, 1fr);
+  min-height: 640px;
+}
+.hero-copy { max-width: 30rem; }
+.hero-title { font-size: var(--t-4); line-height: 1; letter-spacing: -.035em; font-weight: 800; }
+.hero-title .serif { display: block; font-size: 1.08em; line-height: 1.02; color: var(--accent); }
+.hero-sub { margin-top: var(--s-3); font-size: var(--t-1); line-height: 1.55; color: var(--fg-soft); max-width: 34ch; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: var(--s-4); }
+.hero-note { margin-top: var(--s-2); font-size: .95rem; color: var(--fg-soft); }
+
+
+
+/* Slide picker */
+.hero-controls { display: flex; align-items: center; justify-content: center; gap: var(--s-2); margin-top: var(--s-3); flex-wrap: wrap; }
+.hero-tabs { display: flex; gap: .4rem; padding: .35rem; border-radius: var(--r-pill); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.hero-tab {
+  min-height: 44px; padding: 0 1.05rem; border: 0; border-radius: var(--r-pill); background: transparent;
+  font-weight: 700; cursor: pointer; color: var(--fg);
+}
+.hero-tab[aria-selected="true"] { background: #FFFFFF; color: var(--night); }
+.hero-pause {
+  min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 2px solid color-mix(in srgb, var(--fg) 40%, transparent);
+  background: transparent; color: var(--fg); font-weight: 700; cursor: pointer; display: inline-flex; gap: .45rem; align-items: center;
+}
+.hero-pause svg { width: 14px; height: 14px; }
+.hero-pause .i-play { display: none; }
+.hero.is-paused .hero-pause .i-play { display: block; }
+.hero.is-paused .hero-pause .i-pause { display: none; }
+
+@media (max-width: 759px) {
+  .hero { padding-top: 96px; }
+  .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: var(--s-3); text-align: left; }
+  .hero-word { place-items: start center; padding-top: 70px; }
+}
+
+/* ---- First screen (owner's Lightspeed reference, 15 Dec 2026): the KIRO app on a phone, words at the bottom ---- */
+.lead-hero {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: flex-end;
+  min-height: max(100svh, 680px); padding: 0 0 var(--s-5); color: #FFFFFF; background: #1A1512;
+}
+/* A warm, softly lit counter (drawn, not a photo): the place the app is used */
+.lh-scene {
+  position: absolute; inset: 0; z-index: -2;
+  background:
+    radial-gradient(60% 45% at 78% 18%, rgba(255, 196, 120, .55), transparent 70%),
+    radial-gradient(45% 35% at 15% 10%, rgba(255, 150, 90, .35), transparent 70%),
+    radial-gradient(80% 60% at 50% 55%, #4A3424 0%, #2A1E16 55%, #15110E 100%);
+}
+.lh-scene::after { /* darker at the bottom, so the words always read clearly */
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(14,11,9,.55) 58%, rgba(14,11,9,.92) 100%);
+}
+.lh-devices { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.lh-device {
+  position: absolute; border-radius: 44px; padding: 12px;
+  background: linear-gradient(160deg, #3A3A3E, #111113); box-shadow: 0 40px 80px rgba(0,0,0,.55), inset 0 0 0 2px rgba(255,255,255,.08);
+}
+.lh-device img { display: block; width: 100%; height: auto; border-radius: 32px; }
+.lh-back { right: calc(6vw + 330px); top: 50%; width: 250px; transform: translateY(-50%) rotate(-12deg); filter: brightness(.75); }
+/* The drawn cashier with a paid KIRO bill (owner's illustration reference, 15 Dec 2026): an original drawing */
+.lh-art { position: absolute; right: 6vw; top: 50%; width: min(36vw, 460px); transform: translateY(-44%) rotate(3deg);
+  border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.55), 0 0 0 6px #FBF4E6; }
+.lh-art img { display: block; width: 100%; height: auto; }
+.lh-copy { position: relative; }
+.lh-kicker { font-weight: 800; font-size: .95rem; letter-spacing: .32em; text-transform: uppercase; }
+.lh-title { margin-top: .5rem; font-size: clamp(2.6rem, 1.6rem + 4.6vw, 5.4rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; max-width: 13ch; }
+.lh-sub { margin-top: var(--s-2); font-size: var(--t-1); line-height: 1.5; color: #ECECEC; max-width: 36ch; }
+.lh-ctas { display: grid; gap: .9rem; margin-top: var(--s-4); max-width: 30rem; }
+.lh-ctas .btn { min-height: 60px; font-size: var(--t-1); }
+.btn-outline-white { border-color: #FFFFFF; color: #FFFFFF; background: transparent; }
+.btn-outline-white:hover { background: rgba(255,255,255,.12); }
+.lh-ctas .btn-grey { background: rgba(255,255,255,.28); }
+.lh-ctas .btn-grey:hover { background: rgba(255,255,255,.38); }
+.lh-note { margin-top: var(--s-2); color: #D9D9D9; }
+.lh-note a { color: #FFFFFF; font-weight: 700; }
+@media (min-width: 960px) {
+  .lead-hero { align-items: center; padding-top: 84px; }
+  .lh-scene::after { background: linear-gradient(90deg, rgba(14,11,9,.9) 0%, rgba(14,11,9,.6) 45%, rgba(14,11,9,0) 75%); }
+  .lh-ctas { grid-template-columns: 1fr 1fr; }
+}
+
+/* The slide demo, now the second section of the home page */
+.hero-demo { min-height: 0; padding-top: var(--s-6); }
+@media (max-width: 959px) {
+  .lead-hero { flex-direction: column; align-items: stretch; justify-content: flex-end; padding-top: 92px; }
+  /* Phones: one phone at the top, showing the top of the app and fading into the dark, so the buttons stay on the first screen */
+  /* Phones: the drawing only, square, sized so the buttons stay on the first screen */
+  .lh-devices { position: relative; inset: auto; z-index: 0; align-self: center; width: min(72vw, 34svh, 320px); margin: var(--s-1) 0 var(--s-3); }
+  .lh-back { display: none; }
+  .lh-art { position: relative; right: auto; top: auto; width: 100%; transform: rotate(-3deg); border-radius: 22px; box-shadow: 0 24px 50px rgba(0,0,0,.5), 0 0 0 5px #FBF4E6; }
+  .lh-kicker { font-size: .8rem; letter-spacing: .22em; }
+  .lh-title { font-size: clamp(2.3rem, 1.4rem + 4.6vw, 3.4rem); }
+}
+/* Six countries, right under the promise (owner, 15 Dec 2026: "in starting it must mention that") */
+.lh-flags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: var(--s-2); }
+.lh-flags a { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: 0 .8rem; border-radius: var(--r-pill);
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #FFFFFF; font-weight: 700; font-size: .9rem; text-decoration: none; }
+.lh-flags a:hover { background: rgba(255,255,255,.26); }
+.lh-flags a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+.lh-title { max-width: 16ch; }
+@media (max-width: 959px) {
+  .lh-flags { gap: .35rem; }
+  .lh-flags a { min-height: 32px; padding: 0 .6rem; font-size: .8rem; }
+  .lh-title { font-size: clamp(2rem, 1.2rem + 4.2vw, 3.2rem); }
+}
+@media (min-width: 960px) { .lh-title { font-size: clamp(2.6rem, 1.2rem + 3vw, 4.4rem); max-width: 12ch; } }
+@media (max-width: 959px) { .lh-devices { width: min(56vw, 25svh, 260px); margin: 0 0 var(--s-2); } }
+/* First screen picture (owner, 15 Dec 2026): the six country portraits as one wall of cards */
+.lh-people { position: absolute; right: 5vw; top: 50%; transform: translateY(-46%) rotate(-3deg); width: min(44vw, 600px);
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; pointer-events: auto; }
+.lh-people li:nth-child(odd) { transform: rotate(-2deg) translateY(10px); }
+.lh-people li:nth-child(even) { transform: rotate(2.5deg) translateY(-8px); }
+.lh-people a { display: block; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 4px #FBF4E6, 0 22px 40px rgba(0,0,0,.5); transition: transform .2s var(--ease); }
+.lh-people a:hover { transform: scale(1.04); }
+.lh-people a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 5px; }
+.lh-person img { display: block; width: 100%; height: auto; }
+.lh-accent { color: var(--red-soft); }
+@media (min-width: 960px) { .lh-title { max-width: 14ch; font-size: clamp(2.8rem, 1.2rem + 3.6vw, 5.2rem); } }
+@media (max-width: 959px) {
+  .lh-devices { width: min(86vw, 360px); }
+  .lh-people { position: relative; right: auto; top: auto; transform: rotate(-2deg); width: 100%; gap: 9px; }
+  .lh-people a { border-radius: 12px; box-shadow: 0 0 0 3px #FBF4E6, 0 12px 24px rgba(0,0,0,.45); }
+  .lh-person img { aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; }
+}
+/* Owner, 15 Dec 2026: no yellow glow — a plain dark first screen */
+.lh-scene { background: var(--night, #121315); }
+.lh-scene::after { display: none; }
+.lead-hero { background: var(--night, #121315); }
+
+/* First screen (owner's printer reference, 15 Dec 2026): a receipt printer prints a food bill with a UPI QR code. One print on load; still for reduced motion. */
+.lh-print { position: absolute; z-index: 0; right: max(4vw, calc((100vw - var(--wrap)) / 2)); top: 96px; width: 320px; pointer-events: none; }
+.printer {
+  position: relative; z-index: 2; height: 110px; border-radius: 22px 22px 12px 12px;
+  background: linear-gradient(180deg, #D9DADC 0%, #B9BBBF 55%, #9C9EA3 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -8px 16px rgba(0,0,0,.18), 0 24px 40px rgba(0,0,0,.45);
+}
+.printer::before { content: ""; position: absolute; inset: 14px 18px auto; height: 26px; border-radius: 10px; background: linear-gradient(180deg, #A9ABAF, #C9CBCE); }
+.printer-slot { position: absolute; left: 22px; right: 22px; bottom: 16px; height: 12px; border-radius: 6px; background: #1B1B1D; box-shadow: inset 0 3px 4px rgba(0,0,0,.8); }
+.printer-led { position: absolute; right: 26px; top: 50px; width: 9px; height: 9px; border-radius: 50%; background: #3BD16F; box-shadow: 0 0 10px #3BD16F; }
+.paper-window { position: relative; z-index: 1; margin: -22px 34px 0; height: min(calc(100svh - 230px), 640px); overflow: hidden; }
+.paper {
+  padding: 30px 18px 26px; background: #FFFFFF; color: #141414; font: 500 13px/1.45 var(--f-sans);
+  transform: translateY(0); animation: paper-out 5.5s cubic-bezier(.3, .1, .3, 1) .4s both;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+}
+@keyframes paper-out { from { transform: translateY(-101%); } to { transform: translateY(0); } }
+.pp-head { display: grid; justify-items: center; gap: 2px; padding-bottom: 10px; border-bottom: 1.5px dashed #9A9A9A; }
+.pp-head b { font-size: 17px; letter-spacing: .08em; }
+.pp-head span { color: #555; font-size: 12px; }
+.pp-items { display: grid; gap: 10px; padding: 12px 0; border-bottom: 1.5px dashed #9A9A9A; }
+.pp-item { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 10px; }
+.pp-item svg { width: 52px; height: 52px; border-radius: 10px; }
+.pp-name { display: grid; font-weight: 700; line-height: 1.25; }
+.pp-name small { font-weight: 500; color: #555; font-size: 12px; }
+.pp-amt { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-sums { display: grid; gap: 3px; padding: 10px 0; }
+.pp-sums div { display: flex; justify-content: space-between; }
+.pp-sums dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pp-total { margin-top: 4px; padding-top: 6px; border-top: 1.5px solid #141414; font-weight: 800; font-size: 16px; }
+.pp-qr { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; padding-top: 10px; border-top: 1.5px dashed #9A9A9A; }
+.pp-qr svg { width: 96px; height: 96px; }
+.pp-qr span { font-weight: 700; line-height: 1.3; }
+.pp-foot { margin-top: 12px; text-align: center; color: #555; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .paper { animation: none; } }
+@media (min-width: 960px) { .lh-copy { padding-right: 380px; } }
+@media (max-width: 959px) {
+  .lh-print { position: relative; top: auto; right: auto; align-self: center; width: min(60vw, 240px); margin-bottom: var(--s-1); }
+  .printer { height: 60px; border-radius: 14px 14px 10px 10px; }
+  .printer::before { inset: 10px 14px auto; height: 16px; }
+  .printer-slot { bottom: 11px; height: 9px; left: 16px; right: 16px; }
+  .printer-led { top: 28px; right: 18px; width: 7px; height: 7px; }
+  .paper-window { margin: -16px 24px 0; height: clamp(80px, 16svh, 200px); -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
+  .paper { padding: 22px 12px 18px; font-size: 11px; }
+  .pp-item { grid-template-columns: 36px 1fr auto; gap: 7px; } .pp-item svg { width: 36px; height: 36px; }
+}
+/* Owner, 15 Dec 2026: "that print must print in the screen" — prints line by line like a thermal printer, holds, tears off, prints again */
+.paper { animation: paper-loop 11s linear .3s infinite; }
+@keyframes paper-loop {
+  0%   { transform: translateY(-101%); opacity: 1; animation-timing-function: steps(36, end); }
+  55%  { transform: translateY(0); opacity: 1; animation-timing-function: ease-in; }
+  88%  { transform: translateY(0); opacity: 1; animation-timing-function: ease-in; }
+  97%  { transform: translateY(14%); opacity: 0; }
+  100% { transform: translateY(-101%); opacity: 0; }
+}
+.printer-led { animation: led 11s linear .3s infinite; }
+@keyframes led { 0%, 55% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 56%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+.lead-hero.is-paused .paper, .lead-hero.is-paused .printer-led { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none; } }
+/* Smooth print (owner 16 Dec 2026, 12:19 pm: "much smooth print"): the paper glides out at one steady speed (no line-by-line
+   jumps), with a soft start and stop, holds, then lifts away and prints again. Only transform and opacity move, on the GPU. */
+.paper { will-change: transform, opacity; backface-visibility: hidden; animation: paper-smooth 12s .4s infinite both; }
+@keyframes paper-smooth {
+  0%   { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  58%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  86%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  96%  { transform: translate3d(0, 8%, 0); opacity: 0; }
+  100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.printer-led { animation: led-smooth 12s .4s infinite both; }
+@keyframes led-smooth { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none !important; transform: none !important; } }
+/* Four bills in turn (owner 16 Dec 2026, 12:24 pm): restaurant, pub and club, sweet shop, bakery café.
+   One 48 s cycle; each bill prints smoothly in its own 12 s quarter, holds, lifts away, then the next one prints. */
+.paper-window { position: relative; }
+.paper { position: absolute; inset: 0 0 auto 0; animation: paper-four 48s infinite both; will-change: transform, opacity; }
+.paper.p1 { position: relative; animation-delay: .4s; } .paper.p2 { animation-delay: 12.4s; } .paper.p3 { animation-delay: 24.4s; } .paper.p4 { animation-delay: 36.4s; }
+@keyframes paper-four {
+  0%    { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  14.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  21.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  24%   { transform: translate3d(0, 8%, 0); opacity: 0; }
+  24.1%, 100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.paper.p2, .paper.p3, .paper.p4 { transform: translate3d(0, -101%, 0); }
+.printer-led { animation: led-four 12s .4s infinite both; }
+@keyframes led-four { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) {
+  .paper, .printer-led { animation: none !important; }
+  .paper.p1 { transform: none !important; opacity: 1 !important; }
+  .paper.p2, .paper.p3, .paper.p4 { display: none; }
+}

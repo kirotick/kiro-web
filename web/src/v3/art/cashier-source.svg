@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" width="1200" height="1200">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 .62" result="d"/>
+      <feComposite in="d" in2="SourceGraphic" operator="in" result="dg"/>
+      <feBlend in="SourceGraphic" in2="dg" mode="multiply"/>
+    </filter>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <pattern id="booti" width="70" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <circle cx="18" cy="18" r="7" fill="#F2B43B"/><circle cx="53" cy="53" r="4" fill="#F6E9C9"/>
+    </pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#2A1710" stroke-width="1.6" opacity=".55"/>
+    </pattern>
+  </defs>
+  <g filter="url(#grain)">
+  <rect width="1200" height="1200" fill="#7C74DC"/>
+  <g filter="url(#rough)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- burst marks -->
+    <g stroke="#FFD23F" stroke-width="16" fill="none">
+      <path d="M205 300 L265 350"/><path d="M180 390 L255 400"/><path d="M195 470 L258 455"/>
+      <path d="M935 250 L985 195"/><path d="M970 320 L1045 300"/><path d="M975 390 L1040 405"/>
+    </g>
+    <!-- body: teal kurta with booti -->
+    <path d="M110 1200 C130 1010 260 905 470 868 L730 868 C940 905 1070 1010 1090 1200 Z" fill="#1F8F84" stroke="#1A1410" stroke-width="7"/>
+    <path d="M110 1200 C130 1010 260 905 470 868 L730 868 C940 905 1070 1010 1090 1200 Z" fill="url(#booti)" opacity=".9"/>
+    <!-- apron -->
+    <path d="M400 905 L800 905 L850 1200 L350 1200 Z" fill="#F2B43B" stroke="#1A1410" stroke-width="7"/>
+    <path d="M430 905 L470 870 M770 905 L730 870" stroke="#1A1410" stroke-width="10"/>
+    <rect x="520" y="1010" width="160" height="110" rx="10" fill="#E39C22" stroke="#1A1410" stroke-width="6"/>
+    <text x="600" y="1082" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="46" fill="#B81104">₹</text>
+    <!-- neck -->
+    <path d="M500 690 L500 880 C540 915 660 915 700 880 L700 690 Z" fill="#C47A52" stroke="#1A1410" stroke-width="7"/>
+    <path d="M505 760 C560 800 640 800 695 760 L695 700 L505 700 Z" fill="#A9603C" opacity=".7"/>
+    <path d="M470 868 C520 930 680 930 730 868" fill="none" stroke="#1A1410" stroke-width="7"/>
+    <!-- ears + gold hoops -->
+    <ellipse cx="400" cy="540" rx="42" ry="62" fill="#C47A52" stroke="#1A1410" stroke-width="7"/>
+    <ellipse cx="800" cy="540" rx="42" ry="62" fill="#C47A52" stroke="#1A1410" stroke-width="7"/>
+    <circle cx="398" cy="625" r="24" fill="none" stroke="#FFD23F" stroke-width="8"/>
+    <circle cx="802" cy="625" r="24" fill="none" stroke="#FFD23F" stroke-width="8"/>
+    <!-- face -->
+    <path d="M410 470 C410 300 500 245 600 245 C700 245 790 300 790 470 C790 640 710 740 600 740 C490 740 410 640 410 470 Z" fill="#D08A60" stroke="#1A1410" stroke-width="7"/>
+    <ellipse cx="480" cy="580" rx="48" ry="28" fill="#E0705E" opacity=".55"/>
+    <ellipse cx="720" cy="580" rx="48" ry="28" fill="#E0705E" opacity=".55"/>
+    <!-- hair with bun and pencil -->
+    <rect x="645" y="120" width="24" height="170" rx="6" transform="rotate(35 657 205)" fill="#FFD23F" stroke="#1A1410" stroke-width="6"/>
+    <circle cx="600" cy="215" r="88" fill="#2A1B14" stroke="#1A1410" stroke-width="7"/>
+    <path d="M405 470 C395 300 480 240 600 240 C720 240 805 300 795 470 C770 400 720 350 640 335 C610 370 540 395 470 400 C440 420 420 440 405 470 Z" fill="#2A1B14" stroke="#1A1410" stroke-width="7"/>
+    
+    <!-- brows -->
+    <path d="M455 440 C485 418 530 418 558 432" fill="none" stroke="#1A1410" stroke-width="16"/>
+    <path d="M642 432 C670 418 715 418 745 440" fill="none" stroke="#1A1410" stroke-width="16"/>
+    <!-- eyes looking right at the bill, half lids -->
+    <ellipse cx="508" cy="487" rx="44" ry="28" fill="#F4EFFA" stroke="#1A1410" stroke-width="6"/>
+    <ellipse cx="692" cy="487" rx="44" ry="28" fill="#F4EFFA" stroke="#1A1410" stroke-width="6"/>
+    <circle cx="530" cy="492" r="12" fill="#1A1410"/><circle cx="714" cy="492" r="12" fill="#1A1410"/>
+    <path d="M464 480 C490 466 530 466 552 480" fill="#D08A60" stroke="#1A1410" stroke-width="7"/>
+    <path d="M648 480 C670 466 710 466 736 480" fill="#D08A60" stroke="#1A1410" stroke-width="7"/>
+    <!-- nose -->
+    <path d="M600 500 C565 560 560 600 590 612 C610 620 640 612 645 595" fill="#C0704C" stroke="#1A1410" stroke-width="7"/>
+    <!-- smile -->
+    <path d="M545 660 C575 690 640 690 665 655" fill="none" stroke="#1A1410" stroke-width="9"/>
+    <path d="M560 668 C590 686 630 686 652 666 C640 690 575 692 560 668 Z" fill="#FFFFFF"/>
+    <!-- receipt held up -->
+    <g transform="rotate(8 930 760)">
+      <path d="M840 470 L1030 470 L1030 960 L1010 945 L990 960 L970 945 L950 960 L930 945 L910 960 L890 945 L870 960 L850 945 L840 960 Z" fill="#FFFDF6" stroke="#1A1410" stroke-width="7"/>
+      <text x="935" y="530" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="38" fill="#B81104">KIRO</text>
+      <g font-family="Courier New, monospace" font-weight="700" font-size="22" fill="#1A1410">
+        <text x="858" y="590">Dosa x2</text><text x="1015" y="590" text-anchor="end">180</text>
+        <text x="858" y="630">Chai x3</text><text x="1015" y="630" text-anchor="end">90</text>
+      </g>
+      <path d="M858 660 L1015 660" stroke="#1A1410" stroke-width="3" stroke-dasharray="8 6"/>
+      <text x="858" y="705" font-family="Arial, sans-serif" font-weight="900" font-size="28" fill="#1A1410">Total</text>
+      <text x="1015" y="705" text-anchor="end" font-family="Arial, sans-serif" font-weight="900" font-size="28" fill="#1A1410">₹270</text>
+      <g transform="rotate(-14 935 800)">
+        <rect x="868" y="768" width="134" height="62" rx="8" fill="none" stroke="#2E9E5B" stroke-width="6"/>
+        <text x="935" y="813" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="34" fill="#2E9E5B">PAID</text>
+      </g>
+    </g>
+    <!-- hand holding the bill -->
+    <path d="M800 1200 C790 1080 820 960 860 900 C890 860 960 860 990 890 C1010 915 1000 960 980 990 L960 1200 Z" fill="#1F8F84" stroke="#1A1410" stroke-width="7"/>
+    <path d="M845 905 C835 860 860 835 900 840 L960 845 C990 850 995 880 975 892 C1000 900 1000 930 975 935 C995 945 990 975 962 975 L900 975 C860 975 845 945 845 905 Z" fill="#D08A60" stroke="#1A1410" stroke-width="7"/>
+    <path d="M905 880 L968 890 M905 915 L975 920 M905 950 L960 955" stroke="#1A1410" stroke-width="5"/>
+    <rect x="850" y="1040" width="400" height="10" fill="none"/>
+  </g>
+  <!-- stubble-style hatching for shading -->
+  <path d="M505 700 C540 740 660 740 695 700 L695 760 C640 800 560 800 505 760 Z" fill="url(#hatch)"/>
+  <path d="M410 470 C410 600 470 700 540 730 C470 680 440 600 440 470 Z" fill="url(#hatch)"/>
+  </g>
+</svg>
