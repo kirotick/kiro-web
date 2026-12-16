@@ -367,6 +367,19 @@ input, textarea { caret-color: currentColor; }
 @keyframes led { 0%, 55% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 56%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
 .lead-hero.is-paused .paper, .lead-hero.is-paused .printer-led { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none; } }
+/* Smooth print (owner 16 Dec 2026, 12:19 pm: "much smooth print"): the paper glides out at one steady speed (no line-by-line
+   jumps), with a soft start and stop, holds, then lifts away and prints again. Only transform and opacity move, on the GPU. */
+.paper { will-change: transform, opacity; backface-visibility: hidden; animation: paper-smooth 12s .4s infinite both; }
+@keyframes paper-smooth {
+  0%   { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  58%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  86%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  96%  { transform: translate3d(0, 8%, 0); opacity: 0; }
+  100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.printer-led { animation: led-smooth 12s .4s infinite both; }
+@keyframes led-smooth { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none !important; transform: none !important; } }
 
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
