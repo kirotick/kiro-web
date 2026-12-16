@@ -211,3 +211,36 @@
 @keyframes led { 0%, 55% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 56%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
 .lead-hero.is-paused .paper, .lead-hero.is-paused .printer-led { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none; } }
+/* Smooth print (owner 16 Dec 2026, 12:19 pm: "much smooth print"): the paper glides out at one steady speed (no line-by-line
+   jumps), with a soft start and stop, holds, then lifts away and prints again. Only transform and opacity move, on the GPU. */
+.paper { will-change: transform, opacity; backface-visibility: hidden; animation: paper-smooth 12s .4s infinite both; }
+@keyframes paper-smooth {
+  0%   { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  58%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  86%  { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  96%  { transform: translate3d(0, 8%, 0); opacity: 0; }
+  100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.printer-led { animation: led-smooth 12s .4s infinite both; }
+@keyframes led-smooth { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) { .paper, .printer-led { animation: none !important; transform: none !important; } }
+/* Four bills in turn (owner 16 Dec 2026, 12:24 pm): restaurant, pub and club, sweet shop, bakery café.
+   One 48 s cycle; each bill prints smoothly in its own 12 s quarter, holds, lifts away, then the next one prints. */
+.paper-window { position: relative; }
+.paper { position: absolute; inset: 0 0 auto 0; animation: paper-four 48s infinite both; will-change: transform, opacity; }
+.paper.p1 { position: relative; animation-delay: .4s; } .paper.p2 { animation-delay: 12.4s; } .paper.p3 { animation-delay: 24.4s; } .paper.p4 { animation-delay: 36.4s; }
+@keyframes paper-four {
+  0%    { transform: translate3d(0, -101%, 0); opacity: 1; animation-timing-function: cubic-bezier(.45, .05, .35, 1); }
+  14.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: linear; }
+  21.5% { transform: translate3d(0, 0, 0); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  24%   { transform: translate3d(0, 8%, 0); opacity: 0; }
+  24.1%, 100% { transform: translate3d(0, -101%, 0); opacity: 0; }
+}
+.paper.p2, .paper.p3, .paper.p4 { transform: translate3d(0, -101%, 0); }
+.printer-led { animation: led-four 12s .4s infinite both; }
+@keyframes led-four { 0%, 57% { background: #FFB020; box-shadow: 0 0 10px #FFB020; } 60%, 100% { background: #3BD16F; box-shadow: 0 0 10px #3BD16F; } }
+@media (prefers-reduced-motion: reduce) {
+  .paper, .printer-led { animation: none !important; }
+  .paper.p1 { transform: none !important; opacity: 1 !important; }
+  .paper.p2, .paper.p3, .paper.p4 { display: none; }
+}
