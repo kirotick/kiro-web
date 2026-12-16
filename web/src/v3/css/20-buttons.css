@@ -1,0 +1,16 @@
+/* Buttons: two kinds only. Solid = the main action on a section. Line = the second choice. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 52px; padding: .8rem 1.5rem; border-radius: var(--r-pill);
+  font-weight: 700; font-size: var(--t-0); text-decoration: none; line-height: 1.1;
+  border: 2px solid transparent; cursor: pointer;
+  transition: transform .18s var(--ease), background-color .18s var(--ease);
+}
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn-solid { background: var(--btn-bg, var(--red)); color: var(--btn-fg, #FFFFFF); }
+.btn-solid:hover { background: var(--btn-bg-hover, var(--red-hover)); }
+.btn-grey { background: rgba(255, 255, 255, .16); color: #FFFFFF; }
+.btn-grey:hover { background: rgba(255, 255, 255, .26); }
+.btn-line { border-color: currentColor; background: transparent; }
+.btn-line:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.btn-sm { min-height: 44px; padding: .55rem 1.1rem; }

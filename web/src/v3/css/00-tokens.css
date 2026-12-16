@@ -1,0 +1,37 @@
+/* KIRO website v3: design tokens. Every colour, size and space on the site comes from here. */
+:root {
+  /* Brand */
+  --kiro-red: #B81104;      /* measured from the KIRO logo */
+  --red: #B81104; --red-hover: #960D02; --red-soft: #FF6B5C; /* soft red: for text on dark */
+  --night: #121315; --night-2: #1C1D20; --stone: #F3F3F1;
+  --ink: #0C2219;           /* text on light sections: deep forest, not grey-black */
+  --ink-soft: #3D5248;
+  --paper: #FFFFFF;
+  --mist: #EEF4F0;          /* quiet light panels */
+  --sun: #FFD23F;           /* the yellow band */
+  --line: rgba(12, 34, 25, .14);
+
+  /* Hero themes (one per slide). Switched by [data-theme] on the hero and the header. */
+  --forest: #0F3A2A;  --mint: #4BE08A;
+  --violet: #2B137A;  --pink: #FF5FB8;
+  --sky: #DCE7FF;     --cobalt: #1D3FD6;
+  --chai: #3A1E0E;    --saffron: #FF9F1C;
+
+  /* Type: one grotesque for everything, one serif italic for the warm half of headlines */
+  --f-sans: "Bricolage Grotesque", "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif;
+  --f-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  /* Scale (ratio 1.25 on small screens, opening up to ~1.333 on large) */
+  --t-0: clamp(.95rem, .92rem + .15vw, 1.05rem);
+  --t-1: clamp(1.1rem, 1.04rem + .3vw, 1.3rem);
+  --t-2: clamp(1.35rem, 1.2rem + .7vw, 1.8rem);
+  --t-3: clamp(1.75rem, 1.45rem + 1.5vw, 2.8rem);
+  --t-4: clamp(2.3rem, 1.7rem + 3vw, 4.4rem);
+  --t-5: clamp(2.8rem, 1.9rem + 4.4vw, 6rem);
+  --t-giant: clamp(7rem, 2rem + 24vw, 26rem);
+
+  /* Space (8-point) */
+  --s-1: .5rem; --s-2: 1rem; --s-3: 1.5rem; --s-4: 2rem; --s-5: 3rem; --s-6: 4.5rem; --s-7: 7rem;
+  --wrap: 1240px;
+  --r-sm: 12px; --r-md: 22px; --r-lg: 34px; --r-pill: 999px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
