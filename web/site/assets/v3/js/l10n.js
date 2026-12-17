@@ -71,11 +71,11 @@ function swap(text, list) {
     return t;
 }
 export function chosenCountry() { try {
-    return window.localStorage.getItem(KEY);
+    return window.sessionStorage.getItem(KEY);
 }
 catch {
     return null;
-} }
+} } // this visit's choice (see cpick.ts)
 /** The country the visitor picked, or null for India (and on country pages, which are already written for one country). */
 export function currentPlace() {
     const slug = chosenCountry();

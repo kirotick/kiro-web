@@ -1,19 +1,34 @@
 // First visit: a card asks which country the business is in (owner request 17 Dec 2026).
 // Six countries open their own page; "Others" (red words) keeps the visitor on the main site.
-// The choice is kept on this device (localStorage), so the card shows once. Visiting a country page counts as
-// choosing it. "Change country" in the footer opens the card again. The app, sign-in and the LUX shop never show it.
+// Asked on every visit (owner request 17 Dec 2026, 09:55): the choice lasts for this visit only (sessionStorage), so
+// the visitor is not asked again on each page, but a new visit asks again with the last choice already highlighted
+// (localStorage, 'kiro-country-last'). Opening a country page counts as choosing it for this visit.
+// "Change country" in the footer opens the card again. The app, sign-in and the LUX shop never show it.
 const KEY = 'kiro-country';
+const LAST = 'kiro-country-last';
 const SLUGS = ['india', 'uae', 'uk', 'usa', 'canada', 'australia'];
 function load() { try {
-    return window.localStorage.getItem(KEY);
+    return window.sessionStorage.getItem(KEY);
 }
 catch {
     return null;
 } }
-function save(v) { try {
-    window.localStorage.setItem(KEY, v);
+function last() { try {
+    return window.localStorage.getItem(LAST);
 }
-catch { /* private mode: ask again next time */ } }
+catch {
+    return null;
+} }
+function save(v) {
+    try {
+        window.sessionStorage.setItem(KEY, v);
+    }
+    catch { /* private mode: ask again */ }
+    try {
+        window.localStorage.setItem(LAST, v);
+    }
+    catch { /* not kept: fine */ }
+}
 export function initCountryPick() {
     var _a;
     const box = document.querySelector('[data-cpick]');
@@ -49,7 +64,7 @@ export function initCountryPick() {
         box.hidden = false;
         document.documentElement.classList.add('cpick-on');
         document.addEventListener('keydown', onKey);
-        const cur = load(), pick = cur ? box.querySelector('[data-cpick-slug="' + cur + '"]') : null;
+        const cur = load() || last(), pick = cur ? box.querySelector('[data-cpick-slug="' + cur + '"]') : null;
         (_a = (pick || focusables()[0] || card)) === null || _a === void 0 ? void 0 : _a.focus();
     };
     const close = () => {
