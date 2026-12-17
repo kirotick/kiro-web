@@ -98,23 +98,3 @@ html[data-country] .pay-in { display: none; }
 }
 @media (max-width: 359px) { .pl-price { font-size: .8rem; } .pl-name { font-size: .9rem; } .pl-corner { width: 35%; } }
 
-/* Works with: payment and delivery apps as plain names with a brand-colour dot (no logos). */
-.works { margin-top: var(--s-5); }
-.works-title { font-size: var(--t-3); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; max-width: 22ch; }
-.works-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-3); }
-.works-box { padding: var(--s-4) var(--s-3); border: 1px solid #E2E2DE; border-radius: var(--r-md); background: var(--paper); }
-.works-box h3 { font-size: var(--t-1); font-weight: 800; }
-.works-box p { margin-top: var(--s-2); color: var(--ink-soft); line-height: 1.5; }
-.brands { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: var(--s-2); }
-.brands li { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 1.5px solid #E2E2DE; background: #FFFFFF; font-weight: 800; font-size: 1rem; color: var(--ink); }
-.brands li::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--b, var(--ink)); flex: none; }
-@media (max-width: 759px) { .works-grid { grid-template-columns: 1fr; } }
-/* Square app tiles (owner reference 17 Dec 2026). Each tile has a slot for the company's official logo file
-   (assets/v3/brands/<name>.svg, added only with the company's permission); until then it shows a coloured
-   initial and the name. */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: .7rem; margin-top: var(--s-2); }
-.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; aspect-ratio: 1; padding: .6rem; border: 1.5px solid #E6E6E2; border-radius: 18px; background: #FFFFFF; box-shadow: 0 6px 16px -10px rgba(0,0,0,.25); text-align: center; }
-.tile-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--b); color: #FFFFFF; font-weight: 800; font-size: 1.25rem; }
-.tile-logo { max-width: 78%; max-height: 46px; }
-.tile-name { font-weight: 800; font-size: .82rem; line-height: 1.15; color: var(--ink); }
-.tile small { margin-top: -.2rem; padding: 1px 7px; border-radius: 999px; background: var(--mist); font-size: .68rem; font-weight: 700; color: var(--ink-soft); }
