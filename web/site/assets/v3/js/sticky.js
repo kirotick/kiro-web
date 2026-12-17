@@ -11,7 +11,9 @@ export function initSticky() {
     const homeTry = document.querySelector('[data-lead-try]');
     const leads = homeTry ? [homeTry] : Array.from(document.querySelectorAll('.lh-flags, .lh-ctas, main .hero-ctas'));
     const seen = new Set();
-    const update = () => { bar.classList.toggle('is-away', seen.size > 0 || (!homeTry && window.scrollY < 160)); };
+    // No first-screen buttons on the home page (owner, 17 Dec 2026): then the bar is there from the start.
+    const isHome = !!document.querySelector('.lead-hero');
+    const update = () => { bar.classList.toggle('is-away', seen.size > 0 || (!homeTry && !isHome && window.scrollY < 160)); };
     if ('IntersectionObserver' in window && leads.length) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => { if (e.isIntersecting)

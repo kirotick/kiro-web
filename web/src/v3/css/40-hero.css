@@ -299,3 +299,11 @@
 .lead-hero .lh-kiro { color: #FF4433; }
 /* Owner, 17 Dec 2026 (23:35): "simple and same" — the whole "Solved by KIRO." line in one red (5.3:1 on dark). */
 .lead-hero .lh-accent, .lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:37): the buttons and the small line under the title are gone; the title is the whole first
+   screen's message, so it is bigger on tablets and computers and a little bigger on phones. */
+.lead-hero .lh-title { font-size: clamp(3.2rem, 1rem + 4.4vw, 5.8rem); line-height: 1.04; max-width: 16ch; }
+@media (max-width: 959px) {
+  .lead-hero .lh-title { font-size: clamp(2.6rem, 1.5rem + 5.2vw, 4rem); max-width: none; }
+  /* Phones: the first screen ends where the bill ends, no empty dark gap before the next part. */
+  .lead-hero { min-height: 0; padding-bottom: var(--s-5); }
+}
