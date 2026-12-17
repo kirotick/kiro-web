@@ -289,3 +289,7 @@
    in the footer still set the country. Space between the torn title edge (or the bill on phones) and the buttons. */
 .lead-hero .lh-title + .lh-ctas { margin-top: calc(var(--s-4) + 10px); }
 @media (max-width: 959px) { .lead-hero .lh-ctas { margin-top: var(--s-4); } }
+/* "Solved by KIRO." always on one line, with KIRO in the brand red (owner, 17 Dec 2026). On narrow phones the
+   strip shrinks a little so it never runs off the screen. Brand red on the yellow strip: 4.9:1 contrast. */
+.lead-hero .lh-accent { display: inline-block; white-space: nowrap; font-size: min(1em, calc((100vw - 2.6rem) / 8.4)); }
+.lead-hero .lh-kiro { color: #B81104; }
