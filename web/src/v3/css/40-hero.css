@@ -285,3 +285,7 @@
 /* Without the paragraph: room between the torn edge and the country buttons, and button words on one line. */
 .lead-hero .lh-title + .lh-flags { margin-top: calc(var(--s-3) + 10px); }
 .lead-hero .lh-ctas .btn { white-space: nowrap; }
+/* Country buttons removed from the first screen (owner, 17 Dec 2026); the country chooser and "Change country"
+   in the footer still set the country. Space between the torn title edge (or the bill on phones) and the buttons. */
+.lead-hero .lh-title + .lh-ctas { margin-top: calc(var(--s-4) + 10px); }
+@media (max-width: 959px) { .lead-hero .lh-ctas { margin-top: var(--s-4); } }
