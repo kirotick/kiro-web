@@ -9,6 +9,7 @@ import { initTabs } from './tabs.js';
 import { initSticky } from './sticky.js';
 import { initCountryPick } from './cpick.js';
 import { initL10n } from './l10n.js';
+import { initDownloads } from './downloads.js';
 function safely(name, fn) {
     try {
         fn();
@@ -25,6 +26,7 @@ safely('tabs', initTabs);
 safely('sticky button', initSticky);
 safely('country words', initL10n);
 safely('country card', initCountryPick);
+safely('downloads', initDownloads);
 const hero = document.querySelector('[data-hero]');
 if (hero)
     safely('hero', () => initHero(hero));
