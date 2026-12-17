@@ -5,6 +5,45 @@
   <!-- folk dots used inside several drawings -->
   <pattern id="dots-cream" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#F6EEDD"/></pattern>
 <!-- Food drawings for the Home printer bills (16 Dec 2026): original, flat, KIRO palette. -->
+<!-- Foods from other countries for the four printed bills (owner request 17 Dec 2026): UK, UAE and USA. -->
+<symbol id="fishchips" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#2F6FB0"/>
+<ellipse cx="100" cy="142" rx="74" ry="22" fill="#F6EEDD"/>
+<path d="M44 118c10-26 52-38 84-26l22-14-4 26 6 22-24-10c-28 14-74 10-84 2z" fill="#E8A33A" stroke="#8A4E12" stroke-width="5" stroke-linejoin="round"/>
+<path d="M70 104l6 12M86 100l6 12M102 98l6 12" stroke="#B8661B" stroke-width="4" stroke-linecap="round"/>
+<g fill="#F6D66B" stroke="#8A4E12" stroke-width="3"><rect x="112" y="122" width="12" height="40" rx="3" transform="rotate(-60 118 142)"/><rect x="126" y="128" width="12" height="40" rx="3" transform="rotate(-70 132 148)"/><rect x="92" y="130" width="12" height="40" rx="3" transform="rotate(-80 98 150)"/></g>
+<path d="M150 136l18 6-6 14z" fill="#9BD15A" stroke="#4E7A1E" stroke-width="3"/></symbol>
+<symbol id="shawarma" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#B5462E"/>
+<ellipse cx="100" cy="146" rx="70" ry="20" fill="#F6EEDD"/>
+<path d="M70 46l60 0-18 108h-24z" fill="#F2DDB0" stroke="#9A6A2A" stroke-width="5" stroke-linejoin="round"/>
+<path d="M76 46q24-22 48 0" fill="#C8642A" stroke="#7A3A12" stroke-width="5"/>
+<g fill="#9BD15A"><circle cx="84" cy="52" r="6"/><circle cx="114" cy="50" r="6"/></g><circle cx="100" cy="42" r="6" fill="#E8463C"/>
+<path d="M76 86l46-8M80 112l38-6M84 136l30-4" stroke="#9A6A2A" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="hummus" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#6E8B3D"/>
+<ellipse cx="100" cy="118" rx="72" ry="40" fill="#F6EEDD"/><ellipse cx="100" cy="112" rx="56" ry="28" fill="#E9CF97"/>
+<path d="M62 112q38-26 76 0q-38 22-76 0z" fill="none" stroke="#C9A866" stroke-width="5"/>
+<ellipse cx="100" cy="110" rx="14" ry="7" fill="#D9A21B"/><g fill="#C0392B"><circle cx="78" cy="104" r="3"/><circle cx="122" cy="116" r="3"/><circle cx="96" cy="124" r="3"/></g>
+<path d="M140 70l36 24-30 18z" fill="#E8B86A" stroke="#9A6A2A" stroke-width="4" stroke-linejoin="round"/></symbol>
+<symbol id="kunafa" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#D9707E"/>
+<ellipse cx="100" cy="140" rx="74" ry="22" fill="#F6EEDD"/>
+<path d="M38 122q62-40 124 0v12q-62 26-124 0z" fill="#E8822C" stroke="#9A4A12" stroke-width="5" stroke-linejoin="round"/>
+<g stroke="#F6B13A" stroke-width="3" stroke-linecap="round"><path d="M56 118l12-6M80 110l14-4M108 108l14 2M132 112l12 6M70 124l14-4M100 120l14 0"/></g>
+<g fill="#7CB342"><circle cx="90" cy="112" r="4"/><circle cx="110" cy="116" r="4"/><circle cx="100" cy="106" r="3"/></g></symbol>
+<symbol id="burger" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#E8463C"/>
+<path d="M46 96q54-58 108 0z" fill="#E8A33A" stroke="#8A4E12" stroke-width="5" stroke-linejoin="round"/>
+<g fill="#FFF3D6"><ellipse cx="80" cy="76" rx="4" ry="2.5"/><ellipse cx="104" cy="68" rx="4" ry="2.5"/><ellipse cx="122" cy="80" rx="4" ry="2.5"/></g>
+<path d="M42 104h116l-8 10H50z" fill="#7CB342"/><path d="M46 110h108l-12 12H58z" fill="#F6C343"/>
+<rect x="46" y="120" width="108" height="16" rx="8" fill="#6B3A1E"/>
+<path d="M48 140h104q0 22-52 22t-52-22z" fill="#E8A33A" stroke="#8A4E12" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="milkshake" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#5B4BB7"/>
+<path d="M118 22l-8 40" stroke="#E8463C" stroke-width="8" stroke-linecap="round"/>
+<path d="M66 64q34-30 68 0z" fill="#FFFFFF"/><circle cx="100" cy="42" r="8" fill="#E8463C"/>
+<path d="M62 66h76l-12 96H74z" fill="#F7B3C2" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+<path d="M70 96h60" stroke="#FFFFFF" stroke-width="4" opacity=".7"/><ellipse cx="100" cy="166" rx="34" ry="8" fill="#3B2F86"/></symbol>
+<symbol id="pancakes" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#F6B13A"/>
+<ellipse cx="100" cy="150" rx="74" ry="20" fill="#F6EEDD"/>
+<g fill="#E8A33A" stroke="#8A4E12" stroke-width="4"><ellipse cx="100" cy="134" rx="56" ry="14"/><ellipse cx="100" cy="116" rx="56" ry="14"/><ellipse cx="100" cy="98" rx="56" ry="14"/></g>
+<path d="M60 92q40 18 80 0q-4 30-12 34q-6-16-14-4q-10-12-20 2q-8-14-16-2q-10-8-18-30z" fill="#8A3A12" opacity=".85"/>
+<rect x="88" y="76" width="24" height="14" rx="3" fill="#FFF3B0" stroke="#D9A21B" stroke-width="3"/></symbol>
 <symbol id="fries" viewBox="0 0 200 200"><rect width="200" height="200" rx="28" fill="#E8A33A"/>
 <g fill="#F6D66B" stroke="#7A4A12" stroke-width="4"><rect x="62" y="40" width="16" height="80" rx="4" transform="rotate(-8 70 80)"/><rect x="84" y="30" width="16" height="90" rx="4"/><rect x="106" y="34" width="16" height="86" rx="4" transform="rotate(6 114 77)"/><rect x="126" y="44" width="16" height="76" rx="4" transform="rotate(12 134 82)"/></g>
 <path d="M52 92h96l-12 78H64z" fill="#B8341B" stroke="#7A1212" stroke-width="5" stroke-linejoin="round"/><path d="M80 120q20 16 40 0" fill="none" stroke="#F6EEDD" stroke-width="6" stroke-linecap="round"/></symbol>

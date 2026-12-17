@@ -116,43 +116,26 @@ export function localTax(p, itemsCents) {
 }
 /** The tax word for a big headline word: VAT, GST, or TAX. */
 export function taxWord(p) { return p.tax.length <= 3 ? p.tax.toUpperCase() : 'TAX'; }
-// The printer on the home page: four bills, re-priced and re-taxed for the country. Same dishes and drawings.
-function localPrinter(p) {
+// The printer on the home page (owner request 17 Dec 2026): four bills from four countries, each in its own money
+// and tax (Mumbai ₹ with CGST and SGST, London £ with VAT, Dubai AED with VAT, New York $ with sales tax).
+// The visitor's own country prints first; Canada sees the New York bill first, Australia the London one.
+const FIRST_BILL = { india: 'india', uk: 'uk', uae: 'uae', usa: 'usa', canada: 'usa', australia: 'uk' };
+export function orderPrinter(slug) {
     const box = document.querySelector('.lh-print');
     if (!box)
         return;
-    box.querySelectorAll('.paper').forEach((paper) => {
-        let items = 0;
-        paper.querySelectorAll('.pp-item').forEach((li) => {
-            const amt = li.querySelector('.pp-amt'), q = li.querySelector('small');
-            const qty = Number(((q && q.textContent) || '1').replace(/[^0-9]/g, '')) || 1;
-            const inr = Math.round(Number(((amt && amt.textContent) || '0').replace(/[^0-9.]/g, '')) * 100);
-            const line = localPrice(p, Math.round(inr / qty)) * qty;
-            items += line;
-            if (amt)
-                amt.textContent = money(p, line, false);
-        });
-        const t = localTax(p, items);
-        const dl = paper.querySelector('.pp-sums');
-        if (dl) {
-            const row = (label, v, total = false) => {
-                const d = document.createElement('div');
-                if (total)
-                    d.className = 'pp-total';
-                const dt = document.createElement('dt');
-                dt.textContent = label;
-                const dd = document.createElement('dd');
-                dd.textContent = money(p, v);
-                d.append(dt, dd);
-                return d;
-            };
-            dl.replaceChildren(row('Items', items), ...t.rows.map((r) => row(r[0], r[1])), row('Total', t.total, true));
-        }
-        const qr = paper.querySelector('.pp-qr span');
-        if (qr)
-            qr.textContent = 'Tap or scan to pay';
-    });
-    box.setAttribute('aria-label', 'A KIRO bill printer printing four bills in turn: a restaurant, a pub and club, a sweet shop and a bakery café. Each shows the dishes in ' + p.priceIn + ', the ' + p.tax + ', the total and a code to pay by card or phone.');
+    const want = FIRST_BILL[slug];
+    if (!want)
+        return;
+    const first = box.querySelector('.paper.p1');
+    const mine = box.querySelector('.paper[data-bill-country="' + want + '"]');
+    if (!first || !mine || first === mine)
+        return;
+    const slot = (['p2', 'p3', 'p4'].find((c) => mine.classList.contains(c)));
+    mine.classList.replace(slot, 'p1');
+    first.classList.replace('p1', slot);
+    mine.removeAttribute('aria-hidden');
+    first.setAttribute('aria-hidden', 'true');
 }
 // The billing machine's keypad and the floating coin.
 function localMachine(p) {
@@ -169,7 +152,7 @@ export function initL10n() {
     if (!p || !slug)
         return;
     const list = rules(p);
-    localPrinter(p);
+    orderPrinter(slug);
     localMachine(p);
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: (n) => (n.parentElement && !n.parentElement.closest(SKIP) && /[₹A-Za-z]/.test(n.nodeValue || '')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
