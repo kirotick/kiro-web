@@ -450,6 +450,10 @@ input, textarea { caret-color: currentColor; }
    strip shrinks a little so it never runs off the screen. Brand red on the yellow strip: 4.9:1 contrast. */
 .lead-hero .lh-accent { display: inline-block; white-space: nowrap; font-size: min(1em, calc((100vw - 2.6rem) / 8.4)); }
 .lead-hero .lh-kiro { color: #B81104; }
+/* Owner, 17 Dec 2026: "do it like normal, text colour only". No strip, no torn edge: "Solved by" in yellow and
+   "KIRO" in bright KIRO red, still on one line. Both readable on the dark background (yellow 13:1, red 5.3:1). */
+.lead-hero .lh-accent { background: none; padding: 0; margin: 0; color: #FFD23F; }
+.lead-hero .lh-kiro { color: #FF4433; }
 
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
