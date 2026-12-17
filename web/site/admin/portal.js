@@ -1,0 +1,346 @@
+// KIRO Founder Portal (17 Dec 2026). For the founder, the CEO and the CMO.
+// What each role sees is decided by the database (migration 0011_founder_portal), not by this page: this page only
+// hides tabs the role cannot use. Every call needs two-step sign-in (aal2). Passwords and PINs are never readable.
+// Only the public project address and publishable key are here. Never put a service_role key in this file.
+(function () {
+  'use strict';
+  var SB_URL = 'https://smpqzjflsmtwkprrrbdw.supabase.co', SB_KEY = 'sb_publishable_5F9muO5Sx_1090cdYTC5bQ_LtVHwJzc';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmtD = function (iso) { return iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+  var fmtDT = function (iso) { return iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+  var plainErr = function (e) { var m = (e && (e.message || e.error_description)) || String(e); return m.replace(/^[a-z_]+: /, ''); };
+  // amount in the smallest unit (paise, fils, pence, cents) → "₹24,999" / "AED 1,099.00"
+  function money(minor, cur) {
+    cur = cur || 'INR';
+    try { return new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100); }
+    catch (e) { return cur + ' ' + (minor / 100).toFixed(2); }
+  }
+  var ROLE_NAME = { founder: 'Founder', ceo: 'CEO', cmo: 'CMO' };
+  var TABS = [
+    ['overview', 'Overview', ['founder', 'ceo', 'cmo']],
+    ['renewals', 'Renewals', ['founder', 'ceo', 'cmo']],
+    ['payments', 'Payments', ['founder', 'ceo']],
+    ['accounts', 'Accounts', ['founder', 'ceo']],
+    ['shops', 'Shops', ['founder', 'ceo', 'cmo']],
+    ['team', 'Team', ['founder']],
+    ['activity', 'Activity', ['founder']]
+  ];
+  if (!window.supabase) { $('login-err').textContent = 'Could not load the sign-in library. Check the internet connection.'; return; }
+  var sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'kiro-portal-auth' } });
+  var me = null, factorId = null, shops = [], accounts = [], team = [], act = null, planShop = null;
+  var canEdit = function () { return me && (me.role === 'founder' || me.role === 'ceo'); };
+
+  function show(which) {
+    ['s-login', 's-mfa', 's-portal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
+    $('who').classList.toggle('hidden', which !== 's-portal');
+  }
+  function say(ok, msg) { $('p-ok').textContent = ok ? msg : ''; $('p-err').textContent = ok ? '' : msg; }
+  function rpc(name, args) {
+    return sb.rpc(name, args || {}).then(function (r) {
+      if (r.error) throw new Error(/not_allowed/.test(r.error.message) && /two-step/.test(r.error.message) ? 'Two-step sign-in is needed. Sign out and in again.' : plainErr(r.error));
+      return r.data;
+    });
+  }
+
+  // ----- sign-in: email + password, then the authenticator code (the database refuses everything without it)
+  function afterPassword() {
+    return sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (r) {
+      if (r.error) throw r.error;
+      if (r.data.currentLevel === 'aal2') return start();
+      return sb.auth.mfa.listFactors().then(function (f) {
+        if (f.error) throw f.error;
+        var t = (f.data.totp || []).filter(function (x) { return x.status === 'verified'; })[0];
+        show('s-mfa'); $('code').value = ''; $('mfa-err').textContent = '';
+        if (t) { factorId = t.id; $('enroll').classList.add('hidden'); $('mfa-hint').classList.remove('hidden'); return; }
+        var stale = (f.data.all || []).filter(function (x) { return x.factor_type === 'totp' && x.status !== 'verified'; });
+        return Promise.all(stale.map(function (x) { return sb.auth.mfa.unenroll({ factorId: x.id }); })).then(function () {
+          return sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'KIRO portal' });
+        }).then(function (e) {
+          if (e.error) throw e.error;
+          factorId = e.data.id; $('qrimg').src = e.data.totp.qr_code; $('secret').textContent = e.data.totp.secret;
+          $('enroll').classList.remove('hidden'); $('mfa-hint').classList.add('hidden');
+        });
+      });
+    }).catch(function (e) { show('s-login'); $('login-err').textContent = plainErr(e); });
+  }
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  $('login').onclick = function () {
+    var em = $('em').value.trim(), pw = $('pw').value;
+    if (!EMAIL.test(em) || !pw) { $('login-err').textContent = 'Type your email and password.'; return; }
+    $('login-err').textContent = ''; $('login').disabled = true;
+    sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
+      $('login').disabled = false; $('pw').value = '';
+      if (r.error) { $('login-err').textContent = 'Email or password is wrong, or the email is not confirmed yet.'; return; }
+      afterPassword();
+    });
+  };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
+  $('forgot').onclick = function () {
+    var em = $('em').value.trim();
+    if (!EMAIL.test(em)) { $('login-err').textContent = 'Type your email first.'; return; }
+    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function () {
+      $('login-err').textContent = 'If that email has an account, a reset link is on its way.';
+    });
+  };
+  $('verify').onclick = function () {
+    var code = $('code').value.trim();
+    if (!/^[0-9]{6}$/.test(code)) { $('mfa-err').textContent = 'Type the 6-digit code.'; return; }
+    $('verify').disabled = true;
+    sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code }).then(function (r) {
+      $('verify').disabled = false;
+      if (r.error) { $('mfa-err').textContent = 'That code is wrong or expired. Try the new code.'; return; }
+      start();
+    });
+  };
+  $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('verify').click(); });
+  $('out').onclick = function () { sb.auth.signOut().then(function () { me = null; shops = []; accounts = []; show('s-login'); }); };
+
+  // ----- the portal
+  function start() {
+    return rpc('admin_me').then(function (m) {
+      me = m; show('s-portal');
+      $('who-role').textContent = ROLE_NAME[m.role] || m.role;
+      $('who-name').textContent = m.name || m.email || '';
+      $('tabs').innerHTML = TABS.filter(function (t) { return t[2].indexOf(m.role) >= 0; }).map(function (t, i) {
+        return '<button type="button" class="tab" role="tab" data-tab="' + t[0] + '" aria-selected="' + (i === 0) + '" aria-controls="t-' + t[0] + '">' + t[1] + '</button>';
+      }).join('');
+      openTab('overview');
+    }).catch(function (e) {
+      show('s-login');
+      $('login-err').textContent = /role|not_allowed|portal/i.test(e.message) ? 'This login is not in the KIRO team.' : e.message;
+    });
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); });
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var all = Array.prototype.slice.call($('tabs').querySelectorAll('.tab')), i = all.indexOf(document.activeElement);
+    if (i < 0) return; var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; n.focus(); openTab(n.dataset.tab);
+  });
+  function openTab(name) {
+    say(true, '');
+    document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); t.tabIndex = t.dataset.tab === name ? 0 : -1; });
+    TABS.forEach(function (t) { $('t-' + t[0]).classList.toggle('hidden', t[0] !== name); });
+    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, team: loadTeam, activity: loadLog }[name] || function () {})();
+  }
+
+  // Overview
+  function kpi(k, v, s, dark) { return '<div class="kpi' + (dark ? ' dark' : '') + '"><span class="k">' + esc(k) + '</span><span class="v">' + esc(v) + '</span>' + (s ? '<span class="s">' + esc(s) + '</span>' : '') + '</div>'; }
+  function loadOverview() {
+    rpc('admin_overview').then(function (o) {
+      var st = o.by_status || {}, rev = o.plan_revenue || [], inr = rev.filter(function (r) { return r.currency === 'INR'; })[0];
+      var cards = kpi('Shops', o.shops, '+' + o.new_7d + ' this week · +' + o.new_30d + ' in 30 days') +
+        kpi('Paying shops', o.paying_shops, (st.active || 0) + ' active plans') +
+        kpi('On free trial', st.trial || 0, o.trials_ending_48h + ' ending in 48 hours') +
+        kpi('Ended or stopped', (st.expired || 0) + (st.cancelled || 0) + (st.paused || 0), 'Ready to win back');
+      if (o.plan_revenue) {
+        cards = kpi('Revenue this month', inr ? money(inr.month || 0, 'INR') : money(0, 'INR'), 'Plan payments', true) +
+          kpi('Revenue, last 30 days', inr ? money(inr.d30 || 0, 'INR') : money(0, 'INR'), rev.filter(function (r) { return r.currency !== 'INR' && r.d30; }).map(function (r) { return money(r.d30, r.currency); }).join(' + ') || 'All in rupees', true) +
+          kpi('Revenue, all time', inr ? money(inr.all || 0, 'INR') : money(0, 'INR'), rev.length > 1 ? 'Plus ' + (rev.length - 1) + ' other currencies' : '', true) + cards;
+        var op = (o.online_payments_30d || [])[0];
+        cards += kpi('Shops\u2019 online payments, 30 days', op ? money(op.amount, op.currency) : money(0, 'INR'), op ? op.count + ' paid by customers (to the shops)' : 'None yet');
+      }
+      $('kpis').innerHTML = cards;
+      var days = o.signups_30d || [], max = Math.max.apply(null, days.map(function (d) { return d.n; }).concat([1]));
+      $('bars').replaceChildren.apply($('bars'), days.map(function (d) {   // heights set through the DOM (no inline style text, for the page's security policy)
+        var i = document.createElement('i'); if (!d.n) i.className = 'zero';
+        i.style.height = Math.max(3, Math.round(d.n / max * 100)) + '%'; i.title = fmtD(d.day) + ': ' + d.n; return i;
+      }));
+      $('bars').setAttribute('aria-label', 'Sign-ups per day for 30 days: ' + days.reduce(function (a, d) { return a + d.n; }, 0) + ' in total');
+      var list = function (obj, names) { var k = Object.keys(obj || {}).sort(function (a, b) { return obj[b] - obj[a]; }); return k.length ? k.map(function (x) { return '<div><span>' + esc((names && names[x]) || x) + '</span><b>' + esc(obj[x]) + '</b></div>'; }).join('') : '<p class="muted">No shops yet.</p>'; };
+      $('by-country').innerHTML = list(o.by_country, { IN: 'India', AE: 'UAE', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia' });
+      $('by-plan').innerHTML = list(o.by_plan, { basic: 'Basic', pro: 'Pro', custom: 'Custom', none: 'No plan' });
+    }).catch(function (e) { say(false, e.message); });
+  }
+
+  // Shops and renewals (both from admin_list_shops)
+  function liveOf(s) { return s.status && ['active', 'trial', 'cancelled'].indexOf(s.status) >= 0 && new Date(s.current_period_end) > new Date(); }
+  function statusTag(s) {
+    if (!s.status) return '<span class="tag t-wait">No plan</span>';
+    var live = liveOf(s), soon = live && new Date(s.current_period_end) - new Date() < 30 * 864e5;
+    return '<span class="tag ' + (!live ? 't-bad' : soon ? 't-wait' : 't-ok') + '">' + esc(!live && (s.status === 'active' || s.status === 'trial') ? 'ended' : s.status) + '</span>';
+  }
+  function subButtons(k) {
+    if (!canEdit()) return '';
+    var s = shops[k], live = liveOf(s);
+    return '<div class="acts"><button type="button" class="gold sm" data-sub="mark_paid" data-k="' + k + '">Mark paid · 1 year</button>' +
+      (live ? '<button type="button" class="red sm" data-sub="stop" data-k="' + k + '">Stop</button>' : '') +
+      (!live && s.status && new Date(s.current_period_end) > new Date() ? '<button type="button" class="ghost sm" data-sub="resume" data-k="' + k + '">Resume</button>' : '') + '</div>';
+  }
+  function loadShops() {
+    return rpc('admin_list_shops').then(function (d) { shops = d || []; drawShops(); drawRenewals(); }).catch(function (e) { say(false, e.message); });
+  }
+  function drawRenewals() {
+    var soon = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !x.s.current_period_end || new Date(x.s.current_period_end) - new Date() < 30 * 864e5 || !liveOf(x.s); })
+      .sort(function (a, b) { return new Date(a.s.current_period_end || 0) - new Date(b.s.current_period_end || 0); });
+    $('ren-rows').innerHTML = soon.map(function (x) {
+      var s = x.s;
+      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td><td>' + esc(s.owner_email || '') + '</td><td>' + subButtons(x.k) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">Nothing due in the next 30 days.</td></tr>';
+  }
+  function drawShops() {
+    var q = $('shop-q').value.trim().toLowerCase();
+    $('shop-count').textContent = shops.length + (shops.length === 1 ? ' shop' : ' shops');
+    $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !q || (x.s.name + ' ' + (x.s.owner_email || '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
+      var s = x.s, k = x.k;
+      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
+        '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
+        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button></div>' + subButtons(k) : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="10" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
+  }
+  $('shop-q').addEventListener('input', drawShops);
+
+  // Payments
+  function loadPayments() {
+    rpc('admin_plan_payments', { p_limit: 200, p_offset: 0 }).then(function (d) {
+      d = d || [];
+      var by = {}; d.forEach(function (p) { by[p.currency_code] = (by[p.currency_code] || 0) + Number(p.amount_minor); });
+      $('pay-total').textContent = d.length ? d.length + ' payments · ' + Object.keys(by).map(function (c) { return money(by[c], c); }).join(' + ') : '';
+      $('pay-rows').innerHTML = d.map(function (p) {
+        return '<tr><td>' + fmtD(p.paid_at) + '</td><td>' + esc(p.shop || '') + '</td><td class="num"><b>' + esc(money(Number(p.amount_minor), p.currency_code)) + '</b></td><td>' + esc(p.payment_gateway === 'manual' ? 'Recorded by hand' : p.payment_gateway) + '</td><td><code>' + esc(p.gateway_payment_id || '') + '</code></td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">No plan payments yet.</td></tr>';
+    }).catch(function (e) { say(false, e.message); });
+  }
+
+  // Accounts
+  function loadAccounts() {
+    rpc('admin_accounts', { p_search: $('acc-q').value.trim() }).then(function (d) {
+      accounts = d || [];
+      $('acc-rows').innerHTML = accounts.map(function (a, k) {
+        return '<tr><td><b>' + esc(a.person) + '</b><div class="muted">' + esc(a.role === 'owner' ? 'Owner' : 'Manager') + '</div></td><td>' + esc(a.shop) + '</td><td>' + esc(a.email || '') + (a.phone ? '<div class="muted">' + esc(a.phone) + '</div>' : '') + '</td>' +
+          '<td>' + (a.last_sign_in_at ? fmtDT(a.last_sign_in_at) : '<span class="muted">never</span>') + '</td>' +
+          '<td>' + (a.locked ? '<span class="tag t-bad">Locked</span>' : a.email_confirmed ? '<span class="tag t-ok">Active</span>' : '<span class="tag t-wait">Email not confirmed</span>') + '</td>' +
+          '<td><div class="acts"><button type="button" class="ghost sm" data-acc="reset" data-k="' + k + '"' + (a.email ? '' : ' disabled') + '>Send reset email</button>' +
+          '<button type="button" class="ghost sm" data-acc="sign_out" data-k="' + k + '">Sign out everywhere</button>' +
+          (a.locked ? '<button type="button" class="gold sm" data-acc="unlock" data-k="' + k + '">Unlock</button>' : '<button type="button" class="red sm" data-acc="lock" data-k="' + k + '">Lock</button>') + '</div></td></tr>';
+      }).join('') || '<tr><td colspan="6" class="muted">No accounts found.</td></tr>';
+    }).catch(function (e) { say(false, e.message); });
+  }
+  $('acc-go').onclick = loadAccounts;
+  $('acc-q').addEventListener('keydown', function (e) { if (e.key === 'Enter') loadAccounts(); });
+
+  // One confirm box for every change: a reason is always asked, and it goes in the activity logs.
+  var ACT_TEXT = {
+    mark_paid: ['Mark paid · 1 year', 'Records the payment and adds one year from the later of today or the current end date.'],
+    stop: ['Stop subscription', 'The plan ends now. The shop can still sign in and download its data, but cannot make new bills.'],
+    resume: ['Resume subscription', 'Switches the plan back on until its paid end date.'],
+    reset: ['Send password reset email', 'Supabase emails the owner a link to choose a new password. Nobody else sees it.'],
+    sign_out: ['Sign out everywhere', 'Ends every session of this account on every device. They can sign in again.'],
+    lock: ['Lock account', 'Signs them out everywhere and stops them signing in until unlocked.'],
+    unlock: ['Unlock account', 'They can sign in again.']
+  };
+  function openAct(kind, target) {
+    act = { kind: kind, target: target };
+    $('act-title').textContent = ACT_TEXT[kind][0] + ': ' + (target.name || target.person || '');
+    $('act-desc').textContent = ACT_TEXT[kind][1];
+    $('act-pay').classList.toggle('hidden', kind !== 'mark_paid');
+    if (kind === 'mark_paid') {
+      var cur = { IN: 'INR', AE: 'AED', GB: 'GBP', US: 'USD', CA: 'CAD', AU: 'AUD' }[target.country_code] || 'INR';
+      $('act-cur').value = cur; $('act-amount').value = ''; $('act-ref').value = '';
+    }
+    $('act-reason').value = kind === 'mark_paid' ? 'Yearly renewal' : ''; $('act-err').textContent = '';
+    $('d-act').showModal();
+  }
+  $('act-cancel').onclick = function () { $('d-act').close(); };
+  $('act-go').onclick = function () {
+    var reason = $('act-reason').value.trim(), k = act.kind, t = act.target, p;
+    if (reason.length < 3) { $('act-err').textContent = 'Type a reason.'; return; }
+    if (k === 'mark_paid') {
+      var amt = $('act-amount').value.replace(/[, ]/g, ''), ref = $('act-ref').value.trim();
+      if (!/^\d+(\.\d{1,2})?$/.test(amt) || Number(amt) <= 0) { $('act-err').textContent = 'Type the amount received, like 24999.'; return; }
+      if (ref.length < 3) { $('act-err').textContent = 'Type the payment reference.'; return; }
+      var minor = Math.round(Number(amt) * 100);   // whole paise/cents from here on
+      p = rpc('admin_subscription_action', { p_company: t.company_id, p_action: k, p_reason: reason, p_amount_minor: minor, p_currency: $('act-cur').value, p_reference: ref });
+    } else if (k === 'stop' || k === 'resume') {
+      p = rpc('admin_subscription_action', { p_company: t.company_id, p_action: k, p_reason: reason });
+    } else if (k === 'reset') {
+      p = rpc('admin_password_reset', { p_user: t.user_id, p_reason: reason }).then(function (email) {
+        return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/app/' }).then(function (r) { if (r.error) throw new Error(plainErr(r.error)); });
+      });
+    } else {
+      p = rpc('admin_account_action', { p_user: t.user_id, p_action: k, p_reason: reason });
+    }
+    $('act-go').disabled = true;
+    p.then(function () {
+      $('act-go').disabled = false; $('d-act').close();
+      say(true, ACT_TEXT[k][0] + ': done for ' + (t.name || t.person || t.email) + '.');
+      if (['reset', 'sign_out', 'lock', 'unlock'].indexOf(k) >= 0) loadAccounts(); else loadShops();
+    }).catch(function (e) { $('act-go').disabled = false; $('act-err').textContent = e.message; });
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan]'); if (!b) return;
+    if (b.dataset.sub) openAct(b.dataset.sub, shops[+b.dataset.k]);
+    else if (b.dataset.acc) openAct(b.dataset.acc, accounts[+b.dataset.k]);
+    else openPlan(shops[+b.dataset.plan]);
+  });
+
+  // Plan dialog (plan type, outlets, dates by hand)
+  function openPlan(s) {
+    planShop = s; $('plan-err').textContent = '';
+    $('plan-title').textContent = 'Plan: ' + s.name;
+    $('p-plan').value = ['basic', 'pro', 'custom'].indexOf(s.plan_code) >= 0 ? s.plan_code : 'pro';
+    $('p-status').value = ['active', 'trial', 'paused', 'cancelled', 'expired'].indexOf(s.status) >= 0 ? s.status : 'active';
+    var end = s.current_period_end ? new Date(s.current_period_end) : new Date(Date.now() + 365 * 864e5);
+    $('p-end').value = end.toISOString().slice(0, 10); $('p-outlets').value = s.outlets || 1; $('p-reason').value = '';
+    syncOutlets(); $('d-plan').showModal();
+  }
+  function syncOutlets() { var c = $('p-plan').value === 'custom'; $('p-outlets').disabled = !c; if (!c) $('p-outlets').value = 1; }
+  $('p-plan').onchange = syncOutlets;
+  $('plan-cancel').onclick = function () { $('d-plan').close(); };
+  $('plan-save').onclick = function () {
+    var reason = $('p-reason').value.trim(), outlets = parseInt($('p-outlets').value, 10), end = $('p-end').value;
+    if (reason.length < 3) { $('plan-err').textContent = 'Type a reason.'; return; }
+    if (!end) { $('plan-err').textContent = 'Choose the date it is valid till.'; return; }
+    if (!(outlets >= 1 && outlets <= 500)) { $('plan-err').textContent = 'Outlets must be 1 to 500.'; return; }
+    $('plan-save').disabled = true;
+    rpc('admin_set_plan_logged', { p_company: planShop.company_id, p_plan_code: $('p-plan').value, p_status: $('p-status').value,
+      p_period_end: new Date(end + 'T23:59:59+05:30').toISOString(), p_outlets: outlets, p_reason: reason }).then(function () {
+      $('plan-save').disabled = false; $('d-plan').close(); say(true, 'Plan saved for ' + planShop.name + '.'); loadShops();
+    }).catch(function (e) { $('plan-save').disabled = false; $('plan-err').textContent = e.message; });
+  };
+
+  // Team (founder)
+  function loadTeam() {
+    rpc('admin_team').then(function (d) {
+      team = d || [];
+      $('team-rows').innerHTML = team.map(function (t, k) {
+        return '<tr><td><b>' + esc(t.name || '') + '</b></td><td>' + esc(t.email) + '</td><td><span class="badge">' + esc(ROLE_NAME[t.role] || t.role) + '</span></td><td>' + (t.last_sign_in_at ? fmtDT(t.last_sign_in_at) : '<span class="muted">never</span>') + '</td>' +
+          '<td>' + (t.email === (me && me.email) ? '<span class="muted">You</span>' : '<button type="button" class="ghost sm" data-tm-edit="' + k + '">Change</button> <button type="button" class="red sm" data-tm-del="' + k + '">Remove</button>') + '</td></tr>';
+      }).join('');
+    }).catch(function (e) { say(false, e.message); });
+  }
+  $('team-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.tmEdit != null) { var t = team[+b.dataset.tmEdit]; $('tm-email').value = t.email; $('tm-name').value = t.name || ''; $('tm-role').value = t.role; $('tm-email').focus(); }
+    if (b.dataset.tmDel != null) {
+      var r = team[+b.dataset.tmDel];
+      if (!window.confirm('Remove ' + (r.name || r.email) + ' from the KIRO team? They are signed out at once.')) return;
+      rpc('admin_remove_team', { p_user: r.user_id }).then(function () { say(true, 'Removed ' + (r.name || r.email) + '.'); loadTeam(); }).catch(function (x) { say(false, x.message); });
+    }
+  });
+  $('tm-save').onclick = function () {
+    var em = $('tm-email').value.trim(), nm = $('tm-name').value.trim();
+    if (!EMAIL.test(em)) { say(false, 'Type their email.'); return; }
+    if (!nm) { say(false, 'Type their name.'); return; }
+    rpc('admin_set_team', { p_email: em, p_role: $('tm-role').value, p_name: nm }).then(function () {
+      say(true, nm + ' is now ' + ROLE_NAME[$('tm-role').value] + '.'); $('tm-email').value = ''; $('tm-name').value = ''; loadTeam();
+    }).catch(function (e) { say(false, e.message); });
+  };
+
+  // Activity (founder)
+  function loadLog() {
+    rpc('admin_portal_log', { p_limit: 300 }).then(function (d) {
+      $('log-rows').innerHTML = (d || []).map(function (l) {
+        return '<tr><td>' + fmtDT(l.at) + '</td><td>' + esc(l.who) + ' <span class="muted">' + esc(ROLE_NAME[l.actor_role] || l.actor_role) + '</span></td><td>' + esc(l.action) + '</td><td>' + esc(l.target) + '</td><td class="muted">' + esc(l.detail) + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">Nothing yet.</td></tr>';
+    }).catch(function (e) { say(false, e.message); });
+  }
+
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterPassword(); else show('s-login'); });
+  sb.auth.onAuthStateChange(function (ev) {
+    if (ev !== 'PASSWORD_RECOVERY') return;
+    var np = window.prompt('Type a new password (at least 10 characters).');
+    if (!np || np.length < 10) { window.alert('Not changed: the password must be at least 10 characters.'); return; }
+    sb.auth.updateUser({ password: np }).then(function (r) { window.alert(r.error ? plainErr(r.error) : 'Password changed.'); afterPassword(); });
+  });
+})();
