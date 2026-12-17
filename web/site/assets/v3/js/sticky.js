@@ -6,9 +6,12 @@ export function initSticky() {
     const bar = document.querySelector('.sticky-cta');
     if (!bar)
         return;
-    const leads = Array.from(document.querySelectorAll('.lh-flags, .lh-ctas, main .hero-ctas'));
+    // Home (owner request 17 Dec 2026): the first-screen "Try free for 3 days" button and the bar are one button.
+    // The bar comes up the moment that button scrolls away, so "Try free" is on screen all the way down the page.
+    const homeTry = document.querySelector('[data-lead-try]');
+    const leads = homeTry ? [homeTry] : Array.from(document.querySelectorAll('.lh-flags, .lh-ctas, main .hero-ctas'));
     const seen = new Set();
-    const update = () => { bar.classList.toggle('is-away', seen.size > 0 || window.scrollY < 160); };
+    const update = () => { bar.classList.toggle('is-away', seen.size > 0 || (!homeTry && window.scrollY < 160)); };
     if ('IntersectionObserver' in window && leads.length) {
         const io = new IntersectionObserver((entries) => {
             entries.forEach((e) => { if (e.isIntersecting)
