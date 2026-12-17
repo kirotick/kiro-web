@@ -1,0 +1,22 @@
+/* First-visit country card (owner request 17 Dec 2026). */
+.cpick { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: var(--s-2); background: rgba(12, 14, 16, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
+.cpick[hidden] { display: none; }
+html.cpick-on, html.cpick-on body { overflow: hidden; }
+.cpick-card { width: min(560px, 100%); padding: var(--s-4) var(--s-3) var(--s-3); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); animation: cpick-in .35s var(--ease) both; outline: none; }
+@keyframes cpick-in { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+.cpick-logo { display: block; height: 30px; width: auto; margin: 0 auto var(--s-2); }
+.cpick-title { margin: 0; font-family: var(--f-sans); font-size: var(--t-3); line-height: 1.1; letter-spacing: -.02em; }
+.cpick-sub { margin: var(--s-1) auto var(--s-3); max-width: 36ch; font-size: var(--t-0); color: var(--ink-soft); }
+.cpick-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .cpick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cpick-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 120px; padding: 16px 8px 14px; border-radius: var(--r-md); border: 2px solid var(--line); background: var(--paper); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s var(--ease); }
+.cpick-tile:hover { border-color: var(--red); transform: translateY(-2px); }
+.cpick-tile:active { transform: scale(.98); }
+.cpick-tile:focus-visible, .cpick-other:focus-visible, .foot-cpick:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.cpick-flag { font-size: 40px; line-height: 1.1; }
+.cpick-name { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+.cpick-money { font-size: .82rem; color: var(--ink-soft); }
+.cpick-other { margin-top: var(--s-3); min-height: 44px; padding: 0 var(--s-2); border: 0; background: none; color: var(--red); font: inherit; font-size: var(--t-0); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cpick-other:hover { color: var(--red-hover); }
+.foot-cpick { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .cpick-card { animation: none; } .cpick-tile { transition: none; } }

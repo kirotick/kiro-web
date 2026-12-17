@@ -17,9 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Serif:ital@1&amp;display=optional">
-<link rel="stylesheet" href="assets/v3/kiro.css?v=1a38d8fa07">
-<link rel="modulepreload" href="assets/v3/js/hero.js?v=16d4214801">
-<script type="module" src="assets/v3/js/main.js?v=16d4214801"></script>
+<link rel="stylesheet" href="assets/v3/kiro.css?v=3cecfc90d3">
+<link rel="modulepreload" href="assets/v3/js/hero.js?v=340f3dd1b3">
+<script type="module" src="assets/v3/js/main.js?v=340f3dd1b3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -130,7 +130,7 @@
     <div class="foot-links">
       <div><h3>Business types</h3><ul><li><a href="restaurant.html">Restaurant</a></li><li><a href="cafe.html">Café</a></li><li><a href="bar.html">Bar and pub</a></li><li><a href="bakery.html">Bakery</a></li><li><a href="cloud-kitchen.html">Cloud kitchen</a></li><li><a href="quick-service.html">Quick service</a></li></ul></div>
       <div><h3>Product</h3><ul><li><a href="features.html">Features</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="downloads.html">Downloads</a></li><li><a href="lux/" target="_blank" rel="noopener">KIRO LUX</a></li></ul></div>
-      <div><h3>Countries</h3><ul><li><a href="australia.html">Australia</a></li><li><a href="canada.html">Canada</a></li><li><a href="india.html">India</a></li><li><a href="uae.html">UAE</a></li><li><a href="uk.html">United Kingdom</a></li><li><a href="usa.html">United States</a></li></ul></div>
+      <div><h3>Countries</h3><ul><li><a href="australia.html">Australia</a></li><li><a href="canada.html">Canada</a></li><li><a href="india.html">India</a></li><li><a href="uae.html">UAE</a></li><li><a href="uk.html">United Kingdom</a></li><li><a href="usa.html">United States</a></li><li><button type="button" class="foot-cpick" data-cpick-open>Change country</button></li></ul></div>
       <div><h3>Company</h3><ul><li><a href="blog.html">Blog</a></li><li><a href="contact.html">Contact</a></li><li><a href="marketplace.html">Marketplace</a></li></ul></div>
       <div><h3>Your shop</h3><ul><li><a href="app/">Log in</a></li><li><a href="app/">3-day free trial</a></li></ul></div>
     </div>
@@ -141,6 +141,24 @@
 <div class="sticky-cta">
   <a class="btn btn-solid" href="app/">Try free for 3 days</a>
   <a class="chat-btn" href="https://wa.me/919948966018?text=Hi%20KIRO%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with KIRO on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19l1.2-3.6A8 8 0 1 1 8.4 18.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10h6M9 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+</div>
+<!-- First visit: which country is your business in? Six countries, then "Others" in red words.
+     The choice is remembered on this device; "Change country" in the footer opens it again. Hidden without JavaScript. -->
+<div class="cpick" data-cpick hidden>
+  <div class="cpick-card" role="dialog" aria-modal="true" aria-labelledby="cpick-title" aria-describedby="cpick-sub">
+    <img class="cpick-logo" src="assets/v3/kiro-logo.png" width="141" height="40" alt="KIRO">
+    <h2 class="cpick-title" id="cpick-title">Where is your business?</h2>
+    <p class="cpick-sub" id="cpick-sub">Choose your country to see your prices, tax and payment options.</p>
+    <ul class="cpick-grid">
+      <li><a class="cpick-tile" href="india.html" data-cpick-slug="india"><span class="cpick-flag" aria-hidden="true">🇮🇳</span><span class="cpick-name">India</span><span class="cpick-money">Rupees (₹)</span></a></li>
+      <li><a class="cpick-tile" href="uae.html" data-cpick-slug="uae"><span class="cpick-flag" aria-hidden="true">🇦🇪</span><span class="cpick-name">UAE</span><span class="cpick-money">Dirham (AED)</span></a></li>
+      <li><a class="cpick-tile" href="uk.html" data-cpick-slug="uk"><span class="cpick-flag" aria-hidden="true">🇬🇧</span><span class="cpick-name">United Kingdom</span><span class="cpick-money">Pound (£)</span></a></li>
+      <li><a class="cpick-tile" href="usa.html" data-cpick-slug="usa"><span class="cpick-flag" aria-hidden="true">🇺🇸</span><span class="cpick-name">United States</span><span class="cpick-money">Dollar ($)</span></a></li>
+      <li><a class="cpick-tile" href="canada.html" data-cpick-slug="canada"><span class="cpick-flag" aria-hidden="true">🇨🇦</span><span class="cpick-name">Canada</span><span class="cpick-money">Dollar (CA$)</span></a></li>
+      <li><a class="cpick-tile" href="australia.html" data-cpick-slug="australia"><span class="cpick-flag" aria-hidden="true">🇦🇺</span><span class="cpick-name">Australia</span><span class="cpick-money">Dollar (A$)</span></a></li>
+    </ul>
+    <button type="button" class="cpick-other" data-cpick-other>Others: my country is not listed</button>
+  </div>
 </div>
 </body>
 </html>

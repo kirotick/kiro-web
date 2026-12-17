@@ -7,6 +7,7 @@ import { initContact } from './forms.js';
 import { initBlogFilters } from './filters.js';
 import { initTabs } from './tabs.js';
 import { initSticky } from './sticky.js';
+import { initCountryPick } from './cpick.js';
 function safely(name, fn) {
     try {
         fn();
@@ -21,6 +22,7 @@ safely('contact form', initContact);
 safely('blog filters', initBlogFilters);
 safely('tabs', initTabs);
 safely('sticky button', initSticky);
+safely('country card', initCountryPick);
 const hero = document.querySelector('[data-hero]');
 if (hero)
     safely('hero', () => initHero(hero));
