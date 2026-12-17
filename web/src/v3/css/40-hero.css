@@ -269,3 +269,19 @@
 .lead-hero .lh-flags a { color: #FFF7EC; }
 @media (forced-colors: active) { .lead-hero .lh-accent { background: none; color: CanvasText; } }
 .lead-hero .lh-title + .lh-sub { margin-top: calc(var(--s-2) + 12px); }
+/* Phones (owner, 17 Dec 2026): the promise comes first, right under the logo; then the printer with more of the bill
+   showing; then countries and buttons. The paragraph under the title is gone on every screen. */
+@media (max-width: 959px) {
+  .lead-hero { justify-content: flex-start; padding-top: 104px; }
+  .lead-hero .lh-copy { display: contents; }
+  .lead-hero .lh-copy > * { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+  .lead-hero .lh-title { order: 1; margin-top: 0; }
+  .lead-hero .lh-print { order: 2; margin-top: var(--s-3); margin-bottom: 0; width: min(68vw, 270px); }
+  .lead-hero .lh-flags { order: 3; }
+  .lead-hero .lh-ctas { order: 4; }
+  .lead-hero .lh-note { order: 5; }
+  .lead-hero .paper-window { height: clamp(150px, 27svh, 300px); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+}
+/* Without the paragraph: room between the torn edge and the country buttons, and button words on one line. */
+.lead-hero .lh-title + .lh-flags { margin-top: calc(var(--s-3) + 10px); }
+.lead-hero .lh-ctas .btn { white-space: nowrap; }
