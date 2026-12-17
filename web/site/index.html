@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&amp;family=Instrument+Serif:ital@1&amp;display=optional">
-<link rel="stylesheet" href="assets/v3/kiro.css?v=cbacb997fe">
+<link rel="stylesheet" href="assets/v3/kiro.css?v=1ba748c8d0">
 <link rel="modulepreload" href="assets/v3/js/hero.js?v=7b40918cb8">
 <script type="module" src="assets/v3/js/main.js?v=7b40918cb8"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KIRO","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Windows, macOS, Web","offers":[{"@type":"Offer","name":"Basic","price":"9999","priceCurrency":"INR"},{"@type":"Offer","name":"Pro","price":"24999","priceCurrency":"INR"}]}</script>
@@ -234,6 +234,29 @@
         <li><b>3 days</b><span>free trial, with no card asked for</span></li>
         <li><b>0 bars</b><span>of signal needed to keep billing</span></li>
       </ul>
+      <!-- Works with (owner request 17 Dec 2026). India only: other countries get their own delivery apps on their
+           country page. Plain names, no logos. Status words stay honest: UPI apps work today through the shop's UPI QR;
+           Razorpay through the shop's own account; delivery apps are recorded today and come in by themselves
+           through UrbanPiper only after each app approves the shop. -->
+      <div class="works pay-in" aria-labelledby="works-title">
+        <h2 class="works-title" id="works-title">Works with the apps <span class="serif">you already use.</span></h2>
+        <div class="works-grid">
+          <div class="works-box">
+            <h3>Get paid</h3>
+            <ul class="brands">
+              <li style="--b:#5F259F">PhonePe</li><li style="--b:#1A73E8">Google Pay</li><li style="--b:#00BAF2">Paytm</li><li style="--b:#0C2451">BHIM UPI</li><li style="--b:#0C5BD8">Razorpay</li>
+            </ul>
+            <p>Customers scan the bill's UPI QR with any UPI app. Online payment links use your own Razorpay account.</p>
+          </div>
+          <div class="works-box">
+            <h3>Delivery orders</h3>
+            <ul class="brands">
+              <li style="--b:#FC8019">Swiggy</li><li style="--b:#E23744">Zomato</li><li style="--b:#2E2A8F">UrbanPiper</li><li style="--b:#0F7A5C">ONDC · planned</li>
+            </ul>
+            <p>Swiggy and Zomato orders sit on the same screen as your counter bills, in their own colours. They arrive by themselves through UrbanPiper once each app approves your shop.</p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -1085,3 +1085,15 @@ html[data-country] .pay-in { display: none; }
   .pl-table tfoot .btn { min-height: 44px; padding-inline: .3rem; font-size: .85rem; white-space: normal; line-height: 1.1; }
 }
 @media (max-width: 359px) { .pl-price { font-size: .8rem; } .pl-name { font-size: .9rem; } .pl-corner { width: 35%; } }
+
+/* Works with: payment and delivery apps as plain names with a brand-colour dot (no logos). */
+.works { margin-top: var(--s-5); }
+.works-title { font-size: var(--t-3); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; max-width: 22ch; }
+.works-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-3); }
+.works-box { padding: var(--s-4) var(--s-3); border: 1px solid #E2E2DE; border-radius: var(--r-md); background: var(--paper); }
+.works-box h3 { font-size: var(--t-1); font-weight: 800; }
+.works-box p { margin-top: var(--s-2); color: var(--ink-soft); line-height: 1.5; }
+.brands { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: var(--s-2); }
+.brands li { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 1.5px solid #E2E2DE; background: #FFFFFF; font-weight: 800; font-size: 1rem; color: var(--ink); }
+.brands li::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--b, var(--ink)); flex: none; }
+@media (max-width: 759px) { .works-grid { grid-template-columns: 1fr; } }
