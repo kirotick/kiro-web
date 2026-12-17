@@ -249,8 +249,18 @@
    Warm white for the title instead of hard white, the KIRO promise on a yellow highlighter mark (owner's choice), warm light grey for the smaller words, and one bright red main button (#E3131B).
    Every pair passes WCAG AA contrast on the dark background (checked by tests). */
 .lead-hero .lh-title { color: #FFF7EC; }
-.lead-hero .lh-title { line-height: 1.06; }
-.lead-hero .lh-accent { color: #1A1410; background: linear-gradient(transparent 14%, #FFD23F 14%, #FFD23F 94%, transparent 94%); padding: 0 .14em; margin: 0 -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lead-hero .lh-title { line-height: 1.12; }
+.lead-hero .lh-accent { --hl: #FFD23F; --tw: 14px; --th: 8px; color: #1A1410; padding: 0 .14em .16em; margin: 0 -.04em;
+  /* A strip of yellow bill paper with the printer's torn zig-zag edge at the bottom (owner request:
+     "that billing cut on KIRO"). Three background layers, so every line of a wrapped title gets its own strip:
+     the paper, then two layers of triangles that cut the teeth. */
+  background:
+    linear-gradient(to bottom right, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(to bottom left, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(var(--hl), var(--hl)) 0 .12em / 100% calc(100% - .12em - var(--th) + 1px) no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Whole-pixel teeth, so no thin seams show between them; bigger on computers. */
+@media (min-width: 960px) { .lead-hero .lh-accent { --tw: 22px; --th: 12px; } }
 .lead-hero .lh-sub { color: #E2DCD2; }
 .lead-hero .lh-note { color: #CFC8BC; }
 .lead-hero .lh-note a { color: #FFC247; }
@@ -258,3 +268,4 @@
 .lead-hero .lh-ctas .btn-grey:hover { background: var(--btn-red-hover); }
 .lead-hero .lh-flags a { color: #FFF7EC; }
 @media (forced-colors: active) { .lead-hero .lh-accent { background: none; color: CanvasText; } }
+.lead-hero .lh-title + .lh-sub { margin-top: calc(var(--s-2) + 12px); }
