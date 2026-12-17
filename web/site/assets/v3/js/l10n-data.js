@@ -13,7 +13,16 @@ export const PLACES = {
         "tax": "VAT",
         "taxLines": "VAT",
         "taxId": "TRN",
-        "apps": "Talabat, Careem, Deliveroo and Noon Food"
+        "apps": "Talabat, Careem, Deliveroo and Noon Food",
+        "unit": "dirham",
+        "k": 0.12,
+        "taxMode": "incl",
+        "taxRates": [
+            [
+                "VAT 5%",
+                500
+            ]
+        ]
     },
     "uk": {
         "name": "United Kingdom",
@@ -29,7 +38,16 @@ export const PLACES = {
         "tax": "VAT",
         "taxLines": "VAT",
         "taxId": "VAT number",
-        "apps": "Deliveroo, Just Eat and Uber Eats"
+        "apps": "Deliveroo, Just Eat and Uber Eats",
+        "unit": "pound",
+        "k": 0.04,
+        "taxMode": "incl",
+        "taxRates": [
+            [
+                "VAT 20%",
+                2000
+            ]
+        ]
     },
     "usa": {
         "name": "United States",
@@ -45,7 +63,16 @@ export const PLACES = {
         "tax": "sales tax",
         "taxLines": "sales tax",
         "taxId": "tax ID",
-        "apps": "DoorDash and Uber Eats"
+        "apps": "DoorDash and Uber Eats",
+        "unit": "dollar",
+        "k": 0.05,
+        "taxMode": "add",
+        "taxRates": [
+            [
+                "Sales tax 8%",
+                800
+            ]
+        ]
     },
     "canada": {
         "name": "Canada",
@@ -61,7 +88,20 @@ export const PLACES = {
         "tax": "sales tax",
         "taxLines": "GST/HST and PST",
         "taxId": "GST/HST number",
-        "apps": "Uber Eats and DoorDash"
+        "apps": "Uber Eats and DoorDash",
+        "unit": "dollar",
+        "k": 0.065,
+        "taxMode": "add",
+        "taxRates": [
+            [
+                "GST 5%",
+                500
+            ],
+            [
+                "PST 7%",
+                700
+            ]
+        ]
     },
     "australia": {
         "name": "Australia",
@@ -77,7 +117,16 @@ export const PLACES = {
         "tax": "GST",
         "taxLines": "GST",
         "taxId": "ABN",
-        "apps": "Uber Eats and DoorDash"
+        "apps": "Uber Eats and DoorDash",
+        "unit": "dollar",
+        "k": 0.07,
+        "taxMode": "incl",
+        "taxRates": [
+            [
+                "GST 10%",
+                1000
+            ]
+        ]
     },
     "other": {
         "name": "Other countries",
@@ -93,6 +142,15 @@ export const PLACES = {
         "tax": "tax",
         "taxLines": "your local tax",
         "taxId": "tax number",
-        "apps": "your local delivery apps"
+        "apps": "your local delivery apps",
+        "unit": "dollar",
+        "k": 0.05,
+        "taxMode": "add",
+        "taxRates": [
+            [
+                "Sales tax 8%",
+                800
+            ]
+        ]
     }
 };

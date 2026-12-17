@@ -62,7 +62,8 @@ function rules(p: Place): Rule[] {
     [/\bGST\b/g, p.tax],
     // delivery apps and the accountant
     [/Zomato and Swiggy/g, p.apps], [/Swiggy and Zomato/g, p.apps], [/Zomato, Swiggy/g, p.apps],
-    [/for your CA\b/g, 'for your accountant'],
+    [/for your CA\b/g, 'for your accountant'], [/your CA calls/g, 'your accountant calls'],
+    [/Every rupee/g, 'Every ' + p.unit], [/in paise, never rounded twice/g, 'to the last coin, never rounded twice'],
     // any other rupee sign (pictures of amounts)
     [/₹\s?/g, /[A-Z]$/.test(p.word) ? p.word + ' ' : p.word],
   ];
@@ -76,12 +77,85 @@ function swap(text: string, list: Rule[]): string {
 
 export function chosenCountry(): string | null { try { return window.localStorage.getItem(KEY); } catch { return null; } }
 
-export function initL10n(): void {
+/** The country the visitor picked, or null for India (and on country pages, which are already written for one country). */
+export function currentPlace(): Place | null {
   const slug = chosenCountry();
   const page = (window.location.pathname.split('/').pop() || '').replace(/\.html$/, '');
-  if (!slug || slug === 'india' || COUNTRY_PAGES.includes(page)) return;
-  const p = PLACES[slug]; if (!p) return;
+  if (!slug || slug === 'india' || COUNTRY_PAGES.includes(page)) return null;
+  return PLACES[slug] || null;
+}
+let cachedRules: Rule[] | null = null;
+/** Any sentence in the visitor's country's words (unchanged for India). */
+export function localText(text: string): string {
+  const p = currentPlace(); if (!p) return text;
+  if (!cachedRules) cachedRules = rules(p);
+  return swap(text, cachedRules);
+}
+
+// ----- sample bills in local money (whole cents, never floats in the sums) -----
+/** A rupee sample price (paise) as a local menu price in cents: × k, rounded to the nearest 0.50. */
+export function localPrice(p: Place, inrPaise: number): number { return Math.max(50, Math.round((inrPaise * p.k) / 50) * 50); }
+const CENTS = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const WHOLE = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+export function money(p: Place, cents: number, withCents = true): string {
+  const sym = /[A-Z]$/.test(p.word) ? p.word + ' ' : p.word;
+  return sym + (withCents || cents % 100 !== 0 ? CENTS.format(cents / 100) : WHOLE.format(cents / 100));
+}
+const share = (cents: number, bp: number): number => Math.floor((cents * bp + 5000) / 10000);
+/** Items total → tax rows and the total, by the country's sample rule (included in prices, or added on top). */
+export function localTax(p: Place, itemsCents: number): { rows: [string, number][]; total: number } {
+  if (p.taxMode === 'incl') {
+    const all = p.taxRates.reduce((a, r) => a + r[1], 0);
+    const inside = Math.floor((itemsCents * all + (10000 + all) / 2) / (10000 + all));
+    return { rows: [['Incl. ' + p.taxRates.map((r) => r[0]).join(' + '), inside]], total: itemsCents };
+  }
+  const rows = p.taxRates.map((r) => [r[0], share(itemsCents, r[1])] as [string, number]);
+  return { rows, total: itemsCents + rows.reduce((a, r) => a + r[1], 0) };
+}
+/** The tax word for a big headline word: VAT, GST, or TAX. */
+export function taxWord(p: Place): string { return p.tax.length <= 3 ? p.tax.toUpperCase() : 'TAX'; }
+
+// The printer on the home page: four bills, re-priced and re-taxed for the country. Same dishes and drawings.
+function localPrinter(p: Place): void {
+  const box = document.querySelector<HTMLElement>('.lh-print'); if (!box) return;
+  box.querySelectorAll<HTMLElement>('.paper').forEach((paper) => {
+    let items = 0;
+    paper.querySelectorAll<HTMLElement>('.pp-item').forEach((li) => {
+      const amt = li.querySelector<HTMLElement>('.pp-amt'), q = li.querySelector('small');
+      const qty = Number(((q && q.textContent) || '1').replace(/[^0-9]/g, '')) || 1;
+      const inr = Math.round(Number(((amt && amt.textContent) || '0').replace(/[^0-9.]/g, '')) * 100);
+      const line = localPrice(p, Math.round(inr / qty)) * qty;
+      items += line;
+      if (amt) amt.textContent = money(p, line, false);
+    });
+    const t = localTax(p, items);
+    const dl = paper.querySelector<HTMLElement>('.pp-sums');
+    if (dl) {
+      const row = (label: string, v: number, total = false): HTMLElement => {
+        const d = document.createElement('div'); if (total) d.className = 'pp-total';
+        const dt = document.createElement('dt'); dt.textContent = label;
+        const dd = document.createElement('dd'); dd.textContent = money(p, v);
+        d.append(dt, dd); return d;
+      };
+      dl.replaceChildren(row('Items', items), ...t.rows.map((r) => row(r[0], r[1])), row('Total', t.total, true));
+    }
+    const qr = paper.querySelector<HTMLElement>('.pp-qr span');
+    if (qr) qr.textContent = 'Tap or scan to pay';
+  });
+  box.setAttribute('aria-label', 'A KIRO bill printer printing four bills in turn: a restaurant, a pub and club, a sweet shop and a bakery café. Each shows the dishes in ' + p.priceIn + ', the ' + p.tax + ', the total and a code to pay by card or phone.');
+}
+// The billing machine's keypad and the floating coin.
+function localMachine(p: Place): void {
+  const sym = p.word;
+  document.querySelectorAll<HTMLElement>('.hero-stage .key, .hero-stage .float-coin').forEach((k) => { if ((k.textContent || '').trim() === '₹') { k.textContent = sym; if (sym.length > 2) k.classList.add('key-word'); } });
+}
+
+export function initL10n(): void {
+  const slug = chosenCountry();
+  const p = currentPlace(); if (!p || !slug) return;
   const list = rules(p);
+  localPrinter(p);
+  localMachine(p);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement && !n.parentElement.closest(SKIP) && /[₹A-Za-z]/.test(n.nodeValue || '')) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
   });

@@ -20,3 +20,4 @@ html.cpick-on, html.cpick-on body { overflow: hidden; }
 .cpick-other:hover { color: var(--red-hover); }
 .foot-cpick { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .cpick-card { animation: none; } .cpick-tile { transition: none; } }
+.hero-stage .key.key-word, .hero-stage .float-coin.key-word { font-size: .62em; letter-spacing: -.02em; }
