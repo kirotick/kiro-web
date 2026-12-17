@@ -297,3 +297,5 @@
    "KIRO" in bright KIRO red, still on one line. Both readable on the dark background (yellow 13:1, red 5.3:1). */
 .lead-hero .lh-accent { background: none; padding: 0; margin: 0; color: #FFD23F; }
 .lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:35): "simple and same" — the whole "Solved by KIRO." line in one red (5.3:1 on dark). */
+.lead-hero .lh-accent, .lead-hero .lh-kiro { color: #FF4433; }
