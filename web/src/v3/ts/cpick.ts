@@ -38,8 +38,10 @@ export function initCountryPick(): void {
     box.hidden = false;
     document.documentElement.classList.add('cpick-on');
     document.addEventListener('keydown', onKey);
-    const cur = load() || last(), pick = cur ? box.querySelector<HTMLElement>('[data-cpick-slug="' + cur + '"]') : null;
-    (pick || focusables()[0] || card)?.focus();
+    // Last visit's choice gets a small "Last time" mark; the page itself takes focus, so no flag looks pre-selected.
+    const cur = load() || last();
+    box.querySelectorAll<HTMLElement>('[data-cpick-slug]').forEach((a) => a.classList.toggle('is-last', !!cur && a.dataset['cpickSlug'] === cur));
+    card?.focus();
   };
   const close = (): void => {
     box.hidden = true;

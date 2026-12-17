@@ -59,13 +59,14 @@ export function initCountryPick() {
         }
     };
     const open = () => {
-        var _a;
         back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         box.hidden = false;
         document.documentElement.classList.add('cpick-on');
         document.addEventListener('keydown', onKey);
-        const cur = load() || last(), pick = cur ? box.querySelector('[data-cpick-slug="' + cur + '"]') : null;
-        (_a = (pick || focusables()[0] || card)) === null || _a === void 0 ? void 0 : _a.focus();
+        // Last visit's choice gets a small "Last time" mark; the page itself takes focus, so no flag looks pre-selected.
+        const cur = load() || last();
+        box.querySelectorAll('[data-cpick-slug]').forEach((a) => a.classList.toggle('is-last', !!cur && a.dataset['cpickSlug'] === cur));
+        card === null || card === void 0 ? void 0 : card.focus();
     };
     const close = () => {
         box.hidden = true;
