@@ -48,10 +48,25 @@ export function initCountryPick(): void {
     if (back) back.focus();
   };
 
+  // Picking a country keeps the visitor where they started (owner request 17 Dec 2026, 10:00): the home page (or the
+  // page they were on) reloads at the top, in that country's money and words. The links still open the country page
+  // when JavaScript is off.
   box.querySelectorAll<HTMLAnchorElement>('[data-cpick-slug]').forEach((a) => {
-    a.addEventListener('click', () => { save(a.dataset['cpickSlug'] || ''); });
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      save(a.dataset['cpickSlug'] || '');
+      close();
+      const onCountryPage = SLUGS.includes(page);
+      try { window.history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch { /* old browser */ }
+      if (onCountryPage) window.location.href = 'index.html';
+      else window.location.reload();
+    });
   });
-  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => { save('other'); close(); window.location.reload(); });
+  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => {
+    save('other'); close();
+    try { window.history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch { /* old browser */ }
+    if (SLUGS.includes(page)) window.location.href = 'index.html'; else window.location.reload();
+  });
   document.querySelectorAll<HTMLElement>('[data-cpick-open]').forEach((b) => b.addEventListener('click', open));
   if (!load() && !skip) open();
 }
