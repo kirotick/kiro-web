@@ -1,0 +1,9 @@
+{
+  "_about": "Words the website swaps in when a visitor picks a country other than India (owner request 17 Dec 2026). Prices come from countries.json. Generated into ts/l10n-data.ts by tools/gen-l10n.mjs.",
+  "uae":       { "the": "the UAE",            "tax": "VAT",       "taxLines": "VAT",                 "taxId": "TRN",              "apps": "Talabat, Careem, Deliveroo and Noon Food" },
+  "uk":        { "the": "the United Kingdom", "tax": "VAT",       "taxLines": "VAT",                 "taxId": "VAT number",       "apps": "Deliveroo, Just Eat and Uber Eats" },
+  "usa":       { "the": "the United States",  "tax": "sales tax", "taxLines": "sales tax",           "taxId": "tax ID",           "apps": "DoorDash and Uber Eats" },
+  "canada":    { "the": "Canada",             "tax": "sales tax", "taxLines": "GST/HST and PST",     "taxId": "GST/HST number",   "apps": "Uber Eats and DoorDash" },
+  "australia": { "the": "Australia",          "tax": "GST",       "taxLines": "GST",                 "taxId": "ABN",              "apps": "Uber Eats and DoorDash" },
+  "other":     { "the": "your country", "like": "usa", "tax": "tax", "taxLines": "your local tax",  "taxId": "tax number",       "apps": "your local delivery apps", "name": "Other countries", "flag": "🌍", "priceIn": "US dollars" }
+}

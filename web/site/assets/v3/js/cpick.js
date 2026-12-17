@@ -62,7 +62,7 @@ export function initCountryPick() {
     box.querySelectorAll('[data-cpick-slug]').forEach((a) => {
         a.addEventListener('click', () => { save(a.dataset['cpickSlug'] || ''); });
     });
-    (_a = box.querySelector('[data-cpick-other]')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { save('other'); close(); });
+    (_a = box.querySelector('[data-cpick-other]')) === null || _a === void 0 ? void 0 : _a.addEventListener('click', () => { save('other'); close(); window.location.reload(); });
     document.querySelectorAll('[data-cpick-open]').forEach((b) => b.addEventListener('click', open));
     if (!load() && !skip)
         open();

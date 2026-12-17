@@ -44,7 +44,7 @@ export function initCountryPick(): void {
   box.querySelectorAll<HTMLAnchorElement>('[data-cpick-slug]').forEach((a) => {
     a.addEventListener('click', () => { save(a.dataset['cpickSlug'] || ''); });
   });
-  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => { save('other'); close(); });
+  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => { save('other'); close(); window.location.reload(); });
   document.querySelectorAll<HTMLElement>('[data-cpick-open]').forEach((b) => b.addEventListener('click', open));
   if (!load() && !skip) open();
 }
