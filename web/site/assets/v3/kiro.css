@@ -4,7 +4,7 @@
 :root {
   /* Brand */
   --kiro-red: #B81104;      /* measured from the KIRO logo */
-  --red: #B81104; --red-hover: #960D02; --red-soft: #FF6B5C; /* soft red: for text on dark */
+  --red: #B81104; --red-hover: #960D02; --btn-red: #E3131B; --btn-red-hover: #C80E15; /* bright red for buttons (owner choice 17 Dec 2026); white text 4.8:1 */ --red-soft: #FF6B5C; /* soft red: for text on dark */
   --night: #121315; --night-2: #1C1D20; --stone: #F3F3F1;
   --ink: #0C2219;           /* text on light sections: deep forest, not grey-black */
   --ink-soft: #3D5248;
@@ -78,8 +78,8 @@ input, textarea { caret-color: currentColor; }
   transition: transform .18s var(--ease), background-color .18s var(--ease);
 }
 .btn:active { transform: translateY(1px) scale(.98); }
-.btn-solid { background: var(--btn-bg, var(--red)); color: var(--btn-fg, #FFFFFF); }
-.btn-solid:hover { background: var(--btn-bg-hover, var(--red-hover)); }
+.btn-solid { background: var(--btn-bg, var(--btn-red)); color: var(--btn-fg, #FFFFFF); }
+.btn-solid:hover { background: var(--btn-bg-hover, var(--btn-red-hover)); }
 .btn-grey { background: rgba(255, 255, 255, .16); color: #FFFFFF; }
 .btn-grey:hover { background: rgba(255, 255, 255, .26); }
 .btn-line { border-color: currentColor; background: transparent; }
@@ -403,18 +403,18 @@ input, textarea { caret-color: currentColor; }
 }
 
 /* Text colours (owner feedback 17 Dec 2026, "add the best colours for text").
-   Warm white for the title instead of hard white, the KIRO promise in a red-to-saffron glow (the colours of
-   the logo and of chai and spice), warm light grey for the smaller words, and one clear red main button.
+   Warm white for the title instead of hard white, the KIRO promise on a yellow highlighter mark (owner's choice), warm light grey for the smaller words, and one bright red main button (#E3131B).
    Every pair passes WCAG AA contrast on the dark background (checked by tests). */
 .lead-hero .lh-title { color: #FFF7EC; }
-.lead-hero .lh-accent { color: #FF7A45; background: linear-gradient(92deg, #FF5B3A 0%, #FF8A3D 45%, #FFC247 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lead-hero .lh-title { line-height: 1.06; }
+.lead-hero .lh-accent { color: #1A1410; background: linear-gradient(transparent 14%, #FFD23F 14%, #FFD23F 94%, transparent 94%); padding: 0 .14em; margin: 0 -.04em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .lead-hero .lh-sub { color: #E2DCD2; }
 .lead-hero .lh-note { color: #CFC8BC; }
 .lead-hero .lh-note a { color: #FFC247; }
-.lead-hero .lh-ctas .btn-grey { background: var(--red); color: #FFFFFF; box-shadow: 0 10px 24px -12px rgba(255, 91, 58, .8); }
-.lead-hero .lh-ctas .btn-grey:hover { background: var(--red-hover); }
+.lead-hero .lh-ctas .btn-grey { background: var(--btn-red); color: #FFFFFF; box-shadow: 0 12px 28px -12px rgba(227, 19, 27, .85); }
+.lead-hero .lh-ctas .btn-grey:hover { background: var(--btn-red-hover); }
 .lead-hero .lh-flags a { color: #FFF7EC; }
-@media (forced-colors: active) { .lead-hero .lh-accent { -webkit-text-fill-color: currentColor; background: none; } }
+@media (forced-colors: active) { .lead-hero .lh-accent { background: none; color: CanvasText; } }
 
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
