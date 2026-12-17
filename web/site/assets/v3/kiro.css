@@ -1008,6 +1008,10 @@ html.cpick-on, html.cpick-on body { overflow: hidden; }
 .hero-stage .key.key-word, .hero-stage .float-coin.key-word { font-size: .62em; letter-spacing: -.02em; }
 @media (prefers-reduced-motion: reduce) { .cpick-card { animation: none; } .cpick-flag { transition: none; } }
 .cpick-tile.is-last .cpick-name::after { content: "Last time"; display: block; width: max-content; margin: 6px auto 0; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+/* While the country card is up the home printer waits, so it starts from the first bill when the card closes. */
+html.cpick-on .lh-print * { animation-play-state: paused !important; }
+/* Leaving: tiles stop reacting so a second tap cannot start a second reload. */
+.cpick.is-leaving { pointer-events: none; }
 
 /* ---- 98-home-more.css ---- */
 /* Home page: staff and attendance, payments, easy to use, and the full price list (owner request 17 Dec 2026). */

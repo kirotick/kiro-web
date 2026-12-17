@@ -15,6 +15,13 @@ function save(v: string): void {
   try { window.localStorage.setItem(LAST, v); } catch { /* not kept: fine */ }
 }
 
+// Start the home printer again from its first bill (its animations were paused while the card was up).
+function restartPrinter(): void {
+  document.querySelectorAll<HTMLElement>('.lh-print *').forEach((el) => { el.style.animation = 'none'; });
+  void document.body.offsetWidth;
+  document.querySelectorAll<HTMLElement>('.lh-print *').forEach((el) => { el.style.animation = ''; });
+}
+
 export function initCountryPick(): void {
   const box = document.querySelector<HTMLElement>('[data-cpick]');
   if (!box) return;
@@ -53,22 +60,23 @@ export function initCountryPick(): void {
   // Picking a country keeps the visitor where they started (owner request 17 Dec 2026, 10:00): the home page (or the
   // page they were on) reloads at the top, in that country's money and words. The links still open the country page
   // when JavaScript is off.
-  box.querySelectorAll<HTMLAnchorElement>('[data-cpick-slug]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      save(a.dataset['cpickSlug'] || '');
-      close();
-      const onCountryPage = SLUGS.includes(page);
-      try { window.history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch { /* old browser */ }
-      if (onCountryPage) window.location.href = 'index.html';
-      else window.location.reload();
-    });
-  });
-  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => {
-    save('other'); close();
+  // No flash (owner, 17 Dec 2026, screen recording): the card stays on screen until the page has changed, so the half-
+  // printed bill behind it never shows and then jumps. If nothing on the page changes (India, the page's own words, on
+  // the first choice), there is no reload at all: the card closes and the printer starts from the first bill.
+  const applied = (): string | null => document.documentElement.getAttribute('data-country');
+  const choose = (v: string): void => {
+    const before = applied();
+    save(v);
+    const onCountryPage = SLUGS.includes(page);
     try { window.history.scrollRestoration = 'manual'; window.scrollTo(0, 0); } catch { /* old browser */ }
-    if (SLUGS.includes(page)) window.location.href = 'index.html'; else window.location.reload();
+    if (!onCountryPage && !before && v === 'india') { close(); restartPrinter(); return; }
+    box.classList.add('is-leaving');
+    if (onCountryPage) window.location.href = 'index.html'; else window.location.reload();
+  };
+  box.querySelectorAll<HTMLAnchorElement>('[data-cpick-slug]').forEach((a) => {
+    a.addEventListener('click', (e) => { e.preventDefault(); choose(a.dataset['cpickSlug'] || ''); });
   });
+  box.querySelector<HTMLButtonElement>('[data-cpick-other]')?.addEventListener('click', () => choose('other'));
   document.querySelectorAll<HTMLElement>('[data-cpick-open]').forEach((b) => b.addEventListener('click', open));
   if (!load() && !skip) open();
 }
