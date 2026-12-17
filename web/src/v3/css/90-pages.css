@@ -66,7 +66,6 @@
 .dl-how ol { margin-top: .4rem; }
 .dl-warn { margin-top: auto; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); padding-top: var(--s-1); border-top: 1px solid var(--line); }
 .dl-warn a { color: inherit; }
-.dl-any { background: var(--mist); }
 /* Before the first release has the files: hide every file button and note; the browser install is the main button. */
 .dl[data-dl-ready="false"] .dl-file, .dl[data-dl-ready="false"] .dl-file-note, .dl[data-dl-ready="false"] .dl-file-li { display: none; }
 .dl[data-dl-ready="true"] .dl-web, .dl[data-dl-ready="true"] .dl-soon { display: none; }
@@ -74,8 +73,7 @@
 .needs div { padding: var(--s-3); border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }
 .needs dt { color: var(--ink-soft); }
 .needs dd { margin-top: .3rem; font-weight: 700; font-size: var(--t-1); }
-@media (max-width: 959px) { .dl-grid { grid-template-columns: 1fr 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 640px) { .dl-grid { grid-template-columns: 1fr; } }
+@media (max-width: 959px) { .dl-grid { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 479px) { .needs { grid-template-columns: 1fr; } }
 
 /* Blog */

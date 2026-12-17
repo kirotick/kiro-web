@@ -18,9 +18,12 @@ export function initDownloads(): void {
   if (!root) return;
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   const os = detectOs(nav.userAgent || '', (nav.userAgentData && nav.userAgentData.platform) || nav.platform || '', nav.maxTouchPoints || 0);
-  const card = root.querySelector<HTMLElement>('.dl-card[data-os="' + os + '"]');
+  // Three cards (owner request 17 Dec 2026): PC and laptop, Apple (iPhone, iPad, Mac), Android.
+  // The visitor's card moves first and is marked, so a phone never has to scroll past the PC card.
+  const group = os === 'android' ? 'android' : (os === 'ios' || os === 'mac') ? 'apple' : (os === 'windows' || os === 'linux') ? 'pc' : '';
+  const card = group ? root.querySelector<HTMLElement>('.dl-card[data-os="' + group + '"]') : null;
   const grid = root.querySelector<HTMLElement>('.dl-grid');
-  if (card && grid && os !== 'other') {
+  if (card && grid) {
     card.classList.add('is-yours');
     grid.insertBefore(card, grid.firstElementChild);
     const tag = document.createElement('span');
