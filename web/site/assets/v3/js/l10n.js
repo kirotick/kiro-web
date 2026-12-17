@@ -7,7 +7,7 @@
 // machine) and the blog's India GST guides are left alone too. Only text is changed (textContent), never markup.
 import { PLACES } from './l10n-data.js';
 const KEY = 'kiro-country';
-const SKIP = '.cpick, .lh-print, .hero-stage, .country, [data-blog-posts], [data-blog-filters], [data-l10n-skip], script, style, noscript';
+const SKIP = '.cpick, .lh-print, .hero-stage, .country, [data-blog-posts], [data-blog-filters], [data-l10n-skip], .pay-in, script, style, noscript';
 const COUNTRY_PAGES = ['india', 'uae', 'uk', 'usa', 'canada', 'australia'];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function rules(p) {
@@ -191,6 +191,8 @@ export function initL10n() {
         el.textContent = p.word; });
     document.title = swap(document.title, list);
     document.documentElement.setAttribute('data-country', slug);
+    // India-only content (UPI apps, udhar): taken out of the page for other countries, not just hidden.
+    document.querySelectorAll('.pay-in').forEach((el) => el.remove());
     // footer: say which country is showing
     document.querySelectorAll('[data-cpick-open]').forEach((b) => { b.textContent = 'Change country (' + p.flag + ' ' + p.name + ')'; });
 }

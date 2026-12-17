@@ -8,7 +8,7 @@
 import { PLACES, type Place } from './l10n-data.js';
 
 const KEY = 'kiro-country';
-const SKIP = '.cpick, .lh-print, .hero-stage, .country, [data-blog-posts], [data-blog-filters], [data-l10n-skip], script, style, noscript';
+const SKIP = '.cpick, .lh-print, .hero-stage, .country, [data-blog-posts], [data-blog-filters], [data-l10n-skip], .pay-in, script, style, noscript';
 const COUNTRY_PAGES = ['india', 'uae', 'uk', 'usa', 'canada', 'australia'];
 
 type Rule = [RegExp, string | ((m: string, ...g: string[]) => string)];
@@ -170,6 +170,8 @@ export function initL10n(): void {
   document.querySelectorAll<HTMLElement>('.page-word').forEach((el) => { if ((el.textContent || '').trim() === '₹') el.textContent = p.word; });
   document.title = swap(document.title, list);
   document.documentElement.setAttribute('data-country', slug);
+  // India-only content (UPI apps, udhar): taken out of the page for other countries, not just hidden.
+  document.querySelectorAll<HTMLElement>('.pay-in').forEach((el) => el.remove());
   // footer: say which country is showing
   document.querySelectorAll<HTMLElement>('[data-cpick-open]').forEach((b) => { b.textContent = 'Change country (' + p.flag + ' ' + p.name + ')'; });
 }
