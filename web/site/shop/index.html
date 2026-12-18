@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Shop details · KIRO</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="shop.css?v=1">
+<script src="shop.js?v=1" defer></script>
+</head>
+<body>
+<!-- The shop card a customer sees after scanning the QR on a paid KIRO bill (owner request 18 Dec 2026).
+     The shop's details come after "#" in the link, so they are never sent to any server. Shown as plain text only. -->
+<main class="card" id="card" aria-live="polite">
+  <p class="paid" id="paid">Thank you for visiting</p>
+  <h1 id="name">Shop</h1>
+  <p class="city" id="city" hidden></p>
+  <div class="acts">
+    <a class="btn call" id="call" hidden>Call us</a>
+    <a class="btn wa" id="wa" hidden target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+    <a class="btn google" id="google" hidden target="_blank" rel="noopener noreferrer">Find us on Google</a>
+    <a class="btn save" id="save" hidden download="contact.vcf">Save contact</a>
+  </div>
+  <p class="phone" id="phone" hidden></p>
+  <p class="empty" id="empty" hidden>This QR has no shop details. Ask the shop for their number.</p>
+</main>
+<footer class="foot">Bills by <a href="../">KIRO</a></footer>
+</body>
+</html>
