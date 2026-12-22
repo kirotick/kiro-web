@@ -91,3 +91,7 @@ a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 }
 .country-pic { display: block; margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) var(--s-2); }
 .country-pic img { aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 18%; border-radius: 17px 17px 0 0; border-bottom: 2.5px solid #1A1410; }
+/* Small phones: tilted stamps (and their shadow) stay inside the screen, no sideways scroll (QA, 22 Dec 2026) */
+@media (max-width: 400px) { .stamps { gap: var(--s-4) var(--s-3); padding: 0 6px; } .stamp-tilt-l, .stamp-tilt-r { transform: none; } }
+.types-sec { overflow-x: clip; }
+@media (max-width: 360px) { .stamps { grid-template-columns: minmax(0, 250px); justify-content: center; } }

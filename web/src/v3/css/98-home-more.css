@@ -5,7 +5,7 @@
 .staff-sec { background: var(--forest); color: #FFFFFF; }
 .staff-sec .h2 .serif { color: var(--mint); }
 .staff-sec .sec-lead { color: #CFE8DA; }
-.staff-wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: var(--s-5); align-items: center; }
+.staff-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--s-5); align-items: center; }
 .ticks { display: grid; gap: .9rem; margin-top: var(--s-4); }
 .ticks li { position: relative; padding-left: 2rem; line-height: 1.5; color: #E4F2EA; }
 .ticks li b { color: #FFFFFF; }
@@ -73,11 +73,11 @@ html[data-country] .pay-in { display: none; }
 .pl-corner { width: 34%; }
 
 @media (max-width: 959px) {
-  .staff-wrap { grid-template-columns: 1fr; }
+  .staff-wrap { grid-template-columns: minmax(0, 1fr); }
   .pay-grid, .easy-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 599px) {
-  .pay-grid, .easy-grid { grid-template-columns: 1fr; }
+  .pay-grid, .easy-grid { grid-template-columns: minmax(0, 1fr); }
   /* Phones: the whole list fits the screen, no sideways scrolling. Feature names take the left 43%,
      each plan a narrow column of ticks; the price stays readable. */
   .pl-scroll { overflow-x: visible; }
