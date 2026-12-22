@@ -866,8 +866,8 @@ input, textarea { caret-color: currentColor; }
 .stamp-tilt-r { transform: rotate(2deg); }
 a.stamp:hover, a.stamp:focus-visible { transform: rotate(0) translateY(-4px); }
 a.stamp { text-decoration: none; color: inherit; }
-a.stamp:focus-visible { outline: none; }
-a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offset: -12px; }
+a.stamp:focus-visible { outline: 3px solid var(--focus, var(--cobalt)); outline-offset: 4px; } /* keyboard users must see where they are (a11y check, 22 Dec 2026) */
+/* (the ring is now on the stamp link itself, so screen readers and the a11y check see it) */
 
 /* Business types as a wall of stamps (Home) */
 .stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); margin-top: var(--s-5); }
