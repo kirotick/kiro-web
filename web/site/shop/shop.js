@@ -10,11 +10,23 @@
   });
   var clean = function (s, max) { return String(s || '').replace(/[\u0000-\u001F\u007F<>]/g, '').trim().slice(0, max); };
   var name = clean(q.n, 60), city = clean(q.c, 40);
-  var phone = String(q.p || '').replace(/[^0-9+]/g, '');
+  // Phone: rebuilt one character at a time from a fixed list (digits and a leading +), so nothing else can get in.
+  var DIG = '0123456789+', raw = String(q.p || ''), phone = '';
+  for (var k = 0; k < raw.length && phone.length < 16; k++) { var at = DIG.indexOf(raw.charAt(k)); if (at >= 0 && (at < 10 || phone === '')) phone += DIG.charAt(at); }
   if (!/^\+?[0-9]{6,15}$/.test(phone)) phone = '';
-  var g = String(q.g || '');
-  var gm = /^https:\/\/([a-z0-9.-]+)(\/[^\s<>"']*)?$/i.exec(g);
-  var gOk = !!gm && g.length <= 300 && /^(maps\.app\.goo\.gl|goo\.gl|g\.page|g\.co|(maps\.|www\.|business\.|search\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2}))$/.test(gm[1].toLowerCase());
+  // Google link: only Google's own addresses. The address is rebuilt from our fixed list of Google hosts plus a path
+  // of safe characters, so a link can never send a customer to another site.
+  var HOSTS = ['maps.app.goo.gl', 'goo.gl', 'g.page', 'g.co', 'maps.google.com', 'www.google.com', 'google.com', 'business.google.com', 'search.google.com', 'www.google.co.in', 'google.co.in', 'maps.google.co.in'];
+  var g = '', gm = /^https:\/\/([a-z0-9.-]+)(\/[A-Za-z0-9\/_\-.~?=&%+:@,]*)?$/i.exec(String(q.g || ''));
+  if (gm && String(q.g).length <= 300) {
+    var hostC = '';
+    for (var h = 0; h < HOSTS.length; h++) if (HOSTS[h] === gm[1].toLowerCase()) hostC = HOSTS[h];
+    var path = gm[2] || '/', safeP = '';
+    var OKP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/_-.~?=&%+:@,';
+    for (var m = 0; m < path.length; m++) { var pi = OKP.indexOf(path.charAt(m)); if (pi >= 0) safeP += OKP.charAt(pi); }
+    if (hostC && safeP.charAt(0) === '/') g = 'https://' + hostC + safeP;
+  }
+  var gOk = g !== '';
   var $ = function (id) { return document.getElementById(id); };
   if (name) { $('name').textContent = name; document.title = name + ' · KIRO'; }
   if (city) { $('city').textContent = city; $('city').hidden = false; }
