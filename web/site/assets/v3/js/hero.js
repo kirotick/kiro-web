@@ -3,7 +3,7 @@
 // points at it, focuses it, presses Pause, or has "reduce motion" on (WCAG 2.2.2).
 import { SLIDES } from './slides.js';
 import { renderReceipt } from './receipt.js';
-import { inr } from './money.js';
+import { currentPlace, localText, localTax, taxWord } from './l10n.js';
 import { countTo, reducedMotion, onMotionChange } from './motion.js';
 const TURN_MS = 6000;
 function req(root, sel) {
@@ -37,25 +37,26 @@ export function initHero(root) {
         root.dataset.theme = s.theme;
         for (const el of themed)
             el.dataset.theme = s.theme;
-        word.textContent = s.word;
-        lead.textContent = s.lead;
-        tail.textContent = s.tail;
-        sub.textContent = s.sub;
-        status.textContent = s.status;
-        chip.textContent = s.chip;
+        const p = currentPlace();
+        word.textContent = !p ? s.word : s.word === 'UPI' ? 'PAY' : s.word === 'GST' ? taxWord(p) : s.word;
+        lead.textContent = p && s.theme === 'gst' ? taxWord(p) === 'TAX' ? 'Tax,' : taxWord(p) + ',' : localText(s.lead);
+        tail.textContent = localText(s.tail);
+        sub.textContent = localText(s.sub);
+        status.textContent = p && s.theme === 'gst' ? localTax(p, 10000).rows.map((r) => r[0]).join(' + ') + (p.taxMode === 'incl' ? '' : ' added') : localText(s.status);
+        chip.textContent = localText(s.chip);
         // Re-start the print animation: remove the class, force a layout, add it back.
         paper.classList.remove('is-printing');
         const bill = renderReceipt(paper, s);
         void paper.offsetWidth;
         paper.classList.add('is-printing');
-        countTo(amount, lastTotal, bill.totalPaise, (n) => inr(n, true)); // same format as the printed total
+        countTo(amount, lastTotal, bill.totalPaise, bill.fmt); // same format as the printed total
         lastTotal = bill.totalPaise;
         tabs.forEach((t, n) => {
             t.setAttribute('aria-selected', String(n === index));
             t.tabIndex = n === index ? 0 : -1;
         });
         if (announce)
-            live.textContent = `${s.tab}: ${s.lead} ${s.tail}`;
+            live.textContent = `${localText(s.tab)}: ${lead.textContent} ${tail.textContent}`;
     }
     function schedule() {
         clearTimeout(timer);

@@ -2,7 +2,7 @@
 :root {
   /* Brand */
   --kiro-red: #B81104;      /* measured from the KIRO logo */
-  --red: #B81104; --red-hover: #960D02; --red-soft: #FF6B5C; /* soft red: for text on dark */
+  --red: #B81104; --red-hover: #960D02; --btn-red: #E3131B; --btn-red-hover: #C80E15; /* bright red for buttons (owner choice 17 Dec 2026); white text 4.8:1 */ --red-soft: #FF6B5C; /* soft red: for text on dark */
   --night: #121315; --night-2: #1C1D20; --stone: #F3F3F1;
   --ink: #0C2219;           /* text on light sections: deep forest, not grey-black */
   --ink-soft: #3D5248;

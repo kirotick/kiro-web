@@ -50,16 +50,30 @@
 .compare:not(.stages) td:nth-child(3) { background: #F4F0FF; color: var(--ink); font-weight: 600; }
 
 /* Downloads */
-.installs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-.install { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3); border-radius: var(--r-lg); }
-.install h3 { font-size: var(--t-2); letter-spacing: -.02em; }
-.install ol { display: grid; gap: .5rem; padding-left: 1.2rem; }
-.install .btn { margin-top: auto; align-self: flex-start; }
+/* Downloads page: one card per device; the visitor's own device moves first and gets a red outline. */
+.dl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-4); }
+.dl-found { color: var(--ink-soft); font-size: var(--t-0); }
+.dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.dl-card { position: relative; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3) var(--s-3); border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+.dl-card h3 { font-size: var(--t-2); letter-spacing: -.02em; line-height: 1.1; }
+.dl-what { color: var(--ink-soft); line-height: 1.5; }
+.dl-card .btn { align-self: stretch; justify-content: center; text-align: center; }
+.dl-card.is-yours { border: 2px solid var(--red); box-shadow: 0 18px 40px -24px rgba(184, 17, 4, .55); }
+.dl-tag { position: absolute; top: -12px; left: var(--s-3); padding: 3px 12px; border-radius: var(--r-pill); background: var(--red); color: #FFFFFF; font-size: .8rem; font-weight: 700; }
+.dl-steps, .dl-how ol { display: grid; gap: .45rem; padding-left: 1.2rem; line-height: 1.45; }
+.dl-how summary { cursor: pointer; font-weight: 700; padding: .35rem 0; min-height: 44px; display: flex; align-items: center; }
+.dl-how summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 6px; }
+.dl-how ol { margin-top: .4rem; }
+.dl-warn { margin-top: auto; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); padding-top: var(--s-1); border-top: 1px solid var(--line); }
+.dl-warn a { color: inherit; }
+/* Before the first release has the files: hide every file button and note; the browser install is the main button. */
+.dl[data-dl-ready="false"] .dl-file, .dl[data-dl-ready="false"] .dl-file-note, .dl[data-dl-ready="false"] .dl-file-li { display: none; }
+.dl[data-dl-ready="true"] .dl-web, .dl[data-dl-ready="true"] .dl-soon { display: none; }
 .needs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
 .needs div { padding: var(--s-3); border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }
 .needs dt { color: var(--ink-soft); }
 .needs dd { margin-top: .3rem; font-weight: 700; font-size: var(--t-1); }
-@media (max-width: 959px) { .installs { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 959px) { .dl-grid { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 479px) { .needs { grid-template-columns: 1fr; } }
 
 /* Blog */

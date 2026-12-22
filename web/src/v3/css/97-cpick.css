@@ -1,0 +1,39 @@
+/* Country chooser: a full page, like a big retailer's "Choose a country" (owner request 17 Dec 2026, 11:16). */
+.cpick { position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: radial-gradient(120% 80% at 100% 0%, #B81104 0%, rgba(184,17,4,0) 55%),
+              radial-gradient(90% 70% at 0% 100%, #2D2A78 0%, rgba(45,42,120,0) 60%),
+              linear-gradient(170deg, #1C1A26 0%, #121117 100%);
+  color: #fff; }
+.cpick[hidden] { display: none; }
+html.cpick-on, html.cpick-on body { overflow: hidden; }
+.cpick-card { width: min(1100px, 100%); min-height: 100%; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(18px, 4vw, 40px) 48px; outline: none; animation: cpick-in .35s var(--ease) both; }
+@keyframes cpick-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.cpick-top { margin-bottom: clamp(24px, 5vw, 48px); }
+.cpick-logo-tile { display: inline-flex; padding: 8px 12px; border-radius: 12px; background: #fff; }
+.cpick-logo { display: block; height: 30px; width: auto; }
+.cpick-title { margin: 0; font-family: var(--f-sans); font-size: clamp(2.6rem, 1.6rem + 5vw, 5.4rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; color: #fff; }
+.cpick-sub { margin: 14px 0 0; font-size: var(--t-1); color: rgba(255,255,255,.82); }
+.cpick-grid { list-style: none; margin: clamp(28px, 5vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 4vw, 40px) clamp(16px, 3vw, 32px); }
+@media (min-width: 760px) { .cpick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cpick-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; text-align: center; border-radius: 14px; }
+.cpick-flag { display: block; width: min(100%, 260px); aspect-ratio: 5 / 3; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.12); transition: transform .18s var(--ease), box-shadow .18s; }
+.cpick-flagsvg { display: block; width: 100%; height: 100%; }
+.cpick-tile:hover .cpick-flag { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.55); }
+.cpick-tile:active .cpick-flag { transform: scale(.98); }
+.cpick-name { font-weight: 800; font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem); line-height: 1.15; }
+.cpick-money { margin-top: -6px; font-size: .9rem; color: rgba(255,255,255,.72); }
+.cpick-tile:focus-visible { outline: 3px solid #F7B21E; outline-offset: 6px; }
+.cpick-else { margin-top: clamp(32px, 6vw, 56px); padding-top: clamp(22px, 4vw, 32px); border-top: 1px solid rgba(255,255,255,.22); max-width: 62ch; }
+.cpick-else-t { margin: 0; font-size: var(--t-2); font-weight: 800; color: #fff; }
+.cpick-else-p { margin: 10px 0 0; font-size: var(--t-1); line-height: 1.5; color: rgba(255,255,255,.82); }
+.cpick-other { margin-top: 14px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--red-soft); font: inherit; font-size: var(--t-1); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cpick-other:hover { color: #FF8A7E; }
+.cpick-other:focus-visible, .foot-cpick:focus-visible { outline: 3px solid #F7B21E; outline-offset: 3px; }
+.foot-cpick { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hero-stage .key.key-word, .hero-stage .float-coin.key-word { font-size: .62em; letter-spacing: -.02em; }
+@media (prefers-reduced-motion: reduce) { .cpick-card { animation: none; } .cpick-flag { transition: none; } }
+.cpick-tile.is-last .cpick-name::after { content: "Last time"; display: block; width: max-content; margin: 6px auto 0; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+/* While the country card is up the home printer waits, so it starts from the first bill when the card closes. */
+html.cpick-on .lh-print * { animation-play-state: paused !important; }
+/* Leaving: tiles stop reacting so a second tap cannot start a second reload. */
+.cpick.is-leaving { pointer-events: none; }
