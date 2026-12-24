@@ -1,4 +1,4 @@
-// Phone's red "Try free for 3 days" bar (QA 16 Dec 2026: it covered controls on several pages).
+// Phone's red "Request a demo" bar (was "Try free for 3 days" until 24 Dec 2026) (QA 16 Dec 2026: it covered controls on several pages).
 // It shows only after the visitor scrolls down a little, and stays hidden while the page's own first-screen
 // controls are on screen (Home: the country buttons and the two big buttons; other pages: the hero buttons).
 // So it never covers what someone sees when a page opens, and there is always a button to tap after scrolling.
