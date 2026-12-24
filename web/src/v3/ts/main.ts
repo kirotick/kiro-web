@@ -10,6 +10,7 @@ import { initSticky } from './sticky.js';
 import { initCountryPick } from './cpick.js';
 import { initL10n } from './l10n.js';
 import { initDownloads } from './downloads.js';
+import { initDeletion } from './deletion.js';
 
 function safely(name: string, fn: () => void): void {
   try { fn(); } catch (e) { console.warn('KIRO ' + name + ' did not start', e); }
@@ -24,6 +25,7 @@ safely('sticky button', initSticky);
 safely('country words', initL10n);
 safely('country card', initCountryPick);
 safely('downloads', initDownloads);
+safely('delete account', initDeletion);
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) safely('hero', () => initHero(hero));
 document.documentElement.classList.add('js');
