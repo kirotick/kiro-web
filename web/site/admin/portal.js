@@ -24,6 +24,7 @@
     ['accounts', 'Accounts', ['founder', 'ceo']],
     ['shops', 'Shops', ['founder', 'ceo', 'cmo']],
     ['newshop', 'New shop', ['founder', 'ceo']],
+    ['stores', 'App stores', ['founder', 'ceo']],
     ['team', 'Team', ['founder']],
     ['activity', 'Activity', ['founder']]
   ];
@@ -122,7 +123,7 @@
     say(true, '');
     document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); t.tabIndex = t.dataset.tab === name ? 0 : -1; });
     TABS.forEach(function (t) { $('t-' + t[0]).classList.toggle('hidden', t[0] !== name); });
-    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, team: loadTeam, activity: loadLog }[name] || function () {})();
+    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, activity: loadLog }[name] || function () {})();
   }
 
   // Overview
@@ -408,6 +409,65 @@
   $('qr-new').onclick = function () { if (qrFor) showQr(qrFor.staffId, qrFor.person, qrFor.shop, 'New QR (' + qrFor.reason + ')'); };
   $('qr-close').onclick = function () { $('d-qr').close(); };
   $('d-qr').addEventListener('close', function () { stopQr(); qrFor = null; if (pShop && $('d-people').open) loadPeople(); });
+
+  // App stores (24 Dec 2026): account deletion requests (Apple 5.1.1(v), Google Play) and the review code for
+  // App Review / Google Play reviewers. Every action is in the portal log.
+  var delReqs = [];
+  function loadStores() {
+    var keep = $('rv-shop').value;
+    (shops.length ? Promise.resolve() : loadShops()).then(function () {
+      $('rv-shop').innerHTML = '<option value="">Choose the review shop</option>' + shops.map(function (s) {
+        return '<option value="' + esc(s.company_id) + '">' + esc((s.shop_no || '') + ' \u00b7 ' + s.name) + '</option>';
+      }).join('');
+      $('rv-shop').value = keep;
+    });
+    rpc('admin_deletion_requests', { p_status: $('del-filter').value || null }).then(function (d) { delReqs = d || []; drawDel(); }).catch(function (e) { say(false, e.message); });
+  }
+  function drawDel() {
+    $('del-rows').innerHTML = delReqs.map(function (r, k) {
+      var late = r.status === 'received' && new Date(r.due_by) - new Date() < 5 * 864e5;
+      return '<tr><td>' + fmtD(r.created_at) + '<div class="muted">' + (r.source === 'app' ? 'In the app' : 'Web page') + '</div></td>' +
+        '<td>' + (r.scope === 'shop' ? 'Whole shop' : r.scope === 'person' ? 'One sign-in' : 'Not known yet') + '</td>' +
+        '<td><span class="shopno">' + esc(r.shop_no || '') + '</span><div>' + esc(r.shop_name || '') + '</div></td>' +
+        '<td>' + esc(r.who || r.contact || '') + '<div class="muted">' + esc(r.reason || '') + '</div></td>' +
+        '<td' + (late ? ' class="late"' : '') + '>' + (r.status === 'received' ? fmtD(r.due_by) : esc(r.status) + ' ' + fmtD(r.finished_at)) + '<div class="muted">' + esc(r.note || '') + '</div></td>' +
+        '<td>' + (r.status === 'received' ? '<div class="acts"><button type="button" class="danger sm" data-delgo="' + k + '">Delete data</button><button type="button" class="ghost sm" data-delno="' + k + '">Reject</button></div>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No requests.</td></tr>';
+  }
+  $('del-filter').addEventListener('change', loadStores);
+  $('del-rows').addEventListener('click', function (e) {
+    var go = e.target.closest('[data-delgo]'), no = e.target.closest('[data-delno]');
+    var r = go ? delReqs[+go.dataset.delgo] : no ? delReqs[+no.dataset.delno] : null; if (!r) return;
+    var company = null;
+    if (go && !r.shop_name && r.scope !== 'person') {
+      var sn = window.prompt('Which shop is this? Type its shop number after you have checked with the person (for example KR-IN-00001).', r.shop_no || '');
+      if (!sn) return;
+      var hit = shops.filter(function (s) { return (s.shop_no || '').toUpperCase() === sn.trim().toUpperCase(); })[0];
+      if (!hit) { say(false, 'No shop with number ' + sn + '.'); return; }
+      company = hit.company_id;
+    }
+    var label = go ? 'DELETE everything for ' + (r.shop_name || r.shop_no || r.who || 'this person') + '. This cannot be undone. How did you check it is really them?' : 'Why is this request rejected?';
+    var why = window.prompt(label, ''); if (!why || why.trim().length < 3) return;
+    rpc('admin_finish_deletion', { p_id: r.id, p_action: go ? 'delete' : 'reject', p_reason: why.trim(), p_company: company }).then(function (x) {
+      say(true, go ? 'Deleted' + (x && x.shop_no ? ' shop ' + x.shop_no : '') + ' and ' + ((x && x.sign_ins_deleted) || 0) + ' sign-in(s).' : 'Request rejected.');
+      shops = []; loadStores();
+    }).catch(function (x) { say(false, x.message); });
+  });
+  $('rv-make').onclick = function () {
+    var c = $('rv-shop').value, days = parseInt($('rv-days').value, 10);
+    if (!c) { say(false, 'Choose the review shop first (make one in New shop, named KIRO App Review).'); return; }
+    if (!(days >= 1 && days <= 30)) { say(false, 'Days must be 1 to 30.'); return; }
+    rpc('admin_review_code', { p_company: c, p_days: days, p_reason: 'App Store / Google Play review' }).then(function (r) {
+      $('rv-code').value = r.code; $('rv-out').classList.remove('hidden');
+      $('rv-until').textContent = 'Works on up to ' + r.max_devices + ' devices until ' + fmtD(r.expires_at) + '. Making a new code stops the old one.';
+      say(true, 'Review code made for ' + r.shop_no + '.');
+    }).catch(function (e) { say(false, e.message); });
+  };
+  $('rv-copy').onclick = function () { var i = $('rv-code'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { say(true, 'Copied.'); }, function () { document.execCommand('copy'); }); };
+  $('rv-stop').onclick = function () {
+    var c = $('rv-shop').value; if (!c) return;
+    rpc('admin_review_code_cancel', { p_company: c, p_reason: 'Review finished' }).then(function () { $('rv-out').classList.add('hidden'); $('rv-code').value = ''; say(true, 'Review code stopped.'); }).catch(function (e) { say(false, e.message); });
+  };
 
   // Team (founder)
   function loadTeam() {

@@ -126,6 +126,23 @@
       </div>
     </div>
 
+    <div class="pane hidden" id="t-stores" role="tabpanel">
+      <div class="card">
+        <h2>Delete account requests</h2>
+        <p class="muted">From the app (Settings → Delete account) and from www.kirobill.com/delete-account.html. Finish each one within 30 days. Before deleting a web request, call or message the person to check it is really them.</p>
+        <label class="inline">Show <select id="del-filter"><option value="received">Open</option><option value="done">Done</option><option value="rejected">Rejected</option><option value="">All</option></select></label>
+        <div class="tablewrap"><table><thead><tr><th>Asked</th><th>What</th><th>Shop</th><th>Person</th><th>Due / done</th><th></th></tr></thead><tbody id="del-rows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Review code for Apple and Google</h2>
+        <p class="muted">App reviewers type this code in KIRO (Scan KIRO QR → type the code) to open the review shop with every screen. Use a shop made only for this, named <b>KIRO App Review</b> (New shop). A real shop can never get a review code.</p>
+        <div class="row"><label>Review shop <select id="rv-shop"></select></label><label>Days <input id="rv-days" type="number" min="1" max="30" value="30"></label>
+          <button type="button" id="rv-make">Make review code</button><button type="button" class="ghost" id="rv-stop">Stop the code</button></div>
+        <div id="rv-out" class="hidden"><input id="rv-code" readonly aria-label="Review code" class="mono"><button type="button" class="ghost sm" id="rv-copy">Copy</button><p class="muted" id="rv-until"></p>
+          <p class="muted">Paste it in App Store Connect → App Review Information → Notes, and in Play Console → App content → App access.</p></div>
+      </div>
+    </div>
+
     <div class="pane hidden" id="t-activity" role="tabpanel">
       <div class="card">
         <h2>Portal activity</h2>
