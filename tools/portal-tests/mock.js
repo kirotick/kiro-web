@@ -30,6 +30,18 @@
       var shop = shops.filter(function (s) { return (people[s.company_id] || []).indexOf(p) >= 0; })[0];
       return ok({ shop_no: shop.shop_no, person: p.name, role: p.role, expires_at: exp, qr: 'KIRO1:' + shop.shop_no + ':AbCdEfGhIjKlMnOpQrStUvWxYz012345' });
     },
+    admin_deletion_requests: function (a) { var r = window.__del || (window.__del = [
+        { id: 'd1', created_at: new Date().toISOString(), source: 'app', scope: 'shop', shop_no: 'KR-IN-00001', shop_name: 'Chai Corner', who: 'ravi@x.in', contact: null, reason: 'closing', status: 'received', due_by: new Date(Date.now() + 2 * 864e5).toISOString(), finished_at: null, note: null },
+        { id: 'd2', created_at: new Date().toISOString(), source: 'web', scope: 'unknown', shop_no: null, shop_name: null, who: null, contact: 'x@y.in', reason: '', status: 'received', due_by: new Date(Date.now() + 29 * 864e5).toISOString(), finished_at: null, note: null }]);
+      return ok(r.filter(function (x) { return !a.p_status || x.status === a.p_status; })); },
+    admin_finish_deletion: function (a) {
+      if (!a.p_reason || a.p_reason.length < 3) return err('invalid_input: give a reason');
+      var r = window.__del.filter(function (x) { return x.id === a.p_id; })[0]; r.status = a.p_action === 'delete' ? 'done' : 'rejected'; r.finished_at = new Date().toISOString();
+      return ok(a.p_action === 'delete' ? { status: 'done', shop_no: 'KR-IN-00001', sign_ins_deleted: 2 } : { status: 'rejected' }); },
+    admin_review_code: function (a) {
+      if (a.p_days > 30) return err('invalid_input: 1 to 30 days');
+      return ok({ shop_no: 'KR-IN-00001', expires_at: new Date(Date.now() + a.p_days * 864e5).toISOString(), max_devices: 25, code: 'KIRO1:KR-IN-00001:ReviewReviewReviewReviewReview12' }); },
+    admin_review_code_cancel: function () { return ok(null); },
     admin_unlink_device: function (a) { Object.keys(people).forEach(function (k) { people[k].forEach(function (x) { if (x.staff_id === a.p_staff) x.device_linked = false; }); }); return ok(null); }
   };
   window.supabase = { createClient: function () {
