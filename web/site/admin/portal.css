@@ -86,3 +86,15 @@ code { font-size: 13px; word-break: break-all; }
 dialog { border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); padding: 20px; width: min(480px, 92vw); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* 24 Dec 2026: create shop, people and devices, sign-in QR */
+.narrowish { max-width: 720px; }
+.center { text-align: center; align-items: center; }
+.qrbig { background: #fff; padding: 14px; border-radius: 16px; display: inline-block; line-height: 0; }
+.qrbig svg { width: min(72vw, 320px); height: auto; }
+.qrbig.expired { opacity: .15; }
+.qrno { font-size: 1.4rem; font-weight: 800; letter-spacing: .06em; margin: 4px 0 0; }
+.qrtime { font-weight: 700; margin: 0; }
+.qrtime.late { color: #B42318; }
+.shopno { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; white-space: nowrap; }
+#d-people { width: min(980px, 96vw); }
