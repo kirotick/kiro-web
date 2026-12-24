@@ -376,6 +376,8 @@
   };
 
   // ----- Sign-in QR: one-time, 15 minutes. The secret lives only in this dialog and is wiped when it closes.
+  // The QR is a web address (www.kirobill.com/app/#join=...), so the owner's own Camera app can scan it and open KIRO.
+  // The secret is after "#": browsers never send that part to the server.
   var qrTimer = null, qrFor = null;
   function stopQr() { clearInterval(qrTimer); qrTimer = null; $('qr-box').replaceChildren(); $('qr-no').textContent = ''; }
   function showQr(staffId, person, shop, reason) {
@@ -385,7 +387,7 @@
     $('qr-time').textContent = 'Making the QR\u2026'; $('qr-time').classList.remove('late');
     stopQr(); if (!$('d-qr').open) $('d-qr').showModal();
     rpc('admin_device_invite', { p_staff: staffId, p_reason: reason }).then(function (r) {
-      var q = window.KiroQR.encode(r.qr, 'M'), path = window.KiroQR.toSvgPath(q, 4), ns = 'http://www.w3.org/2000/svg';
+      var q = window.KiroQR.encode('https://www.kirobill.com/app/#join=' + r.qr, 'M'), path = window.KiroQR.toSvgPath(q, 4), ns = 'http://www.w3.org/2000/svg';
       var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', path.viewBox); svg.setAttribute('shape-rendering', 'crispEdges');
       svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Sign-in QR for ' + person.name);
       var bg = document.createElementNS(ns, 'rect'); bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', '#FFFFFF');
