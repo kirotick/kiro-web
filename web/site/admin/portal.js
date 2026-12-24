@@ -23,6 +23,8 @@
     ['payments', 'Payments', ['founder', 'ceo']],
     ['accounts', 'Accounts', ['founder', 'ceo']],
     ['shops', 'Shops', ['founder', 'ceo', 'cmo']],
+    ['newshop', 'New shop', ['founder', 'ceo']],
+    ['stores', 'App stores', ['founder', 'ceo']],
     ['team', 'Team', ['founder']],
     ['activity', 'Activity', ['founder']]
   ];
@@ -121,7 +123,7 @@
     say(true, '');
     document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); t.tabIndex = t.dataset.tab === name ? 0 : -1; });
     TABS.forEach(function (t) { $('t-' + t[0]).classList.toggle('hidden', t[0] !== name); });
-    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, team: loadTeam, activity: loadLog }[name] || function () {})();
+    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, activity: loadLog }[name] || function () {})();
   }
 
   // Overview
@@ -175,18 +177,18 @@
       .sort(function (a, b) { return new Date(a.s.current_period_end || 0) - new Date(b.s.current_period_end || 0); });
     $('ren-rows').innerHTML = soon.map(function (x) {
       var s = x.s;
-      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td><td>' + esc(s.owner_email || '') + '</td><td>' + subButtons(x.k) + '</td></tr>';
+      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted"><span class="shopno">' + esc(s.shop_no || '') + '</span> · ' + esc(s.country_code) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td><td>' + esc(s.owner_email || '') + '</td><td>' + subButtons(x.k) + '</td></tr>';
     }).join('') || '<tr><td colspan="6" class="muted">Nothing due in the next 30 days.</td></tr>';
   }
   function drawShops() {
     var q = $('shop-q').value.trim().toLowerCase();
     $('shop-count').textContent = shops.length + (shops.length === 1 ? ' shop' : ' shops');
-    $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !q || (x.s.name + ' ' + (x.s.owner_email || '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
+    $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !q || ((x.s.shop_no || '') + ' ' + x.s.name + ' ' + (x.s.owner_email || '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
       var s = x.s, k = x.k;
-      return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
+      return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span></td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
         '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
-        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button></div>' + subButtons(k) : '') + '</td></tr>';
-    }).join('') || '<tr><td colspan="10" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
+        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button></div>' + subButtons(k) : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="11" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
   }
   $('shop-q').addEventListener('input', drawShops);
 
@@ -268,7 +270,8 @@
     }).catch(function (e) { $('act-go').disabled = false; $('act-err').textContent = e.message; });
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan]'); if (!b) return;
+    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people]'); if (!b) return;
+    if (b.dataset.people != null) { openPeople(shops[+b.dataset.people]); return; }
     if (b.dataset.sub) openAct(b.dataset.sub, shops[+b.dataset.k]);
     else if (b.dataset.acc) openAct(b.dataset.acc, accounts[+b.dataset.k]);
     else openPlan(shops[+b.dataset.plan]);
@@ -297,6 +300,173 @@
       p_period_end: new Date(end + 'T23:59:59+05:30').toISOString(), p_outlets: outlets, p_reason: reason }).then(function () {
       $('plan-save').disabled = false; $('d-plan').close(); say(true, 'Plan saved for ' + planShop.name + '.'); loadShops();
     }).catch(function (e) { $('plan-save').disabled = false; $('plan-err').textContent = e.message; });
+  };
+
+  // ----- New shop (founder, CEO). Only the KIRO team creates shops (owner decision 24 Dec 2026).
+  var MOBILE = /^[6-9][0-9]{9}$/;
+  function resetNewShop() {
+    $('ns-err').textContent = '';
+    if (!$('ns-end').value) $('ns-end').value = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10);
+    syncNewShop();
+  }
+  function syncNewShop() { $('ns-end-l').classList.toggle('hidden', $('ns-status').value !== 'active'); }
+  $('ns-status').onchange = syncNewShop;
+  $('ns-go').onclick = function () {
+    var name = $('ns-name').value.trim(), owner = $('ns-owner').value.trim(), mobile = $('ns-mobile').value.replace(/\D/g, ''),
+      email = $('ns-email').value.trim(), reason = $('ns-reason').value.trim(), status = $('ns-status').value, end = $('ns-end').value;
+    var err = !name ? 'Type the shop name.' : !owner ? 'Type the owner\u2019s name.' :
+      (!mobile && !email) ? 'Type the owner\u2019s mobile or email.' : (mobile && !MOBILE.test(mobile)) ? 'The mobile must be a 10-digit Indian number.' :
+      (email && !EMAIL.test(email)) ? 'The email does not look right.' : (status === 'active' && !end) ? 'Choose the date the plan is paid till.' :
+      reason.length < 3 ? 'Type a reason.' : '';
+    if (err) { $('ns-err').textContent = err; return; }
+    var p = { name: name, country_code: $('ns-country').value, outlet_type: $('ns-type').value, owner_name: owner,
+      owner_mobile: mobile || null, owner_email: email || null, plan_code: $('ns-plan').value, status: status };
+    if (status === 'active') p.period_end = new Date(end + 'T23:59:59+05:30').toISOString();
+    $('ns-go').disabled = true; $('ns-err').textContent = '';
+    rpc('admin_create_shop', { p: p, p_reason: reason }).then(function (r) {
+      $('ns-go').disabled = false;
+      ['ns-name', 'ns-owner', 'ns-mobile', 'ns-email', 'ns-reason'].forEach(function (id) { $(id).value = ''; });
+      say(true, name + ' is created: shop number ' + r.shop_no + '. Now show the owner their QR.');
+      loadShops();
+      showQr(r.owner_staff_id, { name: owner, role: 'owner' }, { name: name, shop_no: r.shop_no }, 'First sign-in for the owner');
+    }).catch(function (e) { $('ns-go').disabled = false; $('ns-err').textContent = e.message; });
+  };
+
+  // ----- People and devices of one shop
+  var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain / waiter', kitchen: 'Kitchen' };
+  var pShop = null, people = [];
+  function openPeople(s) {
+    pShop = s; $('pp-title').textContent = 'People and devices: ' + s.name + ' (' + (s.shop_no || '') + ')';
+    $('pp-err').textContent = ''; $('pp-ok').textContent = '';
+    loadPeople(); if (!$('d-people').open) $('d-people').showModal();
+  }
+  function loadPeople() {
+    return rpc('admin_shop_people', { p_company: pShop.company_id }).then(function (d) {
+      people = d || [];
+      $('pp-rows').innerHTML = people.map(function (x, k) {
+        var dev = x.device_linked ? '<span class="tag t-ok">Linked</span>' + (x.last_sign_in_at ? '<div class="muted">last ' + fmtDT(x.last_sign_in_at) + '</div>' : '') :
+          x.invite_open_until ? '<span class="tag t-wait">QR open</span><div class="muted">till ' + fmtDT(x.invite_open_until) + '</div>' : x.mobile || x.email ? '<span class="muted">No device</span>' : '<span class="muted">PIN only</span>';
+        var btn = !x.active ? '<span class="muted">Turned off</span>' : x.device_linked ? '<button type="button" class="red sm" data-unlink="' + k + '">Unlink device</button>' :
+          (x.mobile || x.email) ? '<button type="button" class="gold sm" data-qr="' + k + '">Show QR</button>' : '';
+        return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + esc(ROLE_LABEL[x.role] || x.role) + '</td><td>' + esc(x.mobile || '') + (x.email ? '<div class="muted">' + esc(x.email) + '</div>' : '') + '</td><td>' + dev + '</td><td><div class="acts">' + btn + '</div></td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">Nobody yet.</td></tr>';
+    }).catch(function (e) { $('pp-err').textContent = e.message; });
+  }
+  $('pp-close').onclick = function () { $('d-people').close(); };
+  $('pp-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.qr != null) { var x = people[+b.dataset.qr]; showQr(x.staff_id, x, pShop, 'Device for ' + x.name); }
+    if (b.dataset.unlink != null) {
+      var y = people[+b.dataset.unlink];
+      var why = window.prompt('Unlink ' + y.name + '\u2019s device? It loses access to this shop at once.\nType a reason (saved in the activity log):');
+      if (!why || why.trim().length < 3) return;
+      rpc('admin_unlink_device', { p_staff: y.staff_id, p_reason: why.trim() }).then(function () { $('pp-ok').textContent = y.name + '\u2019s device is unlinked.'; loadPeople(); })
+        .catch(function (x2) { $('pp-err').textContent = x2.message; });
+    }
+  });
+  $('pp-add').onclick = function () {
+    var nm = $('pp-name').value.trim(), mob = $('pp-mobile').value.replace(/\D/g, ''), em = $('pp-email').value.trim(), why = $('pp-reason').value.trim();
+    var err = !nm ? 'Type a name.' : (!mob && !em) ? 'Type a mobile or an email.' : (mob && !MOBILE.test(mob)) ? 'The mobile must be a 10-digit Indian number.' :
+      (em && !EMAIL.test(em)) ? 'The email does not look right.' : why.length < 3 ? 'Type a reason.' : '';
+    if (err) { $('pp-err').textContent = err; return; }
+    $('pp-err').textContent = '';
+    rpc('admin_add_person', { p_company: pShop.company_id, p_name: nm, p_role: $('pp-role').value, p_mobile: mob || null, p_email: em || null, p_reason: why }).then(function () {
+      $('pp-ok').textContent = nm + ' is added. Tap Show QR when they are ready to scan.';
+      ['pp-name', 'pp-mobile', 'pp-email', 'pp-reason'].forEach(function (id) { $(id).value = ''; }); loadPeople();
+    }).catch(function (e) { $('pp-err').textContent = e.message; });
+  };
+
+  // ----- Sign-in QR: one-time, 15 minutes. The secret lives only in this dialog and is wiped when it closes.
+  // The QR is a web address (www.kirobill.com/app/#join=...), so the owner's own Camera app can scan it and open KIRO.
+  // The secret is after "#": browsers never send that part to the server.
+  var qrTimer = null, qrFor = null;
+  function stopQr() { clearInterval(qrTimer); qrTimer = null; $('qr-box').replaceChildren(); $('qr-no').textContent = ''; }
+  function showQr(staffId, person, shop, reason) {
+    qrFor = { staffId: staffId, person: person, shop: shop, reason: reason };
+    $('qr-title').textContent = 'Scan to sign in: ' + shop.name;
+    $('qr-who').textContent = person.name + ' \u00b7 ' + (ROLE_LABEL[person.role] || person.role);
+    $('qr-time').textContent = 'Making the QR\u2026'; $('qr-time').classList.remove('late');
+    stopQr(); if (!$('d-qr').open) $('d-qr').showModal();
+    rpc('admin_device_invite', { p_staff: staffId, p_reason: reason }).then(function (r) {
+      var q = window.KiroQR.encode('https://www.kirobill.com/app/#join=' + r.qr, 'M'), path = window.KiroQR.toSvgPath(q, 4), ns = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', path.viewBox); svg.setAttribute('shape-rendering', 'crispEdges');
+      svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Sign-in QR for ' + person.name);
+      var bg = document.createElementNS(ns, 'rect'); bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', '#FFFFFF');
+      var pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', path.d); pa.setAttribute('fill', '#111111');
+      svg.appendChild(bg); svg.appendChild(pa);
+      $('qr-box').classList.remove('expired'); $('qr-box').replaceChildren(svg); $('qr-no').textContent = r.shop_no;
+      var until = new Date(r.expires_at).getTime();
+      var tick = function () {
+        var left = Math.max(0, Math.round((until - Date.now()) / 1000));
+        if (!left) { clearInterval(qrTimer); $('qr-box').classList.add('expired'); $('qr-time').textContent = 'This QR has expired. Tap Make a new QR.'; $('qr-time').classList.add('late'); return; }
+        $('qr-time').textContent = 'Valid for ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        $('qr-time').classList.toggle('late', left < 60);
+      };
+      tick(); qrTimer = setInterval(tick, 1000);
+      if (pShop && $('d-people').open) loadPeople();
+    }).catch(function (e) { $('qr-time').textContent = e.message; $('qr-time').classList.add('late'); });
+  }
+  $('qr-new').onclick = function () { if (qrFor) showQr(qrFor.staffId, qrFor.person, qrFor.shop, 'New QR (' + qrFor.reason + ')'); };
+  $('qr-close').onclick = function () { $('d-qr').close(); };
+  $('d-qr').addEventListener('close', function () { stopQr(); qrFor = null; if (pShop && $('d-people').open) loadPeople(); });
+
+  // App stores (24 Dec 2026): account deletion requests (Apple 5.1.1(v), Google Play) and the review code for
+  // App Review / Google Play reviewers. Every action is in the portal log.
+  var delReqs = [];
+  function loadStores() {
+    var keep = $('rv-shop').value;
+    (shops.length ? Promise.resolve() : loadShops()).then(function () {
+      $('rv-shop').innerHTML = '<option value="">Choose the review shop</option>' + shops.map(function (s) {
+        return '<option value="' + esc(s.company_id) + '">' + esc((s.shop_no || '') + ' \u00b7 ' + s.name) + '</option>';
+      }).join('');
+      $('rv-shop').value = keep;
+    });
+    rpc('admin_deletion_requests', { p_status: $('del-filter').value || null }).then(function (d) { delReqs = d || []; drawDel(); }).catch(function (e) { say(false, e.message); });
+  }
+  function drawDel() {
+    $('del-rows').innerHTML = delReqs.map(function (r, k) {
+      var late = r.status === 'received' && new Date(r.due_by) - new Date() < 5 * 864e5;
+      return '<tr><td>' + fmtD(r.created_at) + '<div class="muted">' + (r.source === 'app' ? 'In the app' : 'Web page') + '</div></td>' +
+        '<td>' + (r.scope === 'shop' ? 'Whole shop' : r.scope === 'person' ? 'One sign-in' : 'Not known yet') + '</td>' +
+        '<td><span class="shopno">' + esc(r.shop_no || '') + '</span><div>' + esc(r.shop_name || '') + '</div></td>' +
+        '<td>' + esc(r.who || r.contact || '') + '<div class="muted">' + esc(r.reason || '') + '</div></td>' +
+        '<td' + (late ? ' class="late"' : '') + '>' + (r.status === 'received' ? fmtD(r.due_by) : esc(r.status) + ' ' + fmtD(r.finished_at)) + '<div class="muted">' + esc(r.note || '') + '</div></td>' +
+        '<td>' + (r.status === 'received' ? '<div class="acts"><button type="button" class="danger sm" data-delgo="' + k + '">Delete data</button><button type="button" class="ghost sm" data-delno="' + k + '">Reject</button></div>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="muted">No requests.</td></tr>';
+  }
+  $('del-filter').addEventListener('change', loadStores);
+  $('del-rows').addEventListener('click', function (e) {
+    var go = e.target.closest('[data-delgo]'), no = e.target.closest('[data-delno]');
+    var r = go ? delReqs[+go.dataset.delgo] : no ? delReqs[+no.dataset.delno] : null; if (!r) return;
+    var company = null;
+    if (go && !r.shop_name && r.scope !== 'person') {
+      var sn = window.prompt('Which shop is this? Type its shop number after you have checked with the person (for example KR-IN-00001).', r.shop_no || '');
+      if (!sn) return;
+      var hit = shops.filter(function (s) { return (s.shop_no || '').toUpperCase() === sn.trim().toUpperCase(); })[0];
+      if (!hit) { say(false, 'No shop with number ' + sn + '.'); return; }
+      company = hit.company_id;
+    }
+    var label = go ? 'DELETE everything for ' + (r.shop_name || r.shop_no || r.who || 'this person') + '. This cannot be undone. How did you check it is really them?' : 'Why is this request rejected?';
+    var why = window.prompt(label, ''); if (!why || why.trim().length < 3) return;
+    rpc('admin_finish_deletion', { p_id: r.id, p_action: go ? 'delete' : 'reject', p_reason: why.trim(), p_company: company }).then(function (x) {
+      say(true, go ? 'Deleted' + (x && x.shop_no ? ' shop ' + x.shop_no : '') + ' and ' + ((x && x.sign_ins_deleted) || 0) + ' sign-in(s).' : 'Request rejected.');
+      shops = []; loadStores();
+    }).catch(function (x) { say(false, x.message); });
+  });
+  $('rv-make').onclick = function () {
+    var c = $('rv-shop').value, days = parseInt($('rv-days').value, 10);
+    if (!c) { say(false, 'Choose the review shop first (make one in New shop, named KIRO App Review).'); return; }
+    if (!(days >= 1 && days <= 30)) { say(false, 'Days must be 1 to 30.'); return; }
+    rpc('admin_review_code', { p_company: c, p_days: days, p_reason: 'App Store / Google Play review' }).then(function (r) {
+      $('rv-code').value = r.code; $('rv-out').classList.remove('hidden');
+      $('rv-until').textContent = 'Works on up to ' + r.max_devices + ' devices until ' + fmtD(r.expires_at) + '. Making a new code stops the old one.';
+      say(true, 'Review code made for ' + r.shop_no + '.');
+    }).catch(function (e) { say(false, e.message); });
+  };
+  $('rv-copy').onclick = function () { var i = $('rv-code'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function () { say(true, 'Copied.'); }, function () { document.execCommand('copy'); }); };
+  $('rv-stop').onclick = function () {
+    var c = $('rv-shop').value; if (!c) return;
+    rpc('admin_review_code_cancel', { p_company: c, p_reason: 'Review finished' }).then(function () { $('rv-out').classList.add('hidden'); $('rv-code').value = ''; say(true, 'Review code stopped.'); }).catch(function (e) { say(false, e.message); });
   };
 
   // Team (founder)
