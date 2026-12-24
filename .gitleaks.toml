@@ -1,10 +1,11 @@
-# Secret scanning (gitleaks, CI job "secrets"). Uses gitleaks' default rules, plus one allowed value:
-# the Supabase PUBLISHABLE key of project kiro-pos. It is public by design (Supabase: safe in a browser; Row Level
-# Security protects the data), and KIRO's rules allow only it and the project URL in the browser.
-# Never add a service_role key, a payment key or any other secret here.
+# Secret scanner settings (owner decision, 15 Dec 2026).
+# All normal rules stay on. Only ONE value is allowed: the Supabase *publishable* key of project kiro-pos.
+# It is public by design (it ships inside every browser that opens the app); Row Level Security protects the data.
+# Never add a service_role key, a database password or a payment secret here.
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Supabase publishable (public) key, meant for browsers"
-regexes = ['''sb_publishable_5F9muO5Sx_1090cdYTC5bQ_LtVHwJzc''']
+description = "Supabase publishable (browser) key for kiro-pos, public by design"
+regexTarget = "secret"
+regexes = ['''^sb_publishable_5F9muO5Sx_1090cdYTC5bQ_LtVHwJzc$''']

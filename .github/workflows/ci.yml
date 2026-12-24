@@ -33,9 +33,6 @@ jobs:
         with:
           repository: kirotick/kiro-qa-testing
           path: ws/kiro-qa-testing
-          # Temporary (24 Dec 2026): tests for Request a demo and Scan KIRO QR (kiro-qa-testing test/qr-and-demo, on top of test/website-countries)
-          # until that pull request is merged; then remove this line.
-          ref: test/qr-and-demo
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: Website v3 build is up to date (sources in web/src/v3)

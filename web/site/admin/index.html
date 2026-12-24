@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KIRO Founder Portal</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="portal.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">KIRO</span><span class="sub">Founder Portal</span></div>
+  <div class="who hidden" id="who"><span class="badge" id="who-role"></span><span id="who-name"></span><button type="button" class="ghost sm" id="out">Sign out</button></div>
+</header>
+
+<main>
+  <!-- 1. email + password -->
+  <section id="s-login" class="card narrow">
+    <h1>Sign in</h1>
+    <p class="muted">For the KIRO founder, CEO and CMO only.</p>
+    <label>Email<input id="em" type="email" autocomplete="username"></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
+    <p class="err" id="login-err" role="alert"></p>
+    <button type="button" id="login" class="gold">Sign in</button>
+    <button type="button" id="forgot" class="ghost">Forgot password</button>
+  </section>
+
+  <!-- 2. two-step sign-in -->
+  <section id="s-mfa" class="card narrow hidden">
+    <h1>Two-step sign-in</h1>
+    <div id="enroll" class="hidden stack">
+      <p class="muted">First time: scan this with Google Authenticator, Microsoft Authenticator or any authenticator app, then type the 6-digit code.</p>
+      <div class="qr"><img id="qrimg" alt="QR code for the authenticator app"></div>
+      <span class="muted">Or type this key: <code id="secret"></code></span>
+    </div>
+    <p id="mfa-hint" class="muted">Type the 6-digit code from your authenticator app.</p>
+    <label>Code<input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+    <p class="err" id="mfa-err" role="alert"></p>
+    <button type="button" id="verify" class="gold">Continue</button>
+  </section>
+
+  <!-- 3. the portal -->
+  <section id="s-portal" class="hidden">
+    <nav class="tabs" role="tablist" aria-label="Portal sections" id="tabs"></nav>
+    <p class="err" id="p-err" role="alert"></p><p class="okmsg" id="p-ok" role="status"></p>
+
+    <div class="pane" id="t-overview" role="tabpanel">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>Sign-ups, last 30 days</h2><div class="bars" id="bars" role="img"></div></div>
+        <div class="card"><h2>Where shops are</h2><div id="by-country" class="split"></div><h2>Plans</h2><div id="by-plan" class="split"></div></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-renewals" role="tabpanel">
+      <div class="card">
+        <div class="row"><h2 class="grow">Renewals</h2><span class="muted">Ending in the next 30 days, or already ended</span></div>
+        <div class="tablewrap"><table><thead><tr><th>Shop</th><th>Plan</th><th>Status</th><th>Valid till</th><th>Owner</th><th></th></tr></thead><tbody id="ren-rows"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-payments" role="tabpanel">
+      <div class="card">
+        <div class="row"><h2 class="grow">Plan payments</h2><span class="muted" id="pay-total"></span></div>
+        <div class="tablewrap"><table><thead><tr><th>Date</th><th>Shop</th><th class="num">Amount</th><th>How</th><th>Reference</th></tr></thead><tbody id="pay-rows"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-accounts" role="tabpanel">
+      <div class="card">
+        <div class="row"><h2 class="grow">Owners and managers</h2><input id="acc-q" placeholder="Search shop number, name, shop, email or phone" aria-label="Search accounts"><button type="button" class="ghost" id="acc-go">Search</button></div>
+        <p class="note"><b>Passwords are never visible</b> — not to you, not to KIRO, not to anyone. They are stored only as a one-way code. To help an owner, send them a reset email, sign them out everywhere, or lock the account.</p>
+        <div class="tablewrap"><table><thead><tr><th>Person</th><th>Shop</th><th>Email / phone</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead><tbody id="acc-rows"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-shops" role="tabpanel">
+      <div class="card">
+        <div class="row"><h2 class="grow" id="shop-count">Shops</h2><input id="shop-q" placeholder="Search shop number, name or email" aria-label="Search shops"></div>
+        <p class="muted">Plans and counts only, never a shop's bills, menu or customers.</p>
+        <div class="tablewrap"><table><thead><tr><th>Shop no.</th><th>Shop</th><th>Plan</th><th>Status</th><th>Valid till</th><th>Outlets</th><th>Owner</th><th class="num">Staff</th><th class="num">Bills</th><th>Last sync</th><th></th></tr></thead><tbody id="shop-rows"></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-team" role="tabpanel">
+      <div class="card">
+        <h2>KIRO team</h2>
+        <p class="muted">Founder: everything. CEO: everything except the team and the activity log. CMO: growth numbers and shops, no money, no emails, no changes.</p>
+        <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
+        <h2>Add or change someone</h2>
+        <p class="muted">They first create a KIRO login with their own email (not a shop's email) and set up two-step sign-in.</p>
+        <div class="row">
+          <input id="tm-email" type="email" placeholder="Email" aria-label="Email">
+          <input id="tm-name" placeholder="Name" aria-label="Name" maxlength="60">
+          <select id="tm-role" aria-label="Role"><option value="ceo">CEO</option><option value="cmo">CMO</option><option value="founder">Founder</option></select>
+          <button type="button" class="gold" id="tm-save">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-newshop" role="tabpanel">
+      <div class="card narrowish">
+        <h2>Create a shop</h2>
+        <p class="muted">Only the KIRO team creates shops. The shop gets its number at once (like KR-IN-00001). Then show the owner their QR: they scan it in the KIRO app and their shop opens.</p>
+        <div class="stack">
+          <label>Shop name<input id="ns-name" maxlength="80" placeholder="Chai Corner"></label>
+          <div class="row">
+            <label class="grow">Country<select id="ns-country"><option value="IN">India</option><option value="AE">UAE</option><option value="GB">United Kingdom</option><option value="US">United States</option><option value="CA">Canada</option><option value="AU">Australia</option></select></label>
+            <label class="grow">Type<select id="ns-type"><option value="restaurant">Restaurant</option><option value="cafe">Café</option><option value="qsr">Quick service</option><option value="bakery">Bakery</option><option value="cloud_kitchen">Cloud kitchen</option><option value="bar">Bar</option><option value="food_truck">Food truck</option><option value="other">Other</option></select></label>
+          </div>
+          <label>Owner's name<input id="ns-owner" maxlength="40" placeholder="Ravi Kumar"></label>
+          <div class="row">
+            <label class="grow">Owner's mobile (India)<input id="ns-mobile" inputmode="numeric" maxlength="10" placeholder="9876543210"></label>
+            <label class="grow">or owner's email<input id="ns-email" type="email" placeholder="owner@example.com"></label>
+          </div>
+          <div class="row">
+            <label class="grow">Plan<select id="ns-plan"><option value="pro">Pro</option><option value="basic">Basic</option><option value="custom">Custom</option></select></label>
+            <label class="grow">Start as<select id="ns-status"><option value="trial">3-day free trial</option><option value="active">Paid</option></select></label>
+            <label class="grow" id="ns-end-l">Paid till<input id="ns-end" type="date"></label>
+          </div>
+          <label>Reason (saved in the activity log)<input id="ns-reason" maxlength="200" placeholder="For example: signed up after a demo in Pune"></label>
+          <p class="err" id="ns-err" role="alert"></p>
+          <button type="button" class="gold" id="ns-go">Create shop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-stores" role="tabpanel">
+      <div class="card">
+        <h2>Delete account requests</h2>
+        <p class="muted">From the app (Settings → Delete account) and from www.kirobill.com/delete-account.html. Finish each one within 30 days. Before deleting a web request, call or message the person to check it is really them.</p>
+        <label class="inline">Show <select id="del-filter"><option value="received">Open</option><option value="done">Done</option><option value="rejected">Rejected</option><option value="">All</option></select></label>
+        <div class="tablewrap"><table><thead><tr><th>Asked</th><th>What</th><th>Shop</th><th>Person</th><th>Due / done</th><th></th></tr></thead><tbody id="del-rows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Review code for Apple and Google</h2>
+        <p class="muted">App reviewers type this code in KIRO (Scan KIRO QR → type the code) to open the review shop with every screen. Use a shop made only for this, named <b>KIRO App Review</b> (New shop). A real shop can never get a review code.</p>
+        <div class="row"><label>Review shop <select id="rv-shop"></select></label><label>Days <input id="rv-days" type="number" min="1" max="30" value="30"></label>
+          <button type="button" id="rv-make">Make review code</button><button type="button" class="ghost" id="rv-stop">Stop the code</button></div>
+        <div id="rv-out" class="hidden"><input id="rv-code" readonly aria-label="Review code" class="mono"><button type="button" class="ghost sm" id="rv-copy">Copy</button><p class="muted" id="rv-until"></p>
+          <p class="muted">Paste it in App Store Connect → App Review Information → Notes, and in Play Console → App content → App access.</p></div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-activity" role="tabpanel">
+      <div class="card">
+        <h2>Portal activity</h2>
+        <p class="muted">Every account view, lock, reset, payment, plan and team change made in this portal. It can only grow; nobody can edit it.</p>
+        <div class="tablewrap"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>On</th><th>Details</th></tr></thead><tbody id="log-rows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="d-act">
+  <form method="dialog" class="stack" id="f-act">
+    <h3 id="act-title">Action</h3>
+    <p class="muted" id="act-desc"></p>
+    <div id="act-pay" class="stack hidden">
+      <div class="row">
+        <label class="grow">Amount received<input id="act-amount" inputmode="decimal" placeholder="24999"></label>
+        <label>Currency<select id="act-cur"><option>INR</option><option>AED</option><option>GBP</option><option>USD</option><option>CAD</option><option>AUD</option></select></label>
+      </div>
+      <label>Payment reference<input id="act-ref" maxlength="80" placeholder="UPI ref, bank ref or receipt number"></label>
+    </div>
+    <label>Reason (saved in the activity logs)<input id="act-reason" maxlength="200"></label>
+    <p class="err" id="act-err" role="alert"></p>
+    <div class="row"><button type="button" class="ghost grow" id="act-cancel">Cancel</button><button type="button" class="gold grow" id="act-go">Confirm</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-plan">
+  <form method="dialog" class="stack">
+    <h3 id="plan-title">Change plan</h3>
+    <label>Plan<select id="p-plan"><option value="basic">Basic</option><option value="pro">Pro</option><option value="custom">Custom (Pro + extra outlets)</option></select></label>
+    <label>Status<select id="p-status"><option value="active">Active (paid)</option><option value="trial">Trial</option><option value="paused">Paused</option><option value="cancelled">Cancelled (works until the end date)</option><option value="expired">Expired (stopped)</option></select></label>
+    <label>Valid till<input id="p-end" type="date"></label>
+    <label>Outlets (Custom only)<input id="p-outlets" type="number" min="1" max="500" value="1"></label>
+    <label>Reason<input id="p-reason" maxlength="200" placeholder="For example: moved to Pro after a call"></label>
+    <p class="err" id="plan-err" role="alert"></p>
+    <div class="row"><button type="button" class="ghost grow" id="plan-cancel">Cancel</button><button type="button" class="gold grow" id="plan-save">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-people">
+  <div class="stack">
+    <div class="row"><h3 class="grow" id="pp-title">People and devices</h3><button type="button" class="ghost sm" id="pp-close">Close</button></div>
+    <p class="muted">Each person here can have one phone or tablet. Only KIRO links a device: tap <b>Show QR</b> and let that person scan it in the KIRO app. People who share the counter device use a PIN instead; the owner adds those in the app.</p>
+    <div class="tablewrap"><table><thead><tr><th>Person</th><th>Role</th><th>Mobile / email</th><th>Device</th><th></th></tr></thead><tbody id="pp-rows"></tbody></table></div>
+    <h3>Add a person with their own device</h3>
+    <div class="row">
+      <input id="pp-name" maxlength="40" placeholder="Name or device, e.g. Kitchen tablet" aria-label="Name">
+      <select id="pp-role" aria-label="Role"><option value="manager">Manager</option><option value="cashier">Cashier</option><option value="waiter">Captain / waiter</option><option value="kitchen">Kitchen</option><option value="owner">Second owner</option></select>
+      <input id="pp-mobile" inputmode="numeric" maxlength="10" placeholder="Mobile (India)" aria-label="Mobile">
+      <input id="pp-email" type="email" placeholder="or email" aria-label="Email">
+    </div>
+    <div class="row"><input id="pp-reason" class="grow" maxlength="200" placeholder="Reason, e.g. owner asked for a kitchen tablet" aria-label="Reason"><button type="button" class="gold" id="pp-add">Add</button></div>
+    <p class="err" id="pp-err" role="alert"></p><p class="okmsg" id="pp-ok" role="status"></p>
+  </div>
+</dialog>
+
+<dialog id="d-qr">
+  <div class="stack center">
+    <h3 id="qr-title">Scan to sign in</h3>
+    <p class="muted" id="qr-who"></p>
+    <div class="qrbig" id="qr-box"></div>
+    <p class="qrno" id="qr-no"></p>
+    <p class="qrtime" id="qr-time" aria-live="polite"></p>
+    <p class="note">In the KIRO app: <b>Scan KIRO QR</b>. Works <b>once</b>, for <b>15 minutes</b>. Show it only to this person, face to face or on a video call: whoever scans it gets into this shop.</p>
+    <div class="row"><button type="button" class="ghost grow" id="qr-new">Make a new QR</button><button type="button" class="gold grow" id="qr-close">Done</button></div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="kiroqr.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>
