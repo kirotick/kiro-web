@@ -21,7 +21,7 @@ with sync_playwright() as p:
         check(t + ' privacy page opens without the country card', not pg.is_visible('[data-cpick]'))
         txt = pg.inner_text('main')
         check(t + ' privacy page: title and date', 'Last updated 24 December 2026' in txt and pg.title().startswith('Privacy policy'))
-        for must in ('on your own device', 'never sell', 'Settings → Delete account', 'Supabase', 'Razorpay or PhonePe', 'Camera', 'kirotick@gmail.com', 'Digital Personal Data Protection Act, 2023', 'not meant for children', 'within 30 days'):
+        for must in ('on your own device', 'never sell', 'Settings → Delete account', 'Supabase', 'Razorpay, PhonePe or Paytm', 'Camera', 'kirotick@gmail.com', 'Digital Personal Data Protection Act, 2023', 'not meant for children', 'within 30 days'):
             check(t + ' privacy page says: ' + must, must in txt)
         check(t + ' no sideways scroll (privacy)', pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         check(t + ' footer links: Privacy, Delete account', pg.locator('footer a[href="privacy.html"]').count() >= 1 and pg.locator('footer a[href="delete-account.html"]').count() == 1)
