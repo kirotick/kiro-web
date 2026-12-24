@@ -105,3 +105,7 @@ button.danger { background: #B42318; color: #fff; border-color: #B42318; }
 label.inline { display: inline-flex; gap: 8px; align-items: center; margin: 6px 0 10px; }
 #rv-out { margin-top: 12px; }
 #rv-code.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; width: 100%; max-width: 640px; }
+
+.setupcode { margin-top: 16px; padding: 16px; border: 2px solid var(--ok); border-radius: 12px; }
+.setupcode p { margin: 0 0 8px; }
+.setupcode .code { font: 800 34px/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .18em; margin: 8px 0 12px; }
