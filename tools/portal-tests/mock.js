@@ -42,12 +42,25 @@
       if (a.p_days > 30) return err('invalid_input: 1 to 30 days');
       return ok({ shop_no: 'KR-IN-00001', expires_at: new Date(Date.now() + a.p_days * 864e5).toISOString(), max_devices: 25, code: 'KIRO1:KR-IN-00001:ReviewReviewReviewReviewReview12' }); },
     admin_review_code_cancel: function () { return ok(null); },
+    admin_team: function () { return ok([{ user_id: 'me', name: 'Founder', email: 'founder@kiro.in', role: 'founder', last_sign_in_at: new Date().toISOString() }].concat(window.__team || [])); },
     admin_unlink_device: function (a) { Object.keys(people).forEach(function (k) { people[k].forEach(function (x) { if (x.staff_id === a.p_staff) x.device_linked = false; }); }); return ok(null); }
   };
   window.supabase = { createClient: function () {
     return {
       rpc: function (name, args) { calls.push([name, args]); return (api[name] || function () { return err('unknown ' + name); })(args || {}); },
-      auth: { getSession: function () { return Promise.resolve({ data: { session: { user: {} } } }); },
+      functions: { invoke: function (name, o) {
+        calls.push(['fn:' + name, o && o.body]);
+        var b = (o && o.body) || {};
+        function bad(status, msg) { return Promise.resolve({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status: status, json: function () { return Promise.resolve({ error: msg }); } } } }); }
+        if (name !== 'team') return bad(404, 'not found');
+        if (role !== 'founder') return bad(403, 'Only the founder, signed in with the authenticator code, can add people to the KIRO team.');
+        if (/shop/.test(b.email)) return bad(400, 'This email runs a shop; use a separate email for the KIRO team.');
+        window.__team = (window.__team || []).concat([{ user_id: 'u' + (++n), name: b.name, email: b.email, role: b.role, last_sign_in_at: null }]);
+        return ok({ ok: true, new_login: true, code: '482913' });
+      } },
+      auth: { getSession: function () { return Promise.resolve({ data: { session: /nosession/.test(location.hash) ? null : { user: {} } } }); },
+        verifyOtp: function (a) { calls.push(['verifyOtp', a]); return Promise.resolve(a.token === '482913' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Token has expired or is invalid' } }); },
+        updateUser: function (a) { calls.push(['updateUser', { len: a.password.length }]); return Promise.resolve({ data: {}, error: null }); },
         mfa: { getAuthenticatorAssuranceLevel: function () { return Promise.resolve({ data: { currentLevel: 'aal2' } }); } },
         onAuthStateChange: function () {}, signOut: function () { return Promise.resolve({}); } }
     };

@@ -24,6 +24,21 @@
     <p class="err" id="login-err" role="alert"></p>
     <button type="button" id="login" class="gold">Sign in</button>
     <button type="button" id="forgot" class="ghost">Forgot password</button>
+    <button type="button" id="first" class="ghost">First time? Set up with a code</button>
+  </section>
+
+  <!-- 1b. first time: setup code from the founder -->
+  <section id="s-setup" class="card narrow hidden">
+    <h1>Set up your login</h1>
+    <p class="muted">The KIRO founder gave you a 6-digit setup code. It works once.</p>
+    <label>Email<input id="su-em" type="email" autocomplete="username"></label>
+    <label>Setup code<input id="su-code" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></label>
+    <label>New password<input id="su-pw" type="password" autocomplete="new-password" minlength="10"></label>
+    <label>Type the password again<input id="su-pw2" type="password" autocomplete="new-password"></label>
+    <p class="muted">At least 10 characters. Next you set up the authenticator app.</p>
+    <p class="err" id="su-err" role="alert"></p>
+    <button type="button" id="su-go" class="gold">Set password and continue</button>
+    <button type="button" id="su-back" class="ghost">Back to sign in</button>
   </section>
 
   <!-- 2. two-step sign-in -->
@@ -89,12 +104,18 @@
         <p class="muted">Founder: everything. CEO: everything except the team and the activity log. CMO: growth numbers and shops, no money, no emails, no changes.</p>
         <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
         <h2>Add or change someone</h2>
-        <p class="muted">They first create a KIRO login with their own email (not a shop's email) and set up two-step sign-in.</p>
+        <p class="muted">Use their own work email, not one that runs a shop. New people get a 6-digit setup code: give it to them by phone, not by email.</p>
         <div class="row">
           <input id="tm-email" type="email" placeholder="Email" aria-label="Email">
           <input id="tm-name" placeholder="Name" aria-label="Name" maxlength="60">
           <select id="tm-role" aria-label="Role"><option value="ceo">CEO</option><option value="cmo">CMO</option><option value="founder">Founder</option></select>
-          <button type="button" class="gold" id="tm-save">Save</button>
+          <button type="button" class="gold" id="tm-save">Add to team</button>
+        </div>
+        <div id="tm-out" class="setupcode hidden" role="status">
+          <p><b id="tm-who"></b> can now sign in. Give them this setup code by phone:</p>
+          <p class="code" id="tm-code"></p>
+          <p class="muted">They open <b>www.kirobill.com/admin/</b> → <b>First time? Set up with a code</b> → type their email, this code and a new password, then set up the authenticator app. The code works once and expires in about 1 hour; if it expires, press Add to team again for the same email.</p>
+          <button type="button" class="ghost sm" id="tm-done">Done, hide the code</button>
         </div>
       </div>
     </div>

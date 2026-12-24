@@ -34,7 +34,7 @@
   var canEdit = function () { return me && (me.role === 'founder' || me.role === 'ceo'); };
 
   function show(which) {
-    ['s-login', 's-mfa', 's-portal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
+    ['s-login', 's-setup', 's-mfa', 's-portal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
     $('who').classList.toggle('hidden', which !== 's-portal');
   }
   function say(ok, msg) { $('p-ok').textContent = ok ? msg : ''; $('p-err').textContent = ok ? '' : msg; }
@@ -85,6 +85,25 @@
       $('login-err').textContent = 'If that email has an account, a reset link is on its way.';
     });
   };
+  // First time: the founder's setup code (a one-time Supabase recovery code) + a new password, then the authenticator.
+  var settingUp = false;
+  $('first').onclick = function () { $('su-em').value = $('em').value.trim(); $('su-err').textContent = ''; show('s-setup'); $('su-em').focus(); };
+  $('su-back').onclick = function () { show('s-login'); };
+  $('su-go').onclick = function () {
+    var em = $('su-em').value.trim(), code = $('su-code').value.trim(), pw = $('su-pw').value, pw2 = $('su-pw2').value;
+    if (!EMAIL.test(em)) { $('su-err').textContent = 'Type your email.'; return; }
+    if (!/^[0-9]{6,10}$/.test(code)) { $('su-err').textContent = 'Type the setup code (numbers only).'; return; }
+    if (pw.length < 10) { $('su-err').textContent = 'The password needs at least 10 characters.'; return; }
+    if (pw !== pw2) { $('su-err').textContent = 'The two passwords are not the same.'; return; }
+    $('su-err').textContent = ''; $('su-go').disabled = true; settingUp = true;
+    sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }).then(function (r) {
+      if (r.error) throw new Error('That code is wrong, used or expired. Ask the founder for a new one.');
+      return sb.auth.updateUser({ password: pw }).then(function (u) { if (u.error) throw new Error(plainErr(u.error)); });
+    }).then(function () {
+      settingUp = false; $('su-go').disabled = false; $('su-code').value = ''; $('su-pw').value = ''; $('su-pw2').value = '';
+      afterPassword();
+    }).catch(function (e) { settingUp = false; $('su-go').disabled = false; $('su-err').textContent = e.message; });
+  };
   $('verify').onclick = function () {
     var code = $('code').value.trim();
     if (!/^[0-9]{6}$/.test(code)) { $('mfa-err').textContent = 'Type the 6-digit code.'; return; }
@@ -96,7 +115,7 @@
     });
   };
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('verify').click(); });
-  $('out').onclick = function () { sb.auth.signOut().then(function () { me = null; shops = []; accounts = []; show('s-login'); }); };
+  $('out').onclick = function () { $('tm-code').textContent = ''; $('tm-out').classList.add('hidden'); sb.auth.signOut().then(function () { me = null; shops = []; accounts = []; show('s-login'); }); };
 
   // ----- the portal
   function start() {
@@ -492,10 +511,20 @@
     var em = $('tm-email').value.trim(), nm = $('tm-name').value.trim();
     if (!EMAIL.test(em)) { say(false, 'Type their email.'); return; }
     if (!nm) { say(false, 'Type their name.'); return; }
-    rpc('admin_set_team', { p_email: em, p_role: $('tm-role').value, p_name: nm }).then(function () {
-      say(true, nm + ' is now ' + ROLE_NAME[$('tm-role').value] + '.'); $('tm-email').value = ''; $('tm-name').value = ''; loadTeam();
-    }).catch(function (e) { say(false, e.message); });
+    var role = $('tm-role').value;
+    $('tm-save').disabled = true; $('tm-out').classList.add('hidden'); $('tm-code').textContent = '';
+    // Server function "team": makes their login if needed, gives the role as you (database rules + portal log), returns a setup code.
+    sb.functions.invoke('team', { body: { email: em, name: nm, role: role } }).then(function (r) {
+      if (!r.error) return r.data;
+      var ctx = r.error.context;
+      return (ctx && ctx.json ? ctx.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error((j && j.error) || 'Could not reach the server. Try again.'); });
+    }).then(function (d) {
+      $('tm-save').disabled = false;
+      say(true, nm + ' is now ' + ROLE_NAME[role] + '.'); $('tm-email').value = ''; $('tm-name').value = ''; loadTeam();
+      if (d && d.code) { $('tm-who').textContent = nm; $('tm-code').textContent = d.code; $('tm-out').classList.remove('hidden'); }
+    }).catch(function (e) { $('tm-save').disabled = false; say(false, e.message); });
   };
+  $('tm-done').onclick = function () { $('tm-code').textContent = ''; $('tm-out').classList.add('hidden'); };
 
   // Activity (founder)
   function loadLog() {
@@ -508,7 +537,7 @@
 
   sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterPassword(); else show('s-login'); });
   sb.auth.onAuthStateChange(function (ev) {
-    if (ev !== 'PASSWORD_RECOVERY') return;
+    if (ev !== 'PASSWORD_RECOVERY' || settingUp) return;
     var np = window.prompt('Type a new password (at least 10 characters).');
     if (!np || np.length < 10) { window.alert('Not changed: the password must be at least 10 characters.'); return; }
     sb.auth.updateUser({ password: np }).then(function (r) { window.alert(r.error ? plainErr(r.error) : 'Password changed.'); afterPassword(); });

@@ -67,6 +67,56 @@ with sync_playwright() as p:
     pg.locator('#qr-close').click()
     ok(f'{tag}: no page errors', not errs, errs)
     ctx.close()
+  # team: add with a setup code (founder), refusals, and the first-time setup screen
+  for w in (1280,390):
+    ctx=b.new_context(viewport={'width':w,'height':900}); pg=ctx.new_page(); errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
+    pg.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(status=200,content_type='text/javascript',body=MOCK))
+    pg.goto('http://127.0.0.1:5198/admin/#role=founder'); pg.wait_for_timeout(500)
+    pg.locator('[data-tab=team]').click(); pg.wait_for_timeout(200)
+    tag=f'team {w}px'
+    ok(f'{tag}: button says Add to team', pg.locator('#tm-save').inner_text()=='Add to team')
+    pg.locator('#tm-save').click(); ok(f'{tag}: asks for email', 'email' in pg.locator('#p-err').inner_text().lower())
+    pg.fill('#tm-email','owner@shop.in'); pg.fill('#tm-name','Shop Owner'); pg.locator('#tm-save').click(); pg.wait_for_timeout(300)
+    ok(f'{tag}: shop email refused in plain words', 'runs a shop' in pg.locator('#p-err').inner_text() and not pg.locator('#tm-out').is_visible(), pg.locator('#p-err').inner_text())
+    pg.fill('#tm-email','asha@kirobill.com'); pg.fill('#tm-name','Asha'); pg.select_option('#tm-role','ceo'); pg.locator('#tm-save').click(); pg.wait_for_timeout(400)
+    ok(f'{tag}: setup code shown big', pg.locator('#tm-out').is_visible() and pg.locator('#tm-code').inner_text()=='482913' and 'Asha' in pg.locator('#tm-who').inner_text())
+    ok(f'{tag}: new person in the team list', 'asha@kirobill.com' in pg.locator('#team-rows').inner_text())
+    call=[c for c in pg.evaluate('window.__calls') if c[0]=='fn:team'][-1]
+    ok(f'{tag}: sends email, name, role to the team function', call[1]=={'email':'asha@kirobill.com','name':'Asha','role':'ceo'}, call)
+    ok(f'{tag}: setup code box fits the screen', pg.evaluate("document.querySelector('#tm-out').getBoundingClientRect().right <= window.innerWidth"))
+    if w==390: pg.screenshot(path='/tmp/portal-team-code-phone.png', full_page=True)
+    else: pg.screenshot(path='/tmp/portal-team-code.png')
+    pg.locator('#tm-done').click(); ok(f'{tag}: Done hides and wipes the code', not pg.locator('#tm-out').is_visible() and pg.locator('#tm-code').inner_text()=='')
+    ok(f'{tag}: no page errors', not errs, errs); ctx.close()
+  # a CEO never sees Team, and the function would refuse anyway
+  ctx=b.new_context(viewport={'width':1280,'height':900}); pg=ctx.new_page()
+  pg.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(status=200,content_type='text/javascript',body=MOCK))
+  pg.goto('http://127.0.0.1:5198/admin/#role=ceo'); pg.wait_for_timeout(500)
+  ok('ceo: no Team tab', 'Team' not in pg.locator('#tabs .tab').all_inner_texts()); ctx.close()
+  # first-time setup screen
+  for w in (1280,390):
+    ctx=b.new_context(viewport={'width':w,'height':900}); pg=ctx.new_page(); errs=[]; dialogs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e))); pg.on('dialog',lambda d:(dialogs.append(d.message), d.dismiss()))
+    pg.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(status=200,content_type='text/javascript',body=MOCK))
+    pg.goto('http://127.0.0.1:5198/admin/#role=ceo&nosession'); pg.wait_for_timeout(500)
+    tag=f'setup {w}px'
+    ok(f'{tag}: sign-in shows First time button', pg.locator('#first').is_visible())
+    pg.fill('#em','asha@kirobill.com'); pg.locator('#first').click(); pg.wait_for_timeout(100)
+    ok(f'{tag}: setup screen opens with the email filled in', pg.locator('#s-setup').is_visible() and pg.input_value('#su-em')=='asha@kirobill.com')
+    pg.fill('#su-code','12ab'); pg.locator('#su-go').click(); ok(f'{tag}: letters in code refused', 'numbers' in pg.locator('#su-err').inner_text())
+    pg.fill('#su-code','482913'); pg.fill('#su-pw','short'); pg.locator('#su-go').click(); ok(f'{tag}: short password refused', '10 characters' in pg.locator('#su-err').inner_text())
+    pg.fill('#su-pw','a-long-pass-123'); pg.fill('#su-pw2','different-1234'); pg.locator('#su-go').click(); ok(f'{tag}: different passwords refused', 'not the same' in pg.locator('#su-err').inner_text())
+    pg.fill('#su-code','000000'); pg.fill('#su-pw2','a-long-pass-123'); pg.locator('#su-go').click(); pg.wait_for_timeout(300)
+    ok(f'{tag}: wrong code refused in plain words', 'wrong, used or expired' in pg.locator('#su-err').inner_text(), pg.locator('#su-err').inner_text())
+    ok(f'{tag}: password NOT changed after a wrong code', not [c for c in pg.evaluate('window.__calls') if c[0]=='updateUser'])
+    pg.fill('#su-code','482913'); pg.locator('#su-go').click(); pg.wait_for_timeout(500)
+    cs=pg.evaluate('window.__calls')
+    ok(f'{tag}: right code → recovery verify then password set', any(c[0]=='verifyOtp' and c[1]['type']=='recovery' and c[1]['email']=='asha@kirobill.com' for c in cs) and any(c[0]=='updateUser' and c[1]['len']==15 for c in cs))
+    ok(f'{tag}: goes on into the portal (no browser pop-up)', pg.locator('#s-portal').is_visible() and not dialogs, dialogs)
+    ok(f'{tag}: password boxes wiped', pg.input_value('#su-pw')=='' and pg.input_value('#su-pw2')=='')
+    if w==390: pg.screenshot(path='/tmp/portal-setup-phone.png')
+    ok(f'{tag}: no page errors', not errs, errs); ctx.close()
   # expiry
   ctx=b.new_context(viewport={'width':1280,'height':900}); pg=ctx.new_page()
   pg.route('https://cdn.jsdelivr.net/**',lambda r:r.fulfill(status=200,content_type='text/javascript',body=MOCK))
