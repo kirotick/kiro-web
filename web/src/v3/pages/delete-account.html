@@ -1,0 +1,54 @@
+<!--
+title: Delete your KIRO account and data
+description: Ask KIRO to delete your shop account, your team's sign-ins and the data on KIRO's server. In the app: Settings, Delete account.
+theme: bill
+path: delete-account.html
+art: lock | Delete | Account
+-->
+<main id="main">
+  <section class="page-hero" data-theme="bill">
+    <div class="page-word" aria-hidden="true">DELETE</div>
+    <div class="wrap">
+      <h1 class="page-title">Delete your <span class="serif">KIRO account.</span></h1>
+      <p class="page-lead">You can do it in the app, or ask here without signing in.</p>
+      %%PAGEART%%
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="del-app">
+    <div class="wrap contact-grid">
+      <div class="legal-body">
+        <h2 class="h3" id="del-app">In the KIRO app</h2>
+        <ol>
+          <li>Open KIRO and go to <strong>Settings</strong>.</li>
+          <li>Tap <strong>Delete account</strong> (under Help and account).</li>
+          <li>Type <strong>DELETE</strong> and tap <strong>Delete my account</strong>.</li>
+        </ol>
+        <h2 class="h3">What gets deleted</h2>
+        <ul>
+          <li><strong>Team member:</strong> your KIRO sign-in is deleted at once, and the data on that device.</li>
+          <li><strong>Shop owner:</strong> the data on that device at once; then, within 30 days, the shop on KIRO’s server: shop details, team, sign-ins, plan, online payment records and logs.</li>
+          <li>Records the law requires us to keep (for example tax and payment records) are kept only as long as required, then deleted. See the <a href="privacy.html">privacy policy</a>.</li>
+        </ul>
+        <p>Bills that only live on your phone or computer are deleted when you delete the app or its data there. Save a backup first if you need your sales history.</p>
+      </div>
+
+      <div class="form-card" id="ask">
+        <div class="form-done" data-del-done hidden>
+          <h2 class="h3">We have your request.</h2>
+          <p>Reference <strong data-del-ref></strong>. We check that it is really you on the number or email you gave, then delete your account within 30 days.</p>
+        </div>
+        <form class="form" data-del novalidate>
+          <h2 class="h3">Ask us to delete it</h2>
+          <p class="form-help">For example if you no longer have the app. We contact you to check it is you before we delete anything.</p>
+          <div class="field"><label for="d-contact">Mobile number or email you use with KIRO *</label><input id="d-contact" name="contact" autocomplete="email" maxlength="120" aria-describedby="e-contact"><span class="err" id="e-contact" role="alert"></span></div>
+          <div class="field"><label for="d-shop">KIRO shop number, if you know it</label><input id="d-shop" name="shop" maxlength="20" placeholder="KR-IN-00001" autocapitalize="characters" aria-describedby="e-shop"><span class="err" id="e-shop" role="alert"></span></div>
+          <div class="field"><label for="d-reason">Anything we should know</label><input id="d-reason" name="reason" maxlength="300"></div>
+          <span class="err" id="e-del" role="alert"></span>
+          <button class="btn btn-solid" type="submit" data-del-send>Send delete request</button>
+          <p class="form-help">Or email <a href="mailto:kirotick@gmail.com?subject=Delete%20my%20KIRO%20account">kirotick@gmail.com</a> with the subject “Delete my KIRO account”.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>

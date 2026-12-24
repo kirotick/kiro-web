@@ -3,7 +3,8 @@
 // Asked on every visit (owner request 17 Dec 2026, 09:55): the choice lasts for this visit only (sessionStorage), so
 // the visitor is not asked again on each page, but a new visit asks again with the last choice already highlighted
 // (localStorage, 'kiro-country-last'). Opening a country page counts as choosing it for this visit.
-// "Change country" in the footer opens the card again. The app, sign-in and the LUX shop never show it.
+// "Change country" in the footer opens the card again. The app, sign-in, the LUX shop, the privacy policy and the
+// delete-account page never show it.
 const KEY = 'kiro-country';
 const LAST = 'kiro-country-last';
 const SLUGS = ['india', 'uae', 'uk', 'usa', 'canada', 'australia'];
@@ -29,7 +30,8 @@ export function initCountryPick(): void {
   const path = window.location.pathname;
   const page = (path.split('/').pop() || '').replace(/\.html$/, '');
   if (SLUGS.includes(page)) save(page);
-  const skip = SLUGS.includes(page) || page === 'login' || /\/(app|lux)\//.test(path);
+  // The privacy and delete-account pages are opened from the app stores and the app: no country card there.
+  const skip = SLUGS.includes(page) || page === 'login' || page === 'privacy' || page === 'delete-account' || /\/(app|lux)\//.test(path);
   let back: HTMLElement | null = null;
 
   const focusables = (): HTMLElement[] => Array.from(box.querySelectorAll<HTMLElement>('a[href], button'));
