@@ -13,3 +13,7 @@ dist/
 
 # POS app is downloaded at build time from kiro-pos (tools/fetch-pos.mjs)
 web/site/app/
+
+# Cloudflare Pages header and redirect files are made from netlify.toml at build time (tools/cf-pages.mjs)
+web/site/_headers
+web/site/_redirects
