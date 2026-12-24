@@ -98,3 +98,6 @@ html[data-country] .pay-in { display: none; }
 }
 @media (max-width: 359px) { .pl-price { font-size: .8rem; } .pl-name { font-size: .9rem; } .pl-corner { width: 35%; } }
 
+/* Staff card on the smallest phones (320 px): the long "Absent · login locked" pill wraps instead of pushing the page sideways. */
+.sc-n { min-width: 0; }
+@media (max-width: 359px) { .sc-pill { white-space: normal; text-align: center; line-height: 1.2; max-width: 46%; } }
