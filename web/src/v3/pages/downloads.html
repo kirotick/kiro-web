@@ -1,6 +1,6 @@
 <!--
-title: Download KIRO for Android, iPhone, Windows and Mac devices
-description: KIRO installs straight from the browser in under a minute, gets its own icon, opens full screen and keeps billing without internet.
+title: Download KIRO for PC and laptop, Apple and Android
+description: One KIRO on every device: Android app file, iPhone and iPad from Safari, and apps for Windows, Mac and Linux. Bills stay on your device and billing keeps working without internet.
 theme: gst
 path: downloads.html
 art: phone | Install | 1 min
@@ -9,20 +9,50 @@ art: phone | Install | 1 min
   <section class="page-hero" data-theme="gst">
     <div class="page-word" aria-hidden="true">GET</div>
     <div class="wrap">
-      <h1 class="page-title">One KIRO. <span class="serif">Every screen at your counter.</span></h1>
-      <p class="page-lead">KIRO installs straight from the browser in under a minute. It gets its own icon, opens full screen and keeps billing without internet.</p>
+      <h1 class="page-title">One KIRO. <span class="serif">Every device at your counter.</span></h1>
+      <p class="page-lead">Phone, tablet, laptop or the big PC at the cash desk: it is the same KIRO, with the same bills. Pick your device, install in about a minute, and billing keeps working without internet.</p>
       %%PAGEART%%
     </div>
   </section>
 
-  <section class="section" aria-labelledby="install-title">
+  <!-- data-dl-ready: set to "true" once a GitHub release has the files attached (apps workflow). Until then the
+       download buttons stay hidden and the free browser install is shown, so no button leads to a missing file. -->
+  <section class="section dl" aria-labelledby="dl-title" data-dl data-dl-ready="false">
     <div class="wrap">
-      <h2 class="sr-only" id="install-title">How to install</h2>
-      <div class="installs">
-        <article class="install job-mint"><h3>Android phones and tablets</h3><ol><li>Open KIRO in Chrome</li><li>Tap the menu (three dots)</li><li>Tap Install app or Add to Home screen</li></ol><a class="btn btn-solid" href="app/">Open KIRO on Android</a></article>
-        <article class="install job-sun"><h3>iPhone and iPad</h3><ol><li>Open KIRO in Safari</li><li>Tap the Share button</li><li>Tap Add to Home Screen</li></ol><a class="btn btn-solid" href="app/">Open KIRO on iPhone</a></article>
-        <article class="install job-blue"><h3>Windows and Mac</h3><ol><li>Open KIRO in Chrome or Edge</li><li>Click the install icon in the address bar</li><li>Click Install; KIRO gets its own window</li></ol><a class="btn btn-solid" href="app/">Open KIRO on a computer</a></article>
+      <div class="dl-head">
+        <h2 class="h2" id="dl-title">Pick your <span class="serif">device.</span></h2>
+        <p class="dl-found" data-dl-found hidden></p>
       </div>
+      <div class="dl-grid dl-three">
+
+        <article class="dl-card" data-os="pc" id="pc">
+          <h3>PC and laptop</h3>
+          <p class="dl-what">Windows 10 and 11. Its own window and desktop icon.</p>
+          <a class="btn btn-solid dl-file" href="https://github.com/kirotick/kiro-pos/releases/latest/download/KIRO-Windows-Setup.exe" download>Download for PC (about 3 MB)</a>
+          <a class="btn btn-solid dl-web" href="app/">Install on PC</a>
+          <ol class="dl-steps dl-web"><li>Open KIRO in Chrome or Edge</li><li>Click the install icon at the right of the address bar</li><li>Click Install</li></ol>
+          <p class="dl-warn dl-file-note">If Windows shows "Windows protected your PC", click More info, then Run anyway. Linux: <a href="https://github.com/kirotick/kiro-pos/releases/latest/download/KIRO-Linux.deb" download>.deb</a> or <a href="https://github.com/kirotick/kiro-pos/releases/latest/download/KIRO-Linux.AppImage" download>AppImage</a>.</p>
+        </article>
+
+        <article class="dl-card" data-os="apple" id="apple">
+          <h3>Apple</h3>
+          <p class="dl-what">iPhone, iPad and Mac. Same KIRO, its own icon.</p>
+          <a class="btn btn-solid" href="app/">Install on iPhone or iPad</a>
+          <ol class="dl-steps"><li>Open KIRO in Safari</li><li>Tap the Share button</li><li>Tap Add to Home Screen, then Add</li></ol>
+          <p class="dl-warn dl-file-note">Mac: <a href="https://github.com/kirotick/kiro-pos/releases/latest/download/KIRO-Mac.dmg" download>download for Mac</a>. First time, if the Mac says it cannot check KIRO, open System Settings, then Privacy &amp; Security, and click Open Anyway.</p>
+          <p class="dl-warn dl-web">Mac: open KIRO in Safari, then File, then Add to Dock.</p>
+        </article>
+
+        <article class="dl-card" data-os="android" id="android">
+          <h3>Android</h3>
+          <p class="dl-what">Phones and tablets. Opens straight to billing, full screen.</p>
+          <a class="btn btn-solid dl-file" href="https://github.com/kirotick/kiro-pos/releases/latest/download/KIRO-Android.apk" download>Download for Android (APK)</a>
+          <a class="btn btn-solid dl-web" href="app/">Install on Android</a>
+          <ol class="dl-steps dl-web"><li>Open KIRO in Chrome</li><li>Tap the menu (three dots)</li><li>Tap Install app</li></ol>
+          <p class="dl-warn dl-file-note">Android asks once to allow apps from your browser: tap Settings, turn on Allow from this source, and go back.</p>
+        </article>
+      </div>
+      <p class="note dl-soon">Download files arrive with the next KIRO release. Until then, installing from the browser gives you the same app.</p>
     </div>
   </section>
 
@@ -30,12 +60,12 @@ art: phone | Install | 1 min
     <div class="wrap">
       <h2 class="h2" id="need-title">Works with <span class="serif">what you have.</span></h2>
       <dl class="needs">
-        <div><dt>Phone or tablet</dt><dd>Android 9+ or iOS 16+</dd></div>
+        <div><dt>Phone or tablet</dt><dd>Android 7+ or iOS 16+</dd></div>
+        <div><dt>Computer</dt><dd>Windows 10+, macOS 10.15+, Linux</dd></div>
         <div><dt>Thermal printer</dt><dd>58 mm or 80 mm, optional</dd></div>
         <div><dt>Internet</dt><dd>Needed once to set up</dd></div>
-        <div><dt>Kitchen screen</dt><dd>Any spare tablet or TV browser</dd></div>
       </dl>
-      <p class="note">Play Store and App Store versions are planned. Until then, installing from the browser gives the same app.</p>
+      <p class="note">Every KIRO app opens the same KIRO, so updates reach all your devices at once, with nothing to download again.</p>
     </div>
   </section>
 </main>

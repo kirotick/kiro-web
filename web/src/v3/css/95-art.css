@@ -17,8 +17,8 @@
 .stamp-tilt-r { transform: rotate(2deg); }
 a.stamp:hover, a.stamp:focus-visible { transform: rotate(0) translateY(-4px); }
 a.stamp { text-decoration: none; color: inherit; }
-a.stamp:focus-visible { outline: none; }
-a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offset: -12px; }
+a.stamp:focus-visible { outline: 3px solid var(--focus, var(--cobalt)); outline-offset: 4px; } /* keyboard users must see where they are (a11y check, 22 Dec 2026) */
+/* (the ring is now on the stamp link itself, so screen readers and the a11y check see it) */
 
 /* Business types as a wall of stamps (Home) */
 .stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); margin-top: var(--s-5); }
@@ -91,3 +91,7 @@ a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 }
 .country-pic { display: block; margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) var(--s-2); }
 .country-pic img { aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 18%; border-radius: 17px 17px 0 0; border-bottom: 2.5px solid #1A1410; }
+/* Small phones: tilted stamps (and their shadow) stay inside the screen, no sideways scroll (QA, 22 Dec 2026) */
+@media (max-width: 400px) { .stamps { gap: var(--s-4) var(--s-3); padding: 0 6px; } .stamp-tilt-l, .stamp-tilt-r { transform: none; } }
+.types-sec { overflow-x: clip; }
+@media (max-width: 360px) { .stamps { grid-template-columns: minmax(0, 250px); justify-content: center; } }

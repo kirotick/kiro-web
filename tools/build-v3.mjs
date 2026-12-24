@@ -119,8 +119,8 @@ function plansFor(c) {
   const plan = (cls, flag, name, who, price, extra, items, btn) =>
     `        <article class="plan${cls}">${flag}\n          <h3>${name}</h3>\n          <p class="plan-who">${who}</p>\n          <p class="plan-price">${esc(price)} <small>a year</small></p>${extra}\n          <ul>${items.map(li).join('')}</ul>\n          ${btn}\n        </article>`;
   return '      <div class="plans">\n' + [
-    plan('', '', 'Basic', 'For one counter getting started', c.basic, '', ['Billing: ' + c.pay, 'Menu, tables and kitchen tickets', 'Printed and WhatsApp bills', '3 logins, 1 outlet'], '<a class="btn btn-line" href="app/">Start with Basic</a>'),
-    plan(' plan-pro', '<span class="plan-flag">Most shops pick this</span>', 'Pro', 'For a busy restaurant with a team', c.pro, '', ['Everything in Basic', 'Stock, expenses and ' + c.credit.toLowerCase(), c.reports, 'Staff attendance and salaries', '8 logins, 1 outlet, priority support'], '<a class="btn btn-solid" href="app/">Start with Pro</a>'),
+    plan('', '', 'Basic', 'For one counter getting started', c.basic, '', ['Billing: ' + c.pay, 'Menu, tables and kitchen tickets', 'Printed and WhatsApp bills', '3 logins, 1 outlet'], '<a class="btn btn-line" href="contact.html#demo">Ask for Basic</a>'),
+    plan(' plan-pro', '<span class="plan-flag">Most shops pick this</span>', 'Pro', 'For a busy restaurant with a team', c.pro, '', ['Everything in Basic', 'Stock, expenses and ' + c.credit.toLowerCase(), c.reports, 'Staff attendance and salaries', '8 logins, 1 outlet, priority support'], '<a class="btn btn-solid" href="contact.html#demo">Ask for Pro</a>'),
     plan('', '', 'Custom', 'For more than one outlet', c.custom, `\n          <p class="plan-extra">+ ${esc(c.outlet)} a year for each extra outlet</p>`, ['Everything in Pro', 'Branches and more logins', 'Help moving your old data', 'A support person for your team'], '<a class="btn btn-line" href="contact.html">Talk to us</a>'),
   ].join('\n') + '\n      </div>';
 }

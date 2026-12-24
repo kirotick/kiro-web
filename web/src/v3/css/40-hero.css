@@ -244,3 +244,73 @@
   .paper.p1 { transform: none !important; opacity: 1 !important; }
   .paper.p2, .paper.p3, .paper.p4 { display: none; }
 }
+
+/* Text colours (owner feedback 17 Dec 2026, "add the best colours for text").
+   Warm white for the title instead of hard white, the KIRO promise on a yellow highlighter mark (owner's choice), warm light grey for the smaller words, and one bright red main button (#E3131B).
+   Every pair passes WCAG AA contrast on the dark background (checked by tests). */
+.lead-hero .lh-title { color: #FFF7EC; }
+.lead-hero .lh-title { line-height: 1.12; }
+.lead-hero .lh-accent { --hl: #FFD23F; --tw: 14px; --th: 8px; color: #1A1410; padding: 0 .14em .16em; margin: 0 -.04em;
+  /* A strip of yellow bill paper with the printer's torn zig-zag edge at the bottom (owner request:
+     "that billing cut on KIRO"). Three background layers, so every line of a wrapped title gets its own strip:
+     the paper, then two layers of triangles that cut the teeth. */
+  background:
+    linear-gradient(to bottom right, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(to bottom left, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(var(--hl), var(--hl)) 0 .12em / 100% calc(100% - .12em - var(--th) + 1px) no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Whole-pixel teeth, so no thin seams show between them; bigger on computers. */
+@media (min-width: 960px) { .lead-hero .lh-accent { --tw: 22px; --th: 12px; } }
+.lead-hero .lh-sub { color: #E2DCD2; }
+.lead-hero .lh-note { color: #CFC8BC; }
+.lead-hero .lh-note a { color: #FFC247; }
+.lead-hero .lh-ctas .btn-grey { background: var(--btn-red); color: #FFFFFF; box-shadow: 0 12px 28px -12px rgba(227, 19, 27, .85); }
+.lead-hero .lh-ctas .btn-grey:hover { background: var(--btn-red-hover); }
+.lead-hero .lh-flags a { color: #FFF7EC; }
+@media (forced-colors: active) { .lead-hero .lh-accent { background: none; color: CanvasText; } }
+.lead-hero .lh-title + .lh-sub { margin-top: calc(var(--s-2) + 12px); }
+/* Phones (owner, 17 Dec 2026): the promise comes first, right under the logo; then the printer with more of the bill
+   showing; then countries and buttons. The paragraph under the title is gone on every screen. */
+@media (max-width: 959px) {
+  .lead-hero { justify-content: flex-start; padding-top: 104px; }
+  .lead-hero .lh-copy { display: contents; }
+  .lead-hero .lh-copy > * { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+  .lead-hero .lh-title { order: 1; margin-top: 0; }
+  .lead-hero .lh-print { order: 2; margin-top: var(--s-3); margin-bottom: 0; width: min(68vw, 270px); }
+  .lead-hero .lh-flags { order: 3; }
+  .lead-hero .lh-ctas { order: 4; }
+  .lead-hero .lh-note { order: 5; }
+  .lead-hero .paper-window { height: clamp(150px, 27svh, 300px); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+}
+/* Without the paragraph: room between the torn edge and the country buttons, and button words on one line. */
+.lead-hero .lh-title + .lh-flags { margin-top: calc(var(--s-3) + 10px); }
+.lead-hero .lh-ctas .btn { white-space: nowrap; }
+/* Country buttons removed from the first screen (owner, 17 Dec 2026); the country chooser and "Change country"
+   in the footer still set the country. Space between the torn title edge (or the bill on phones) and the buttons. */
+.lead-hero .lh-title + .lh-ctas { margin-top: calc(var(--s-4) + 10px); }
+@media (max-width: 959px) { .lead-hero .lh-ctas { margin-top: var(--s-4); } }
+/* "Solved by KIRO." always on one line, with KIRO in the brand red (owner, 17 Dec 2026). On narrow phones the
+   strip shrinks a little so it never runs off the screen. Brand red on the yellow strip: 4.9:1 contrast. */
+.lead-hero .lh-accent { display: inline-block; white-space: nowrap; font-size: min(1em, calc((100vw - 2.6rem) / 8.4)); }
+.lead-hero .lh-kiro { color: #B81104; }
+/* Owner, 17 Dec 2026: "do it like normal, text colour only". No strip, no torn edge: "Solved by" in yellow and
+   "KIRO" in bright KIRO red, still on one line. Both readable on the dark background (yellow 13:1, red 5.3:1). */
+.lead-hero .lh-accent { background: none; padding: 0; margin: 0; color: #FFD23F; }
+.lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:35): "simple and same" — the whole "Solved by KIRO." line in one red (5.3:1 on dark). */
+.lead-hero .lh-accent, .lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:37): the buttons and the small line under the title are gone; the title is the whole first
+   screen's message, so it is bigger on tablets and computers and a little bigger on phones. */
+.lead-hero .lh-title { font-size: clamp(3.2rem, 1rem + 4.4vw, 5.8rem); line-height: 1.04; max-width: 16ch; }
+@media (max-width: 959px) {
+  .lead-hero .lh-title { font-size: clamp(2.6rem, 1.5rem + 5.2vw, 4rem); max-width: none; }
+  /* Phones: the first screen ends where the bill ends, no empty dark gap before the next part. */
+  .lead-hero { min-height: 0; padding-bottom: var(--s-5); }
+}
+/* Small phones (320–400 px): the four tabs share the width instead of pushing the page sideways (QA, 22 Dec 2026) */
+.hero-tabs { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 420px) {
+  .hero-controls { width: 100%; }
+  .hero-tabs { width: 100%; gap: .2rem; padding: .25rem; }
+  .hero-tab { flex: 1 1 0; min-width: 0; padding: 0 .3rem; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

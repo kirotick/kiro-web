@@ -10,10 +10,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tag = fs.readFileSync(path.join(root, 'pos-version.txt'), 'utf8').trim();
 const out = path.join(root, 'web/site/app');
 const FILES = ['index.html', 'sw.js'];
+// Install files (manifest and icons): in POS releases from the installable-app update on. Older tags do not have
+// them, so a missing one is skipped instead of stopping the website build.
+const OPTIONAL = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 fs.mkdirSync(out, { recursive: true });
 
 if (process.env.KIRO_POS_DIR) {
   for (const f of FILES) fs.copyFileSync(path.join(process.env.KIRO_POS_DIR, 'app', f), path.join(out, f));
+  for (const f of OPTIONAL) { const from = path.join(process.env.KIRO_POS_DIR, 'app', f); if (fs.existsSync(from)) fs.copyFileSync(from, path.join(out, f)); }
   console.log(`POS app copied from ${process.env.KIRO_POS_DIR} (local, not pinned)`);
 } else {
   for (const f of FILES) {
@@ -21,6 +25,11 @@ if (process.env.KIRO_POS_DIR) {
     const r = await fetch(url);
     if (!r.ok) { console.error(`Could not download ${url}: HTTP ${r.status}`); process.exit(1); }
     fs.writeFileSync(path.join(out, f), Buffer.from(await r.arrayBuffer()));
+  }
+  for (const f of OPTIONAL) {
+    const r = await fetch(`https://raw.githubusercontent.com/kirotick/kiro-pos/${tag}/app/${f}`);
+    if (r.ok) fs.writeFileSync(path.join(out, f), Buffer.from(await r.arrayBuffer()));
+    else console.log(`(${f} is not in ${tag}; skipped)`);
   }
   console.log(`POS app ${tag} downloaded from kirotick/kiro-pos`);
 }

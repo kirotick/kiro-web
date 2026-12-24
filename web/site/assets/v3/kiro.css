@@ -4,7 +4,7 @@
 :root {
   /* Brand */
   --kiro-red: #B81104;      /* measured from the KIRO logo */
-  --red: #B81104; --red-hover: #960D02; --red-soft: #FF6B5C; /* soft red: for text on dark */
+  --red: #B81104; --red-hover: #960D02; --btn-red: #E3131B; --btn-red-hover: #C80E15; /* bright red for buttons (owner choice 17 Dec 2026); white text 4.8:1 */ --red-soft: #FF6B5C; /* soft red: for text on dark */
   --night: #121315; --night-2: #1C1D20; --stone: #F3F3F1;
   --ink: #0C2219;           /* text on light sections: deep forest, not grey-black */
   --ink-soft: #3D5248;
@@ -78,8 +78,8 @@ input, textarea { caret-color: currentColor; }
   transition: transform .18s var(--ease), background-color .18s var(--ease);
 }
 .btn:active { transform: translateY(1px) scale(.98); }
-.btn-solid { background: var(--btn-bg, var(--red)); color: var(--btn-fg, #FFFFFF); }
-.btn-solid:hover { background: var(--btn-bg-hover, var(--red-hover)); }
+.btn-solid { background: var(--btn-bg, var(--btn-red)); color: var(--btn-fg, #FFFFFF); }
+.btn-solid:hover { background: var(--btn-bg-hover, var(--btn-red-hover)); }
 .btn-grey { background: rgba(255, 255, 255, .16); color: #FFFFFF; }
 .btn-grey:hover { background: rgba(255, 255, 255, .26); }
 .btn-line { border-color: currentColor; background: transparent; }
@@ -402,6 +402,76 @@ input, textarea { caret-color: currentColor; }
   .paper.p2, .paper.p3, .paper.p4 { display: none; }
 }
 
+/* Text colours (owner feedback 17 Dec 2026, "add the best colours for text").
+   Warm white for the title instead of hard white, the KIRO promise on a yellow highlighter mark (owner's choice), warm light grey for the smaller words, and one bright red main button (#E3131B).
+   Every pair passes WCAG AA contrast on the dark background (checked by tests). */
+.lead-hero .lh-title { color: #FFF7EC; }
+.lead-hero .lh-title { line-height: 1.12; }
+.lead-hero .lh-accent { --hl: #FFD23F; --tw: 14px; --th: 8px; color: #1A1410; padding: 0 .14em .16em; margin: 0 -.04em;
+  /* A strip of yellow bill paper with the printer's torn zig-zag edge at the bottom (owner request:
+     "that billing cut on KIRO"). Three background layers, so every line of a wrapped title gets its own strip:
+     the paper, then two layers of triangles that cut the teeth. */
+  background:
+    linear-gradient(to bottom right, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(to bottom left, var(--hl) 50%, transparent 50%) 0 100% / var(--tw) var(--th) repeat-x,
+    linear-gradient(var(--hl), var(--hl)) 0 .12em / 100% calc(100% - .12em - var(--th) + 1px) no-repeat;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* Whole-pixel teeth, so no thin seams show between them; bigger on computers. */
+@media (min-width: 960px) { .lead-hero .lh-accent { --tw: 22px; --th: 12px; } }
+.lead-hero .lh-sub { color: #E2DCD2; }
+.lead-hero .lh-note { color: #CFC8BC; }
+.lead-hero .lh-note a { color: #FFC247; }
+.lead-hero .lh-ctas .btn-grey { background: var(--btn-red); color: #FFFFFF; box-shadow: 0 12px 28px -12px rgba(227, 19, 27, .85); }
+.lead-hero .lh-ctas .btn-grey:hover { background: var(--btn-red-hover); }
+.lead-hero .lh-flags a { color: #FFF7EC; }
+@media (forced-colors: active) { .lead-hero .lh-accent { background: none; color: CanvasText; } }
+.lead-hero .lh-title + .lh-sub { margin-top: calc(var(--s-2) + 12px); }
+/* Phones (owner, 17 Dec 2026): the promise comes first, right under the logo; then the printer with more of the bill
+   showing; then countries and buttons. The paragraph under the title is gone on every screen. */
+@media (max-width: 959px) {
+  .lead-hero { justify-content: flex-start; padding-top: 104px; }
+  .lead-hero .lh-copy { display: contents; }
+  .lead-hero .lh-copy > * { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
+  .lead-hero .lh-title { order: 1; margin-top: 0; }
+  .lead-hero .lh-print { order: 2; margin-top: var(--s-3); margin-bottom: 0; width: min(68vw, 270px); }
+  .lead-hero .lh-flags { order: 3; }
+  .lead-hero .lh-ctas { order: 4; }
+  .lead-hero .lh-note { order: 5; }
+  .lead-hero .paper-window { height: clamp(150px, 27svh, 300px); -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+}
+/* Without the paragraph: room between the torn edge and the country buttons, and button words on one line. */
+.lead-hero .lh-title + .lh-flags { margin-top: calc(var(--s-3) + 10px); }
+.lead-hero .lh-ctas .btn { white-space: nowrap; }
+/* Country buttons removed from the first screen (owner, 17 Dec 2026); the country chooser and "Change country"
+   in the footer still set the country. Space between the torn title edge (or the bill on phones) and the buttons. */
+.lead-hero .lh-title + .lh-ctas { margin-top: calc(var(--s-4) + 10px); }
+@media (max-width: 959px) { .lead-hero .lh-ctas { margin-top: var(--s-4); } }
+/* "Solved by KIRO." always on one line, with KIRO in the brand red (owner, 17 Dec 2026). On narrow phones the
+   strip shrinks a little so it never runs off the screen. Brand red on the yellow strip: 4.9:1 contrast. */
+.lead-hero .lh-accent { display: inline-block; white-space: nowrap; font-size: min(1em, calc((100vw - 2.6rem) / 8.4)); }
+.lead-hero .lh-kiro { color: #B81104; }
+/* Owner, 17 Dec 2026: "do it like normal, text colour only". No strip, no torn edge: "Solved by" in yellow and
+   "KIRO" in bright KIRO red, still on one line. Both readable on the dark background (yellow 13:1, red 5.3:1). */
+.lead-hero .lh-accent { background: none; padding: 0; margin: 0; color: #FFD23F; }
+.lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:35): "simple and same" — the whole "Solved by KIRO." line in one red (5.3:1 on dark). */
+.lead-hero .lh-accent, .lead-hero .lh-kiro { color: #FF4433; }
+/* Owner, 17 Dec 2026 (23:37): the buttons and the small line under the title are gone; the title is the whole first
+   screen's message, so it is bigger on tablets and computers and a little bigger on phones. */
+.lead-hero .lh-title { font-size: clamp(3.2rem, 1rem + 4.4vw, 5.8rem); line-height: 1.04; max-width: 16ch; }
+@media (max-width: 959px) {
+  .lead-hero .lh-title { font-size: clamp(2.6rem, 1.5rem + 5.2vw, 4rem); max-width: none; }
+  /* Phones: the first screen ends where the bill ends, no empty dark gap before the next part. */
+  .lead-hero { min-height: 0; padding-bottom: var(--s-5); }
+}
+/* Small phones (320–400 px): the four tabs share the width instead of pushing the page sideways (QA, 22 Dec 2026) */
+.hero-tabs { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 420px) {
+  .hero-controls { width: 100%; }
+  .hero-tabs { width: 100%; gap: .2rem; padding: .25rem; }
+  .hero-tab { flex: 1 1 0; min-width: 0; padding: 0 .3rem; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
 /* ---- 50-machine.css ---- */
 /* The KIRO billing machine: built from CSS layers (no images), tilted in 3D, printing a real bill. */
 .hero-stage { position: relative; display: grid; place-items: end center; justify-self: center; width: min(100%, 440px); min-height: 600px; padding-top: 250px; perspective: 1400px; }
@@ -684,16 +754,30 @@ input, textarea { caret-color: currentColor; }
 .compare:not(.stages) td:nth-child(3) { background: #F4F0FF; color: var(--ink); font-weight: 600; }
 
 /* Downloads */
-.installs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-.install { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3); border-radius: var(--r-lg); }
-.install h3 { font-size: var(--t-2); letter-spacing: -.02em; }
-.install ol { display: grid; gap: .5rem; padding-left: 1.2rem; }
-.install .btn { margin-top: auto; align-self: flex-start; }
+/* Downloads page: one card per device; the visitor's own device moves first and gets a red outline. */
+.dl-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-4); }
+.dl-found { color: var(--ink-soft); font-size: var(--t-0); }
+.dl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.dl-card { position: relative; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3) var(--s-3); border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); color: var(--ink); }
+.dl-card h3 { font-size: var(--t-2); letter-spacing: -.02em; line-height: 1.1; }
+.dl-what { color: var(--ink-soft); line-height: 1.5; }
+.dl-card .btn { align-self: stretch; justify-content: center; text-align: center; }
+.dl-card.is-yours { border: 2px solid var(--red); box-shadow: 0 18px 40px -24px rgba(184, 17, 4, .55); }
+.dl-tag { position: absolute; top: -12px; left: var(--s-3); padding: 3px 12px; border-radius: var(--r-pill); background: var(--red); color: #FFFFFF; font-size: .8rem; font-weight: 700; }
+.dl-steps, .dl-how ol { display: grid; gap: .45rem; padding-left: 1.2rem; line-height: 1.45; }
+.dl-how summary { cursor: pointer; font-weight: 700; padding: .35rem 0; min-height: 44px; display: flex; align-items: center; }
+.dl-how summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; border-radius: 6px; }
+.dl-how ol { margin-top: .4rem; }
+.dl-warn { margin-top: auto; font-size: .9rem; line-height: 1.5; color: var(--ink-soft); padding-top: var(--s-1); border-top: 1px solid var(--line); }
+.dl-warn a { color: inherit; }
+/* Before the first release has the files: hide every file button and note; the browser install is the main button. */
+.dl[data-dl-ready="false"] .dl-file, .dl[data-dl-ready="false"] .dl-file-note, .dl[data-dl-ready="false"] .dl-file-li { display: none; }
+.dl[data-dl-ready="true"] .dl-web, .dl[data-dl-ready="true"] .dl-soon { display: none; }
 .needs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
 .needs div { padding: var(--s-3); border-radius: var(--r-md); background: var(--paper); border: 1px solid var(--line); }
 .needs dt { color: var(--ink-soft); }
 .needs dd { margin-top: .3rem; font-weight: 700; font-size: var(--t-1); }
-@media (max-width: 959px) { .installs { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 959px) { .dl-grid { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 479px) { .needs { grid-template-columns: 1fr; } }
 
 /* Blog */
@@ -769,6 +853,13 @@ input, textarea { caret-color: currentColor; }
 .checks p { margin-top: .3rem; color: var(--ink-soft); }
 .split-cta { margin-top: var(--s-3); }
 
+/* Privacy policy and delete-account pages (24 Dec 2026): plain reading text, one column, comfortable lines. */
+.legal-body { max-width: 68ch; display: grid; gap: var(--s-2); }
+.legal-body h2 { margin-top: var(--s-3); }
+.legal-body ul, .legal-body ol { margin: 0; padding-left: 1.3em; display: grid; gap: .4em; }
+.legal-body p, .legal-body li { line-height: 1.6; }
+.legal-body a, .foot-legal a { text-decoration: underline; text-underline-offset: 2px; }
+
 /* ---- 95-art.css ---- */
 /* ---- KIRO art (owner's references, 15 Dec 2026): postage stamps, a mosaic band and one-object pictures ---- */
 :root { --folk-cream: #FBF4E6; --folk-teal: #1F9E8F; --folk-saffron: #E8622C; --folk-mustard: #E8A33A; --folk-red: #B8341B;
@@ -789,8 +880,8 @@ input, textarea { caret-color: currentColor; }
 .stamp-tilt-r { transform: rotate(2deg); }
 a.stamp:hover, a.stamp:focus-visible { transform: rotate(0) translateY(-4px); }
 a.stamp { text-decoration: none; color: inherit; }
-a.stamp:focus-visible { outline: none; }
-a.stamp:focus-visible .stamp-paper { outline: 3px solid var(--red); outline-offset: -12px; }
+a.stamp:focus-visible { outline: 3px solid var(--focus, var(--cobalt)); outline-offset: 4px; } /* keyboard users must see where they are (a11y check, 22 Dec 2026) */
+/* (the ring is now on the stamp link itself, so screen readers and the a11y check see it) */
 
 /* Business types as a wall of stamps (Home) */
 .stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); margin-top: var(--s-5); }
@@ -863,6 +954,10 @@ a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 }
 .country-pic { display: block; margin: calc(var(--s-3) * -1) calc(var(--s-3) * -1) var(--s-2); }
 .country-pic img { aspect-ratio: 16 / 11; object-fit: cover; object-position: 50% 18%; border-radius: 17px 17px 0 0; border-bottom: 2.5px solid #1A1410; }
+/* Small phones: tilted stamps (and their shadow) stay inside the screen, no sideways scroll (QA, 22 Dec 2026) */
+@media (max-width: 400px) { .stamps { gap: var(--s-4) var(--s-3); padding: 0 6px; } .stamp-tilt-l, .stamp-tilt-r { transform: none; } }
+.types-sec { overflow-x: clip; }
+@media (max-width: 360px) { .stamps { grid-template-columns: minmax(0, 250px); justify-content: center; } }
 
 /* ---- 96-flat-demo.css ---- */
 /* ---- "See how it works" in a flat poster style (owner's flat-illustration reference, 15 Dec 2026):
@@ -908,3 +1003,149 @@ a.country:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
 .hero-demo .float-coin { background: #FFD23F; color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .hero-demo .float-upi { background: #FBF4E6; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .hero-demo .float-check { background: #B81104; color: #FFFFFF; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+
+/* ---- 97-cpick.css ---- */
+/* Country chooser: a full page, like a big retailer's "Choose a country" (owner request 17 Dec 2026, 11:16). */
+.cpick { position: fixed; inset: 0; z-index: 200; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: radial-gradient(120% 80% at 100% 0%, #B81104 0%, rgba(184,17,4,0) 55%),
+              radial-gradient(90% 70% at 0% 100%, #2D2A78 0%, rgba(45,42,120,0) 60%),
+              linear-gradient(170deg, #1C1A26 0%, #121117 100%);
+  color: #fff; }
+.cpick[hidden] { display: none; }
+html.cpick-on, html.cpick-on body { overflow: hidden; }
+.cpick-card { width: min(1100px, 100%); min-height: 100%; margin: 0 auto; padding: clamp(20px, 4vw, 44px) clamp(18px, 4vw, 40px) 48px; outline: none; animation: cpick-in .35s var(--ease) both; }
+@keyframes cpick-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.cpick-top { margin-bottom: clamp(24px, 5vw, 48px); }
+.cpick-logo-tile { display: inline-flex; padding: 8px 12px; border-radius: 12px; background: #fff; }
+.cpick-logo { display: block; height: 30px; width: auto; }
+.cpick-title { margin: 0; font-family: var(--f-sans); font-size: clamp(2.6rem, 1.6rem + 5vw, 5.4rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 800; color: #fff; }
+.cpick-sub { margin: 14px 0 0; font-size: var(--t-1); color: rgba(255,255,255,.82); }
+.cpick-grid { list-style: none; margin: clamp(28px, 5vw, 52px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 4vw, 40px) clamp(16px, 3vw, 32px); }
+@media (min-width: 760px) { .cpick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cpick-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; text-align: center; border-radius: 14px; }
+.cpick-flag { display: block; width: min(100%, 260px); aspect-ratio: 5 / 3; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.12); transition: transform .18s var(--ease), box-shadow .18s; }
+.cpick-flagsvg { display: block; width: 100%; height: 100%; }
+.cpick-tile:hover .cpick-flag { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.55); }
+.cpick-tile:active .cpick-flag { transform: scale(.98); }
+.cpick-name { font-weight: 800; font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem); line-height: 1.15; }
+.cpick-money { margin-top: -6px; font-size: .9rem; color: rgba(255,255,255,.72); }
+.cpick-tile:focus-visible { outline: 3px solid #F7B21E; outline-offset: 6px; }
+.cpick-else { margin-top: clamp(32px, 6vw, 56px); padding-top: clamp(22px, 4vw, 32px); border-top: 1px solid rgba(255,255,255,.22); max-width: 62ch; }
+.cpick-else-t { margin: 0; font-size: var(--t-2); font-weight: 800; color: #fff; }
+.cpick-else-p { margin: 10px 0 0; font-size: var(--t-1); line-height: 1.5; color: rgba(255,255,255,.82); }
+.cpick-other { margin-top: 14px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--red-soft); font: inherit; font-size: var(--t-1); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cpick-other:hover { color: #FF8A7E; }
+.cpick-other:focus-visible, .foot-cpick:focus-visible { outline: 3px solid #F7B21E; outline-offset: 3px; }
+.foot-cpick { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hero-stage .key.key-word, .hero-stage .float-coin.key-word { font-size: .62em; letter-spacing: -.02em; }
+@media (prefers-reduced-motion: reduce) { .cpick-card { animation: none; } .cpick-flag { transition: none; } }
+.cpick-tile.is-last .cpick-name::after { content: "Last time"; display: block; width: max-content; margin: 6px auto 0; padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .72rem; font-weight: 700; letter-spacing: .02em; }
+/* While the country card is up the home printer waits, so it starts from the first bill when the card closes. */
+html.cpick-on .lh-print * { animation-play-state: paused !important; }
+/* Leaving: tiles stop reacting so a second tap cannot start a second reload. */
+.cpick.is-leaving { pointer-events: none; }
+
+/* ---- 98-home-more.css ---- */
+/* Home page: staff and attendance, payments, easy to use, and the full price list (owner request 17 Dec 2026). */
+.sec-lead { margin-top: var(--s-2); font-size: var(--t-1); line-height: 1.55; color: var(--ink-soft); max-width: 46ch; }
+
+/* Staff and attendance: words on the left, a small "Today's team" card on the right */
+.staff-sec { background: var(--forest); color: #FFFFFF; }
+.staff-sec .h2 .serif { color: var(--mint); }
+.staff-sec .sec-lead { color: #CFE8DA; }
+.staff-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--s-5); align-items: center; }
+.ticks { display: grid; gap: .9rem; margin-top: var(--s-4); }
+.ticks li { position: relative; padding-left: 2rem; line-height: 1.5; color: #E4F2EA; }
+.ticks li b { color: #FFFFFF; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .3em; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.3 3.3L15 7' fill='none' stroke='%230F3A2A' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat; }
+.staff-card { background: #FFFFFF; color: var(--ink); border-radius: var(--r-lg); padding: var(--s-3); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.sc-head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+.sc-head b { font-size: var(--t-1); }
+.sc-head span { color: var(--ink-soft); font-size: .9rem; }
+.sc-row { display: flex; align-items: center; gap: .8rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.sc-av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; background: #FFE0D6; color: #8A1C0C; flex: none; }
+.sc-av.a2 { background: #DCE7FF; color: #1D3FD6; } .sc-av.a3 { background: #EEE; color: #555; } .sc-av.a4 { background: #FFF1C2; color: #6B4E00; }
+.sc-n { flex: 1; font-weight: 700; line-height: 1.2; }
+.sc-n i { display: block; font-style: normal; font-weight: 500; font-size: .85rem; color: var(--ink-soft); }
+.sc-pill { padding: .35rem .75rem; border-radius: var(--r-pill); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.sc-pill.on { background: #DDF7E7; color: #0D5A30; }
+.sc-pill.off { background: #FDE3DF; color: #9A1A0A; }
+.sc-foot { display: flex; justify-content: space-between; padding-top: var(--s-2); font-size: .92rem; color: var(--ink-soft); }
+.sc-foot b { color: var(--red); }
+
+/* Payments: India shows UPI apps and Razorpay; other countries see card and cash (l10n sets html[data-country]) */
+.pay-world { display: none; }
+html[data-country] .pay-world { display: block; }
+html[data-country] .pay-in { display: none; }
+.pay-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
+.pay-box { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-3); border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); }
+.pay-box h3 { font-size: var(--t-2); line-height: 1.1; letter-spacing: -.02em; }
+.pay-box > p { color: var(--ink-soft); line-height: 1.5; }
+.pay-upi { background: #2B137A; color: #FFFFFF; border-color: transparent; }
+.pay-upi > p { color: #DCD3FF; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips li { padding: .45rem .85rem; border-radius: var(--r-pill); background: var(--mist); color: var(--ink); font-weight: 700; font-size: .92rem; }
+.pay-upi .chips li { background: rgba(255,255,255,.14); color: #FFFFFF; }
+.chips li.soon { background: transparent; border: 1.5px dashed var(--line); color: var(--ink-soft); font-weight: 600; }
+.pay-foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--line); font-weight: 700; font-size: .95rem; }
+.pay-upi .pay-foot { border-color: rgba(255,255,255,.2); color: #FFFFFF; }
+
+/* Easy to use: six short facts */
+.easy-sec { background: var(--sun); color: #2A2000; }
+.easy-sec .h2 { max-width: 20ch; }
+.easy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-5); }
+.easy-grid li { padding: var(--s-4) var(--s-3); border-radius: var(--r-lg); background: rgba(255,255,255,.65); }
+.easy-grid b { display: block; font-size: var(--t-3); line-height: 1; letter-spacing: -.03em; font-weight: 800; }
+.easy-grid span { display: block; margin-top: .7rem; line-height: 1.5; }
+.easy-grid a { color: inherit; font-weight: 700; }
+
+/* Full price list: three plan columns, every feature as a row; scrolls sideways on narrow phones */
+.pricing-all .pricing-head { margin-bottom: var(--s-4); }
+.pl-scroll { overflow-x: auto; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--paper); }
+.pl-scroll:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.pl-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+.pl-table th, .pl-table td { padding: .8rem 1rem; text-align: center; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.pl-table tbody th { text-align: left; font-weight: 600; }
+.pl-table thead th { vertical-align: bottom; padding-top: var(--s-4); }
+.pl-name { display: block; font-size: var(--t-1); font-weight: 800; }
+.pl-price { display: block; margin-top: .3rem; font-size: var(--t-3); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.pl-per, .pl-who { display: block; margin-top: .35rem; font-size: .88rem; color: var(--ink-soft); font-weight: 500; }
+.pl-flag { display: inline-block; margin-bottom: .5rem; padding: .25rem .7rem; border-radius: var(--r-pill); background: var(--red); color: #FFFFFF; font-size: .78rem; font-weight: 700; }
+.pl-table .pl-pro { background: #FFF4F2; }
+.pl-group th { text-align: left; background: var(--mist); font-size: .82rem; font-weight: 800; letter-spacing: .02em; color: var(--ink); padding-block: .55rem; }
+.pl-table .ck { display: block; margin-inline: auto; width: 22px; height: 22px; color: #12803F; }
+.pl-table tbody tr:not(.pl-group) td:nth-of-type(2) { background: #FFF4F2; }
+.pl-table .no { color: #9AA59F; font-weight: 700; }
+.pl-table tfoot td { border-bottom: 0; padding-block: var(--s-3); }
+.pl-table tfoot .btn { width: 100%; justify-content: center; }
+.pl-corner { width: 34%; }
+
+@media (max-width: 959px) {
+  .staff-wrap { grid-template-columns: minmax(0, 1fr); }
+  .pay-grid, .easy-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 599px) {
+  .pay-grid, .easy-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Phones: the whole list fits the screen, no sideways scrolling. Feature names take the left 43%,
+     each plan a narrow column of ticks; the price stays readable. */
+  .pl-scroll { overflow-x: visible; }
+  .pl-table { min-width: 0; table-layout: fixed; }
+  .pl-corner { width: 37%; }
+  .pl-table th, .pl-table td { padding: .65rem .2rem; font-size: .88rem; overflow-wrap: anywhere; }
+  .pl-table thead th { overflow-wrap: normal; }
+  .pl-table tbody th { padding-left: .8rem; }
+  .pl-table thead th { padding-top: var(--s-3); }
+  .pl-flag { display: none; }
+  .pl-name { font-size: 1rem; }
+  .pl-price { font-size: .92rem; letter-spacing: -.02em; }
+  .pl-per, .pl-who { font-size: .74rem; }
+  .pl-who { display: none; }
+  .pl-group th { padding-left: .8rem; }
+  .pl-table tfoot td { padding: .8rem .25rem; }
+  .pl-table tfoot .btn { min-height: 44px; padding-inline: .3rem; font-size: .85rem; white-space: normal; line-height: 1.1; }
+}
+@media (max-width: 359px) { .pl-price { font-size: .8rem; } .pl-name { font-size: .9rem; } .pl-corner { width: 35%; } }
+
+/* Staff card on the smallest phones (320 px): the long "Absent · login locked" pill wraps instead of pushing the page sideways. */
+.sc-n { min-width: 0; }
+@media (max-width: 359px) { .sc-pill { white-space: normal; text-align: center; line-height: 1.2; max-width: 46%; } }
