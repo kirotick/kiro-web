@@ -41,6 +41,16 @@ jobs:
       - name: Cloudflare Pages rules can be made from netlify.toml
         working-directory: ws/kiro-web
         run: node tools/cf-pages.mjs --check
+      - name: Page tests (shop card from a paid bill, table QR order page) - every check must pass
+        working-directory: ws/kiro-web
+        run: |
+          python3 -m pip install --user --break-system-packages playwright==1.63.0 && python3 -m playwright install --with-deps chromium
+          (cd web/site && python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 1
+          for t in tools/test-shop-card.py tools/test-table-page.py; do
+            out=$(python3 "$t") || { echo "$out"; exit 1; }
+            echo "$out" | tail -1
+            echo "$out" | tail -1 | grep -qE '(^| )0 failed' || { echo "$out" | grep FAIL; exit 1; }
+          done
       - name: Install QA tools
         working-directory: ws/kiro-qa-testing
         run: npm ci && npx playwright install --with-deps chromium

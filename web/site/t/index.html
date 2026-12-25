@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Order at your table · KIRO</title>
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="t.css?v=1">
+<script src="t.js?v=1" defer></script>
+</head>
+<body>
+<!-- Table QR ordering (owner request 25 Dec 2026). The table's code comes after "#", so it never reaches any server log.
+     Prices and totals come from the KIRO server, priced from the menu the restaurant published. Shown as plain text only. -->
+<header class="top" id="top" hidden>
+  <p class="shop" id="shop"></p>
+  <h1 id="table"></h1>
+</header>
+<main id="main" aria-live="polite">
+  <p class="msg" id="msg">Opening the menu…</p>
+  <nav class="cats" id="cats" aria-label="Menu sections" hidden></nav>
+  <div id="menu"></div>
+  <section class="status" id="status" hidden></section>
+</main>
+<div class="bar" id="bar" hidden>
+  <button class="go" id="go" type="button"><span id="bar-n"></span><span id="bar-t"></span></button>
+</div>
+<dialog id="review" aria-labelledby="rv-h">
+  <form method="dialog" class="rv" id="rv-form">
+    <h2 id="rv-h">Your order</h2>
+    <div id="rv-lines"></div>
+    <div class="rv-tot"><span>Total</span><span id="rv-total"></span></div>
+    <p class="rv-tax" id="rv-tax"></p>
+    <label class="rv-note">Note for the kitchen (optional)<textarea id="rv-note" maxlength="200" rows="2"></textarea></label>
+    <p class="err" id="rv-err" role="alert"></p>
+    <button class="go" id="rv-send" type="button"></button>
+    <button class="ghost" value="cancel" type="submit">Add more</button>
+  </form>
+</dialog>
+<footer class="foot">Orders by <a href="../">KIRO</a></footer>
+</body>
+</html>

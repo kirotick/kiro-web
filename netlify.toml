@@ -158,6 +158,15 @@
     Cache-Control = "no-store"
     X-Robots-Tag = "noindex, nofollow"
     Content-Security-Policy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src https://smpqzjflsmtwkprrrbdw.supabase.co wss://smpqzjflsmtwkprrrbdw.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+# Table QR ordering page (/t/): its own script and styles only; it talks only to the KIRO "table" function.
+# The table's code is after "#", so it is not sent in requests or logs; no-store so a phone never shows an old menu.
+[[headers]]
+  for = "/t/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://smpqzjflsmtwkprrrbdw.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'none'; upgrade-insecure-requests"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex, nofollow"
 # Shop card page from a paid bill's QR (/shop/): only its own script and styles; blob: for the "Save contact" file.
 [[headers]]
   for = "/shop/*"
