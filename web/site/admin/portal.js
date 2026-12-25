@@ -301,12 +301,13 @@
   // so it is safe to send by WhatsApp, SMS or email. Nothing is sent by KIRO: WhatsApp opens with the text typed.
   var licShop = null;
   function licenceText(s) {
-    return 'Your KIRO shop details\n' +
-      'Shop: ' + s.name + '\n' +
-      'Shop number: ' + s.shop_no + '\n' +
+    return 'Welcome to KIRO! Your shop: ' + s.name + ' (' + s.shop_no + ')\n\n' +
       'Licence no.: ' + s.licence_no + '\n\n' +
-      'Keep this message. KIRO support will ask for your shop number or licence number. ' +
-      'You never need them to sign in, and KIRO will never ask for your password or a code.';
+      'To open your shop:\n' +
+      '1. Tap this link: https://www.kirobill.com/app/#login=' + s.licence_no + '\n' +
+      '2. Type your mobile number or email (the one you gave KIRO) and the 6-digit code we send you.\n' +
+      '3. Tap Open my shop. Your 3-day free trial starts then.\n\n' +
+      'Keep this message for support. KIRO will never ask for your code or password.';
   }
   function openLicence(s) {
     if (!s || !s.licence_no) return;

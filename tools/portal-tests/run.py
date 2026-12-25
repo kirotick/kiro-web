@@ -42,7 +42,9 @@ with sync_playwright() as p:
     pg.locator('[data-lic]').first.click(); pg.wait_for_timeout(200)
     t=pg.locator('#lic-text').inner_text()
     ok(f'{tag}: licence message has shop, shop number and licence', 'Chai Corner' in t and 'KR-IN-00001' in t and 'K7QX-M2PA-9RTD-4WZB' in t, t)
-    ok(f'{tag}: licence message has no sign-in link or secret', 'join=' not in t and 'http' not in t, t)
+    ok(f'{tag}: licence message has the owner-login link with the licence', 'https://www.kirobill.com/app/#login=K7QX-M2PA-9RTD-4WZB' in t, t)
+    ok(f'{tag}: licence message has no QR sign-in secret', 'join=' not in t and 'KIRO1:' not in t, t)
+    ok(f'{tag}: licence message has the 3 steps and the trial note', '1. Tap this link' in t and '3. Tap Open my shop' in t and '3-day free trial' in t, t)
     pg.fill('#lic-mobile','12345'); pg.locator('#lic-wa').click(); ok(f'{tag}: bad WhatsApp number refused', 'mobile' in pg.locator('#lic-err').inner_text())
     pg.fill('#lic-mobile','+91 98765 43210'); pg.evaluate("window.open = function (u) { window.__wa = u; return null; }"); pg.locator('#lic-wa').click(); pg.wait_for_timeout(100)
     wa=pg.evaluate('window.__wa') or ''
