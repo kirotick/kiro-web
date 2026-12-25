@@ -92,7 +92,7 @@
 
     <div class="pane hidden" id="t-shops" role="tabpanel">
       <div class="card">
-        <div class="row"><h2 class="grow" id="shop-count">Shops</h2><input id="shop-q" placeholder="Search shop number, name or email" aria-label="Search shops"></div>
+        <div class="row"><h2 class="grow" id="shop-count">Shops</h2><input id="shop-q" placeholder="Search shop number, licence, name or email" aria-label="Search shops"></div>
         <p class="muted">Plans and counts only, never a shop's bills, menu or customers.</p>
         <div class="tablewrap"><table><thead><tr><th>Shop no.</th><th>Shop</th><th>Plan</th><th>Status</th><th>Valid till</th><th>Outlets</th><th>Owner</th><th class="num">Staff</th><th class="num">Bills</th><th>Last sync</th><th></th></tr></thead><tbody id="shop-rows"></tbody></table></div>
       </div>
@@ -227,6 +227,7 @@
     <p class="muted" id="qr-who"></p>
     <div class="qrbig" id="qr-box"></div>
     <p class="qrno" id="qr-no"></p>
+    <p class="qrlic" id="qr-lic-row">Licence no. <b id="qr-lic"></b></p>
     <p class="qrtime" id="qr-time" aria-live="polite"></p>
     <p class="note">In the KIRO app: <b>Scan KIRO QR</b>. Works <b>once</b>, for <b>15 minutes</b>. Show it only to this person, face to face or on a video call: whoever scans it gets into this shop.</p>
     <div class="row"><button type="button" class="ghost grow" id="qr-new">Make a new QR</button><button type="button" class="gold grow" id="qr-close">Done</button></div>

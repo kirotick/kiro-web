@@ -202,9 +202,9 @@
   function drawShops() {
     var q = $('shop-q').value.trim().toLowerCase();
     $('shop-count').textContent = shops.length + (shops.length === 1 ? ' shop' : ' shops');
-    $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !q || ((x.s.shop_no || '') + ' ' + x.s.name + ' ' + (x.s.owner_email || '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
+    $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { var lic = (x.s.licence_no || '').toLowerCase(); return !q || ((x.s.shop_no || '') + ' ' + x.s.name + ' ' + (x.s.owner_email || '') + ' ' + lic + ' ' + lic.replace(/-/g, '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
       var s = x.s, k = x.k;
-      return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span></td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
+      return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span>' + (s.licence_no ? '<div class="muted lic" title="Licence number">' + esc(s.licence_no) + '</div>' : '') + '</td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
         '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
         '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button></div>' + subButtons(k) : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="11" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
@@ -346,8 +346,9 @@
       $('ns-go').disabled = false;
       ['ns-name', 'ns-owner', 'ns-mobile', 'ns-email', 'ns-reason'].forEach(function (id) { $(id).value = ''; });
       say(true, name + ' is created: shop number ' + r.shop_no + '. Now show the owner their QR.');
-      loadShops();
-      showQr(r.owner_staff_id, { name: owner, role: 'owner' }, { name: name, shop_no: r.shop_no }, 'First sign-in for the owner');
+      loadShops().then(function () {
+        showQr(r.owner_staff_id, { name: owner, role: 'owner' }, { name: name, shop_no: r.shop_no }, 'First sign-in for the owner');
+      });
     }).catch(function (e) { $('ns-go').disabled = false; $('ns-err').textContent = e.message; });
   };
 
@@ -399,7 +400,7 @@
   // The QR is a web address (www.kirobill.com/app/#join=...), so the owner's own Camera app can scan it and open KIRO.
   // The secret is after "#": browsers never send that part to the server.
   var qrTimer = null, qrFor = null;
-  function stopQr() { clearInterval(qrTimer); qrTimer = null; $('qr-box').replaceChildren(); $('qr-no').textContent = ''; }
+  function stopQr() { clearInterval(qrTimer); qrTimer = null; $('qr-box').replaceChildren(); $('qr-no').textContent = ''; $('qr-lic').textContent = ''; }
   function showQr(staffId, person, shop, reason) {
     qrFor = { staffId: staffId, person: person, shop: shop, reason: reason };
     $('qr-title').textContent = 'Scan to sign in: ' + shop.name;
@@ -414,6 +415,8 @@
       var pa = document.createElementNS(ns, 'path'); pa.setAttribute('d', path.d); pa.setAttribute('fill', '#111111');
       svg.appendChild(bg); svg.appendChild(pa);
       $('qr-box').classList.remove('expired'); $('qr-box').replaceChildren(svg); $('qr-no').textContent = r.shop_no;
+      var hit = shops.filter(function (x) { return x.shop_no === r.shop_no; })[0];
+      $('qr-lic').textContent = (shop && shop.licence_no) || (hit && hit.licence_no) || '';
       var until = new Date(r.expires_at).getTime();
       var tick = function () {
         var left = Math.max(0, Math.round((until - Date.now()) / 1000));
