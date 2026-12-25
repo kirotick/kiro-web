@@ -2,7 +2,7 @@
 (function () {
   var role = (location.hash.match(/role=(\w+)/) || [])[1] || 'founder';
   var calls = window.__calls = [];
-  var shops = [{ company_id: 'c1', shop_no: 'KR-IN-00001', name: 'Chai Corner', country_code: 'IN', created_at: '2026-12-20T10:00:00Z', plan_code: 'pro', status: 'trial', current_period_end: new Date(Date.now() + 2 * 864e5).toISOString(), outlets: 1, owner_email: role === 'cmo' ? null : 'ravi@x.in', staff_count: 2, bills_count: 14, last_sync: new Date().toISOString() }];
+  var shops = [{ company_id: 'c1', shop_no: 'KR-IN-00001', licence_no: 'K7QX-M2PA-9RTD-4WZB', name: 'Chai Corner', country_code: 'IN', created_at: '2026-12-20T10:00:00Z', plan_code: 'pro', status: 'trial', current_period_end: new Date(Date.now() + 2 * 864e5).toISOString(), outlets: 1, owner_email: role === 'cmo' ? null : 'ravi@x.in', staff_count: 2, bills_count: 14, last_sync: new Date().toISOString() }];
   var people = { c1: [{ staff_id: 's1', name: 'Ravi', role: 'owner', mobile: '9876543210', email: null, active: true, device_linked: true, last_sign_in_at: new Date().toISOString(), invite_open_until: null },
                       { staff_id: 's2', name: 'Sita', role: 'cashier', mobile: null, email: null, active: true, device_linked: false, last_sign_in_at: null, invite_open_until: null }] };
   var n = 1;
@@ -17,7 +17,7 @@
       if (role === 'cmo') return err('not_allowed: your portal role (cmo) cannot do this');
       if (!a.p_reason || a.p_reason.length < 3) return err('invalid_input: give a reason');
       n++; var no = 'KR-' + a.p.country_code + '-' + String(n).padStart(5, '0'), id = 'c' + n;
-      shops.unshift({ company_id: id, shop_no: no, name: a.p.name, country_code: a.p.country_code, created_at: new Date().toISOString(), plan_code: a.p.plan_code, status: a.p.status, current_period_end: a.p.period_end || new Date(Date.now() + 3 * 864e5).toISOString(), outlets: 1, owner_email: a.p.owner_email, staff_count: 1, bills_count: 0, last_sync: null });
+      shops.unshift({ company_id: id, shop_no: no, licence_no: 'N3HB-' + String(n).padStart(4, '7') + '-W8EV-2KTP', name: a.p.name, country_code: a.p.country_code, created_at: new Date().toISOString(), plan_code: a.p.plan_code, status: a.p.status, current_period_end: a.p.period_end || new Date(Date.now() + 3 * 864e5).toISOString(), outlets: 1, owner_email: a.p.owner_email, staff_count: 1, bills_count: 0, last_sync: null });
       people[id] = [{ staff_id: 'o' + n, name: a.p.owner_name, role: 'owner', mobile: a.p.owner_mobile, email: a.p.owner_email, active: true, device_linked: false, last_sign_in_at: null, invite_open_until: null }];
       return ok({ company_id: id, shop_no: no, owner_staff_id: 'o' + n, status: a.p.status });
     },
