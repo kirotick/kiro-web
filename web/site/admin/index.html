@@ -18,8 +18,8 @@
   <!-- 1. email + password -->
   <section id="s-login" class="card narrow">
     <h1>Sign in</h1>
-    <p class="muted">For the KIRO founder, CEO and CMO only.</p>
-    <label>Email<input id="em" type="email" autocomplete="username"></label>
+    <p class="muted">For the KIRO team only.</p>
+    <label>Email or username<input id="em" type="text" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password"></label>
     <p class="err" id="login-err" role="alert"></p>
     <button type="button" id="login" class="gold">Sign in</button>
@@ -39,6 +39,18 @@
     <p class="err" id="su-err" role="alert"></p>
     <button type="button" id="su-go" class="gold">Set password and continue</button>
     <button type="button" id="su-back" class="ghost">Back to sign in</button>
+  </section>
+
+  <!-- 1c. first sign-in with a password the founder handed over: set your own -->
+  <section id="s-ownpw" class="card narrow hidden">
+    <h1>Set your own password</h1>
+    <p class="muted">You signed in with the password the founder gave you. Choose your own now, so only you know it. Next you set up the authenticator app.</p>
+    <label>New password<input id="op-pw" type="password" autocomplete="new-password" minlength="10"></label>
+    <label>Type it again<input id="op-pw2" type="password" autocomplete="new-password"></label>
+    <p class="muted">At least 10 letters and numbers.</p>
+    <p class="err" id="op-err" role="alert"></p>
+    <button type="button" id="op-go" class="gold">Save my password</button>
+    <button type="button" id="op-out" class="ghost">Sign out</button>
   </section>
 
   <!-- 2. two-step sign-in -->
@@ -102,8 +114,24 @@
       <div class="card">
         <h2>KIRO team</h2>
         <p class="muted">Founder: everything. CEO: everything except the team and the activity log. CMO: growth numbers and shops, no money, no emails, no changes.</p>
-        <div class="tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
-        <h2>Add or change someone</h2>
+        <div class="tablewrap"><table><thead><tr><th>Name</th><th>Sign-in</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
+        <h2>Add with a username and one password</h2>
+        <p class="muted">KIRO makes a strong one-time password. Give the username and password to the person yourself (in person or by phone). At their first sign-in they choose their own password, then set up the authenticator app. Until then they can see nothing.</p>
+        <div class="row">
+          <input id="tu-user" placeholder="Username, like ravi.sales" aria-label="Username" maxlength="30" autocapitalize="off" spellcheck="false">
+          <input id="tu-name" placeholder="Name" aria-label="Name" maxlength="60">
+          <select id="tu-role" aria-label="Role"><option value="team">Team member</option><option value="cmo">CMO</option><option value="ceo">CEO</option><option value="founder">Founder</option></select>
+          <button type="button" class="gold" id="tu-make">Make login</button>
+        </div>
+        <div id="pw-out" class="setupcode hidden" role="status">
+          <p id="pw-title"></p>
+          <p>Username: <b class="code" id="pw-user"></b></p>
+          <p>Password: <b class="code" id="pw-pass"></b></p>
+          <p class="muted" id="pw-how"></p>
+          <div class="row"><button type="button" class="ghost sm" id="pw-copy">Copy username and password</button><button type="button" class="ghost sm" id="pw-done">Done, hide it</button></div>
+          <p class="muted">Shown only now. If it is lost, make a new password.</p>
+        </div>
+        <h2>Add or change someone by email</h2>
         <p class="muted">Use their own work email, not one that runs a shop. New people get a 6-digit setup code: give it to them by phone, not by email.</p>
         <div class="row">
           <input id="tm-email" type="email" placeholder="Email" aria-label="Email">
@@ -117,6 +145,21 @@
           <p class="muted">They open <b>www.kirobill.com/admin/</b> → <b>First time? Set up with a code</b> → type their email, this code and a new password, then set up the authenticator app. The code works once and expires in about 1 hour; if it expires, press Add to team again for the same email.</p>
           <button type="button" class="ghost sm" id="tm-done">Done, hide the code</button>
         </div>
+      </div>
+    </div>
+
+    <div class="pane hidden" id="t-demos" role="tabpanel">
+      <div class="card">
+        <h2>Demo logins</h2>
+        <p class="muted">A demo is a practice shop with every Pro feature and a sample menu. It cannot take real money and ends by itself. Give the person the username and password; they open <b>www.kirobill.com/app</b> and tap <b>Try a demo</b>.</p>
+        <div class="row">
+          <input id="dm-shop" placeholder="Shop name (optional)" aria-label="Shop name" maxlength="80">
+          <select id="dm-type" aria-label="Type of business"><option value="restaurant">Restaurant</option><option value="cafe">Café</option><option value="qsr">Quick service</option><option value="bakery">Bakery</option><option value="bar">Bar</option><option value="cloud_kitchen">Cloud kitchen</option><option value="other">Other</option></select>
+          <select id="dm-days" aria-label="How long"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="14">14 days</option></select>
+          <input id="dm-note" placeholder="For whom (optional)" aria-label="Note" maxlength="200">
+          <button type="button" class="gold" id="dm-make">Make demo login</button>
+        </div>
+        <div class="tablewrap"><table><thead><tr><th>Username</th><th>Shop</th><th>For</th><th>Ends</th><th>Last used</th><th></th></tr></thead><tbody id="demo-rows"></tbody></table></div>
       </div>
     </div>
 

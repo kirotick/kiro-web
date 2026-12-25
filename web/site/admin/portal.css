@@ -117,3 +117,5 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; margin: 6px 
 
 .lictext { white-space: pre-wrap; word-break: break-word; font: 500 14px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 12px; border-radius: 10px; border: 1px solid var(--line); margin: 8px 0 12px; user-select: all; }
 .qrlic .sm { margin-left: 6px; vertical-align: middle; }
+/* hand-out logins (26 Dec 2026): username and password on one line each */
+.setupcode b.code { display: inline-block; font-size: 22px; letter-spacing: .08em; margin: 0; word-break: break-all; }
