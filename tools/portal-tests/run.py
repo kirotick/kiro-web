@@ -37,6 +37,21 @@ with sync_playwright() as p:
     pg.fill('#shop-q','9RTD-4WZB'); pg.wait_for_timeout(100)
     ok(f'{tag}: search by part of licence finds it', 'Chai Corner' in pg.locator('#shop-rows').inner_text())
     pg.fill('#shop-q','')
+    # send licence from the Shops list
+    pg.on('popup', lambda pop: pg.evaluate('u => window.__wa = u', pop.url))
+    pg.locator('[data-lic]').first.click(); pg.wait_for_timeout(200)
+    t=pg.locator('#lic-text').inner_text()
+    ok(f'{tag}: licence message has shop, shop number and licence', 'Chai Corner' in t and 'KR-IN-00001' in t and 'K7QX-M2PA-9RTD-4WZB' in t, t)
+    ok(f'{tag}: licence message has no sign-in link or secret', 'join=' not in t and 'http' not in t, t)
+    pg.fill('#lic-mobile','12345'); pg.locator('#lic-wa').click(); ok(f'{tag}: bad WhatsApp number refused', 'mobile' in pg.locator('#lic-err').inner_text())
+    pg.fill('#lic-mobile','+91 98765 43210'); pg.evaluate("window.open = function (u) { window.__wa = u; return null; }"); pg.locator('#lic-wa').click(); pg.wait_for_timeout(100)
+    wa=pg.evaluate('window.__wa') or ''
+    ok(f'{tag}: WhatsApp opens to that number with the text typed', wa.startswith('https://wa.me/919876543210?text=') and 'K7QX-M2PA-9RTD-4WZB' in __import__('urllib.parse').parse.unquote(wa), wa)
+    pg.fill('#lic-mobile',''); pg.locator('#lic-wa').click(); wa=pg.evaluate('window.__wa') or ''
+    ok(f'{tag}: no number: WhatsApp lets you pick the contact', wa.startswith('https://wa.me/?text='), wa)
+    ok(f'{tag}: licence dialog fits the screen', pg.evaluate("document.querySelector('#d-lic').getBoundingClientRect().right <= window.innerWidth"))
+    if w==390: pg.screenshot(path='/tmp/portal-lic-phone.png')
+    pg.locator('#lic-close').click()
     # people dialog
     pg.locator('[data-people]').first.click(); pg.wait_for_timeout(300)
     t=pg.locator('#pp-rows').inner_text()
@@ -54,6 +69,7 @@ with sync_playwright() as p:
     ok(f'{tag}: QR countdown shows 15 minutes', pg.locator('#qr-time').inner_text().startswith('Valid for 15:0') or pg.locator('#qr-time').inner_text().startswith('Valid for 14:5'), pg.locator('#qr-time').inner_text())
     if w==1280 and role=='founder': pg.screenshot(path='/tmp/portal-qr.png')
     if w==390: pg.screenshot(path='/tmp/portal-qr-phone.png')
+    ok(f'{tag}: QR has Send to owner', pg.locator('#qr-lic-send').is_visible())
     pg.locator('#qr-close').click(); pg.wait_for_timeout(200)
     ok(f'{tag}: closing wipes the QR', pg.locator('#qr-box svg').count()==0 and pg.locator('#qr-lic').inner_text()=='')
     t=pg.locator('#pp-rows').inner_text(); ok(f'{tag}: list shows QR open', 'QR open' in t, t)
