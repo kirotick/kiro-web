@@ -206,7 +206,7 @@
       var s = x.s, k = x.k;
       return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span>' + (s.licence_no ? '<div class="muted lic" title="Licence number">' + esc(s.licence_no) + '</div>' : '') + '</td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
         '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
-        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button></div>' + subButtons(k) : '') + '</td></tr>';
+        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button>' + (s.licence_no ? '<button type="button" class="ghost sm" data-lic="' + k + '">Send licence</button>' : '') + '</div>' + subButtons(k) : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="11" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
   }
   $('shop-q').addEventListener('input', drawShops);
@@ -289,12 +289,52 @@
     }).catch(function (e) { $('act-go').disabled = false; $('act-err').textContent = e.message; });
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people]'); if (!b) return;
+    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people], button[data-lic]'); if (!b) return;
     if (b.dataset.people != null) { openPeople(shops[+b.dataset.people]); return; }
+    if (b.dataset.lic != null) { openLicence(shops[+b.dataset.lic]); return; }
     if (b.dataset.sub) openAct(b.dataset.sub, shops[+b.dataset.k]);
     else if (b.dataset.acc) openAct(b.dataset.acc, accounts[+b.dataset.k]);
     else openPlan(shops[+b.dataset.plan]);
   });
+
+  // Send licence: the owner keeps their shop number and licence number for support. It never signs anyone in,
+  // so it is safe to send by WhatsApp, SMS or email. Nothing is sent by KIRO: WhatsApp opens with the text typed.
+  var licShop = null;
+  function licenceText(s) {
+    return 'Your KIRO shop details\n' +
+      'Shop: ' + s.name + '\n' +
+      'Shop number: ' + s.shop_no + '\n' +
+      'Licence no.: ' + s.licence_no + '\n\n' +
+      'Keep this message. KIRO support will ask for your shop number or licence number. ' +
+      'You never need them to sign in, and KIRO will never ask for your password or a code.';
+  }
+  function openLicence(s) {
+    if (!s || !s.licence_no) return;
+    licShop = s;
+    $('lic-title').textContent = 'Send licence: ' + s.name;
+    $('lic-text').textContent = licenceText(s);
+    $('lic-mobile').value = ''; $('lic-err').textContent = ''; $('lic-ok').textContent = '';
+    $('d-lic').showModal();
+  }
+  window.__openLicenceByNo = function (no) { openLicence(shops.filter(function (x) { return x.shop_no === no; })[0]); };
+  $('lic-wa').onclick = function () {
+    if (!licShop) return;
+    var m = $('lic-mobile').value.replace(/[\s-]/g, '').replace(/^\+?91/, '');
+    if (m && !/^[6-9][0-9]{9}$/.test(m)) { $('lic-err').textContent = 'The mobile must be a 10-digit Indian number, or leave it empty and choose the contact in WhatsApp.'; return; }
+    $('lic-err').textContent = '';
+    var url = 'https://wa.me/' + (m ? '91' + m : '') + '?text=' + encodeURIComponent(licenceText(licShop));
+    window.open(url, '_blank', 'noopener');
+  };
+  $('lic-copy').onclick = function () {
+    if (!licShop) return;
+    var t = licenceText(licShop);
+    var done = function () { $('lic-ok').textContent = 'Copied. Paste it into SMS, email or WhatsApp.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { selectLic(); });
+    else selectLic();
+  };
+  function selectLic() { var r = document.createRange(); r.selectNodeContents($('lic-text')); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); $('lic-ok').textContent = 'Selected. Press copy on your keyboard or phone.'; }
+  $('lic-close').onclick = function () { $('d-lic').close(); licShop = null; };
+  $('qr-lic-send').onclick = function () { var no = $('qr-no').textContent; $('d-qr').close(); stopQr(); window.__openLicenceByNo(no); };
 
   // Plan dialog (plan type, outlets, dates by hand)
   function openPlan(s) {

@@ -221,13 +221,23 @@
   </div>
 </dialog>
 
+<dialog id="d-lic" aria-labelledby="lic-title">
+    <h3 id="lic-title">Send licence</h3>
+    <p class="muted">The owner keeps this for support. It cannot be used to sign in, so it is safe to send.</p>
+    <pre class="lictext" id="lic-text"></pre>
+    <label>Owner's WhatsApp number (optional)<input id="lic-mobile" inputmode="tel" placeholder="10-digit mobile, or leave empty"></label>
+    <p class="err" id="lic-err" role="alert"></p>
+    <p class="okmsg" id="lic-ok" role="status"></p>
+    <div class="row"><button type="button" class="gold grow" id="lic-wa">Open WhatsApp</button><button type="button" class="ghost grow" id="lic-copy">Copy</button></div>
+    <div class="row"><button type="button" class="ghost grow" id="lic-close">Done</button></div>
+</dialog>
 <dialog id="d-qr">
   <div class="stack center">
     <h3 id="qr-title">Scan to sign in</h3>
     <p class="muted" id="qr-who"></p>
     <div class="qrbig" id="qr-box"></div>
     <p class="qrno" id="qr-no"></p>
-    <p class="qrlic" id="qr-lic-row">Licence no. <b id="qr-lic"></b></p>
+    <p class="qrlic" id="qr-lic-row">Licence no. <b id="qr-lic"></b> <button type="button" class="ghost sm" id="qr-lic-send">Send to owner</button></p>
     <p class="qrtime" id="qr-time" aria-live="polite"></p>
     <p class="note">In the KIRO app: <b>Scan KIRO QR</b>. Works <b>once</b>, for <b>15 minutes</b>. Show it only to this person, face to face or on a video call: whoever scans it gets into this shop.</p>
     <div class="row"><button type="button" class="ghost grow" id="qr-new">Make a new QR</button><button type="button" class="gold grow" id="qr-close">Done</button></div>
