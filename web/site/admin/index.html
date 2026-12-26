@@ -179,7 +179,7 @@
             <label class="grow">or owner's email<input id="ns-email" type="email" placeholder="owner@example.com"></label>
           </div>
           <div class="row">
-            <label class="grow">Plan<select id="ns-plan"><option value="pro">Pro</option><option value="basic">Basic</option><option value="custom">Custom</option></select></label>
+            <label class="grow">Plan<select id="ns-plan"><option value="pro">KIRO (everything)</option></select></label>
             <label class="grow">Start as<select id="ns-status"><option value="trial">3-day free trial</option><option value="active">Paid</option></select></label>
             <label class="grow" id="ns-end-l">Paid till<input id="ns-end" type="date"></label>
           </div>
@@ -237,11 +237,11 @@
 <dialog id="d-plan">
   <form method="dialog" class="stack">
     <h3 id="plan-title">Change plan</h3>
-    <label>Plan<select id="p-plan"><option value="basic">Basic</option><option value="pro">Pro</option><option value="custom">Custom (Pro + extra outlets)</option></select></label>
+    <label>Plan<select id="p-plan"><option value="pro">KIRO (everything)</option></select></label>
     <label>Status<select id="p-status"><option value="active">Active (paid)</option><option value="trial">Trial</option><option value="paused">Paused</option><option value="cancelled">Cancelled (works until the end date)</option><option value="expired">Expired (stopped)</option></select></label>
     <label>Valid till<input id="p-end" type="date"></label>
-    <label>Outlets (Custom only)<input id="p-outlets" type="number" min="1" max="500" value="1"></label>
-    <label>Reason<input id="p-reason" maxlength="200" placeholder="For example: moved to Pro after a call"></label>
+    <label>Outlets (each outlet is one plan)<input id="p-outlets" type="number" min="1" max="500" value="1"></label>
+    <label>Reason<input id="p-reason" maxlength="200" placeholder="For example: paid for 2 outlets after a call"></label>
     <p class="err" id="plan-err" role="alert"></p>
     <div class="row"><button type="button" class="ghost grow" id="plan-cancel">Cancel</button><button type="button" class="gold grow" id="plan-save">Save</button></div>
   </form>

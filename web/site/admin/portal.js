@@ -200,7 +200,7 @@
       $('bars').setAttribute('aria-label', 'Sign-ups per day for 30 days: ' + days.reduce(function (a, d) { return a + d.n; }, 0) + ' in total');
       var list = function (obj, names) { var k = Object.keys(obj || {}).sort(function (a, b) { return obj[b] - obj[a]; }); return k.length ? k.map(function (x) { return '<div><span>' + esc((names && names[x]) || x) + '</span><b>' + esc(obj[x]) + '</b></div>'; }).join('') : '<p class="muted">No shops yet.</p>'; };
       $('by-country').innerHTML = list(o.by_country, { IN: 'India', AE: 'UAE', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia' });
-      $('by-plan').innerHTML = list(o.by_plan, { basic: 'Basic', pro: 'Pro', custom: 'Custom', none: 'No plan' });
+      $('by-plan').innerHTML = list(o.by_plan, { basic: 'KIRO (old Basic)', pro: 'KIRO', custom: 'KIRO, more outlets', none: 'No plan' });
     }).catch(function (e) { say(false, e.message); });
   }
 
@@ -371,14 +371,13 @@
   function openPlan(s) {
     planShop = s; $('plan-err').textContent = '';
     $('plan-title').textContent = 'Plan: ' + s.name;
-    $('p-plan').value = ['basic', 'pro', 'custom'].indexOf(s.plan_code) >= 0 ? s.plan_code : 'pro';
+    $('p-plan').value = 'pro';                                  // one plan (26 Dec 2026); every old code means it
     $('p-status').value = ['active', 'trial', 'paused', 'cancelled', 'expired'].indexOf(s.status) >= 0 ? s.status : 'active';
     var end = s.current_period_end ? new Date(s.current_period_end) : new Date(Date.now() + 365 * 864e5);
     $('p-end').value = end.toISOString().slice(0, 10); $('p-outlets').value = s.outlets || 1; $('p-reason').value = '';
     syncOutlets(); $('d-plan').showModal();
   }
-  function syncOutlets() { var c = $('p-plan').value === 'custom'; $('p-outlets').disabled = !c; if (!c) $('p-outlets').value = 1; }
-  $('p-plan').onchange = syncOutlets;
+  function syncOutlets() { $('p-outlets').disabled = false; }
   $('plan-cancel').onclick = function () { $('d-plan').close(); };
   $('plan-save').onclick = function () {
     var reason = $('p-reason').value.trim(), outlets = parseInt($('p-outlets').value, 10), end = $('p-end').value;
@@ -386,7 +385,7 @@
     if (!end) { $('plan-err').textContent = 'Choose the date it is valid till.'; return; }
     if (!(outlets >= 1 && outlets <= 500)) { $('plan-err').textContent = 'Outlets must be 1 to 500.'; return; }
     $('plan-save').disabled = true;
-    rpc('admin_set_plan_logged', { p_company: planShop.company_id, p_plan_code: $('p-plan').value, p_status: $('p-status').value,
+    rpc('admin_set_plan_logged', { p_company: planShop.company_id, p_plan_code: outlets > 1 ? 'custom' : 'pro', p_status: $('p-status').value,
       p_period_end: new Date(end + 'T23:59:59+05:30').toISOString(), p_outlets: outlets, p_reason: reason }).then(function () {
       $('plan-save').disabled = false; $('d-plan').close(); say(true, 'Plan saved for ' + planShop.name + '.'); loadShops();
     }).catch(function (e) { $('plan-save').disabled = false; $('plan-err').textContent = e.message; });

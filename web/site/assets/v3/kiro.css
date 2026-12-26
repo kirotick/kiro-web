@@ -682,6 +682,11 @@ input, textarea { caret-color: currentColor; }
 .pricing-note { margin-top: var(--s-4); text-align: center; color: var(--ink-soft); font-size: .95rem; }
 @media (max-width: 959px) { .plans { grid-template-columns: 1fr; max-width: 34rem; margin-inline: auto; } .plan-pro { transform: none; } }
 .plan-extra { margin-top: -.6rem; font-weight: 700; color: var(--ink-soft); }
+/* One plan (26 Dec 2026): a single card, centred. */
+.plans.plans-one { grid-template-columns: 1fr; max-width: 30rem; margin-inline: auto; }
+.plans-one .plan-pro { transform: none; }
+.plans-one .plan-price small { white-space: nowrap; }
+.plan-pro .plan-extra { color: #CFCFCF; }
 
 /* ---- 80-footer.css ---- */
 /* Footer: last call to action, links, and the giant name */
