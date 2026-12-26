@@ -42,7 +42,7 @@ export function initContact() {
             document.getElementById('f-' + first).focus();
             return;
         }
-        const msg = `Hi KIRO, please call me about a demo.\nName: ${v.name}\nMobile: +91 ${v.phone}\nShop: ${v.shop}\nType: ${v.type}\nState: ${v.state}\nPlan: ${v.plan}`;
+        const msg = `Hi KIRO, please call me about a demo.\nName: ${v.name}\nMobile: +91 ${v.phone}\nShop: ${v.shop}\nType: ${v.type}\nState: ${v.state}\nOutlets: ${v.plan}`;
         window.open(WA + encodeURIComponent(msg), '_blank', 'noopener');
         done.querySelector('[data-done-name]').textContent = v.name;
         done.querySelector('[data-done-shop]').textContent = v.shop;

@@ -43,6 +43,9 @@
       return ok({ shop_no: 'KR-IN-00001', expires_at: new Date(Date.now() + a.p_days * 864e5).toISOString(), max_devices: 25, code: 'KIRO1:KR-IN-00001:ReviewReviewReviewReviewReview12' }); },
     admin_review_code_cancel: function () { return ok(null); },
     admin_team: function () { return ok([{ user_id: 'me', name: 'Founder', email: 'founder@kiro.in', role: 'founder', last_sign_in_at: new Date().toISOString() }].concat(window.__team || [])); },
+    my_login_status: function () { return ok(/mustchange/.test(location.hash) && !window.__ownSet ? { kind: 'team', must_change_password: true, username: 'ravi.sales' } : /demologin/.test(location.hash) ? { kind: 'demo', username: 'demo4821' } : { kind: 'team', must_change_password: false }); },
+    admin_demos: function () { return ok((window.__demos || []).slice()); },
+    admin_end_demo: function (a) { (window.__demos || []).forEach(function (d) { if (d.company_id === a.p_company) d.ended = true; }); return ok({ ok: true }); },
     admin_unlink_device: function (a) { Object.keys(people).forEach(function (k) { people[k].forEach(function (x) { if (x.staff_id === a.p_staff) x.device_linked = false; }); }); return ok(null); }
   };
   window.supabase = { createClient: function () {
@@ -53,12 +56,27 @@
         var b = (o && o.body) || {};
         function bad(status, msg) { return Promise.resolve({ data: null, error: { message: 'Edge Function returned a non-2xx status code', context: { status: status, json: function () { return Promise.resolve({ error: msg }); } } } }); }
         if (name !== 'team') return bad(404, 'not found');
+        var PW = 'K7QX-M2PA-9RTD';
+        if (b.action === 'own_password') { if (b.password.length < 10) return bad(400, 'Use at least 10 letters and numbers.'); window.__ownSet = true; return ok({ ok: true }); }
+        if (b.action === 'demo_create') {
+          var dn = 'demo' + (4820 + (++n)), until = new Date(Date.now() + b.days * 864e5).toISOString();
+          window.__demos = [{ company_id: 'dc' + n, shop_no: 'KR-IN-0009' + n, shop_name: b.shop || 'KIRO Demo Cafe', username: dn, created_at: new Date().toISOString(), expires_at: until, ended: false, note: b.note, last_seen_at: null }].concat(window.__demos || []);
+          return ok({ ok: true, username: dn, password: PW, shop_no: 'KR-IN-0009' + n, expires_at: until });
+        }
+        if (b.action === 'demo_reset') return ok({ ok: true, username: 'demo4821', password: 'NEWP-ASS2-WORD' });
         if (role !== 'founder') return bad(403, 'Only the founder, signed in with the authenticator code, can add people to the KIRO team.');
+        if (b.action === 'team_login') {
+          if ((window.__team || []).some(function (t) { return t.username === b.username; })) return bad(400, 'That username is taken. Choose another.');
+          window.__team = (window.__team || []).concat([{ user_id: 'u' + (++n), name: b.name, email: b.username + '@team.kirobill.com', username: b.username, must_change_password: true, role: b.role, last_sign_in_at: null }]);
+          return ok({ ok: true, username: b.username, password: PW });
+        }
+        if (b.action === 'team_reset') return ok({ ok: true, username: 'ravi.sales', password: 'R3ST-PASS-WRD9' });
         if (/shop/.test(b.email)) return bad(400, 'This email runs a shop; use a separate email for the KIRO team.');
         window.__team = (window.__team || []).concat([{ user_id: 'u' + (++n), name: b.name, email: b.email, role: b.role, last_sign_in_at: null }]);
         return ok({ ok: true, new_login: true, code: '482913' });
       } },
-      auth: { getSession: function () { return Promise.resolve({ data: { session: /nosession/.test(location.hash) ? null : { user: {} } } }); },
+      auth: { signInWithPassword: function (a) { calls.push(['signIn', { email: a.email }]); return Promise.resolve(a.password === 'wrong' ? { data: {}, error: { message: 'Invalid login credentials' } } : { data: { session: {} }, error: null }); },
+        getSession: function () { return Promise.resolve({ data: { session: /nosession/.test(location.hash) ? null : { user: {} } } }); },
         verifyOtp: function (a) { calls.push(['verifyOtp', a]); return Promise.resolve(a.token === '482913' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Token has expired or is invalid' } }); },
         updateUser: function (a) { calls.push(['updateUser', { len: a.password.length }]); return Promise.resolve({ data: {}, error: null }); },
         mfa: { getAuthenticatorAssuranceLevel: function () { return Promise.resolve({ data: { currentLevel: 'aal2' } }); } },

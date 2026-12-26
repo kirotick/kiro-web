@@ -18,8 +18,10 @@ function rules(p) {
         [/one payment a year per business, 18% GST included\./g, 'one payment a year per business, ' + before + '.'],
         [/Is GST included in the price\?/g, 'Are taxes included in the price?'],
         [/Is GST included\?/g, 'Are taxes included?'],
-        [/Yes\. ₹9,999 and ₹24,999 already include 18% GST\./g, 'No. ' + p.basic + ' and ' + p.pro + ' are ' + before + '.'],
-        [/Yes\. Basic is ₹8,474[^]*?= ₹7,999\./g, 'No. Basic is ' + p.basic + ', Pro is ' + p.pro + ' and each extra outlet on Custom is ' + p.outlet + ', all ' + before + '.'],
+        [/No\. ₹14,999 is before GST\.[^]*?a year\./g, 'No. ' + p.plan + ' is ' + before + '. Local taxes are added on top.'],
+        [/₹14,999 a year for each outlet, plus 18% GST/g, p.plan + ' a year for each outlet, ' + before],
+        [/(a year)?,? plus 18% GST/g, (_m, y) => (y ? y + ', ' : ', ') + before],
+        [/\+ 18% GST/g, '+ local taxes'],
         [/Does UPI money go to my own account\?/g, 'Does card money go to my own account?'],
         [/Yes\. In-shop UPI goes to your own UPI ID\. Online payments go to your own Razorpay account\./g, 'Yes. Card payments go to your own card machine or payment account.'],
         [/Prices in rupees, for India\. Outside India\? See prices for\s*/g, 'Prices in ' + p.priceIn + ', for ' + p.the + '. See prices by country: '],
@@ -33,7 +35,7 @@ function rules(p) {
         [/Indian food businesses/g, 'food businesses in ' + p.the],
         [/the kitchens of India/g, 'the kitchens of ' + p.the],
         // money
-        [/₹32,998/g, p.twoOutlets], [/₹24,999/g, p.pro], [/₹9,999/g, p.basic], [/₹7,999/g, p.outlet], [/₹0\b/g, p.zero],
+        [/₹29,998/g, p.twoOutlets], [/₹14,999/g, p.plan], [/₹1,250/g, p.month], [/₹0\b/g, p.zero],
         [/\brupees\b/g, p.priceIn],
         // how people pay
         [/UPI, cash, card and udhar/g, 'card, cash, tap to pay and credit tabs'],

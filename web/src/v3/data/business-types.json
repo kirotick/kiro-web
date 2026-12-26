@@ -25,7 +25,7 @@
         "One tap adds up the day and shows anything that does not match before you go home."
       ]
     ],
-    "plan": "Basic covers billing, tables and the kitchen. Pro adds stock, udhar, reports and salaries.",
+    "plan": "One plan has it all: billing, tables, the kitchen, stock, udhar, reports and salaries.",
     "art": "biryani",
     "short": "Restaurant",
     "stamp": "KOT + bill"
@@ -53,10 +53,10 @@
       ],
       [
         "Table QR ordering",
-        "Guests scan a QR on the table to see the menu and order. In Pro."
+        "Guests scan a QR on the table to see the menu and order."
       ]
     ],
-    "plan": "Most cafés start on Basic and move to Pro when they want stock alerts and reports.",
+    "plan": "One plan with everything, from best-seller shortcuts to stock alerts and reports.",
     "art": "chai",
     "short": "Café",
     "stamp": "3 taps"
@@ -84,10 +84,10 @@
       ],
       [
         "Stock alerts",
-        "Know when a fast-moving item is running low. In Pro."
+        "Know when a fast-moving item is running low."
       ]
     ],
-    "plan": "Pro is the usual choice for bars: stock, expenses, reports and staff salaries.",
+    "plan": "One plan covers it all: stock, expenses, reports and staff salaries.",
     "art": "bar",
     "short": "Bar & pub",
     "stamp": "Open tabs"
@@ -107,18 +107,18 @@
       ],
       [
         "Weighing scale",
-        "Connect a weighing scale so loose items are billed by weight. In Pro."
+        "Connect a weighing scale so loose items are billed by weight."
       ],
       [
         "Expiry alerts",
-        "See what expires soon, before it has to be thrown away. In Pro."
+        "See what expires soon, before it has to be thrown away."
       ],
       [
         "Udhar book",
-        "Keep credit for regular customers, with part payments and reminders. In Pro."
+        "Keep credit for regular customers, with part payments and reminders."
       ]
     ],
-    "plan": "Pro suits most sweet shops because of the scale, stock and udhar book.",
+    "plan": "One plan includes the weighing scale, stock, expiry alerts and the udhar book.",
     "art": "laddu",
     "short": "Bakery",
     "stamp": "By the kilo"
@@ -142,14 +142,14 @@
       ],
       [
         "Stock and expenses",
-        "Track what each day costs to run. In Pro."
+        "Track what each day costs to run."
       ],
       [
         "Zomato and Swiggy",
         "Not live yet: connecting them needs partner approval. Until then, enter those orders as delivery bills."
       ]
     ],
-    "plan": "Start on Basic; move to Pro for stock, expenses and reports.",
+    "plan": "One plan includes stock, expenses, reports and delivery-app orders.",
     "art": "delivery",
     "short": "Cloud kitchen",
     "stamp": "Delivery"
@@ -180,7 +180,7 @@
         "Billing keeps going when the internet drops."
       ]
     ],
-    "plan": "Basic covers a single busy counter. More counters need more logins: Pro or Custom.",
+    "plan": "One plan with unlimited logins: add every counter and every person at no extra cost.",
     "art": "dosa",
     "short": "Quick service",
     "stamp": "Token 42"

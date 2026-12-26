@@ -16,13 +16,14 @@
     try { return new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100); }
     catch (e) { return cur + ' ' + (minor / 100).toFixed(2); }
   }
-  var ROLE_NAME = { founder: 'Founder', ceo: 'CEO', cmo: 'CMO' };
+  var ROLE_NAME = { founder: 'Founder', ceo: 'CEO', cmo: 'CMO', team: 'Team member' };
   var TABS = [
-    ['overview', 'Overview', ['founder', 'ceo', 'cmo']],
-    ['renewals', 'Renewals', ['founder', 'ceo', 'cmo']],
+    ['overview', 'Overview', ['founder', 'ceo', 'cmo', 'team']],
+    ['renewals', 'Renewals', ['founder', 'ceo', 'cmo', 'team']],
     ['payments', 'Payments', ['founder', 'ceo']],
     ['accounts', 'Accounts', ['founder', 'ceo']],
-    ['shops', 'Shops', ['founder', 'ceo', 'cmo']],
+    ['shops', 'Shops', ['founder', 'ceo', 'cmo', 'team']],
+    ['demos', 'Demos', ['founder', 'ceo', 'cmo', 'team']],
     ['newshop', 'New shop', ['founder', 'ceo']],
     ['stores', 'App stores', ['founder', 'ceo']],
     ['team', 'Team', ['founder']],
@@ -34,7 +35,7 @@
   var canEdit = function () { return me && (me.role === 'founder' || me.role === 'ceo'); };
 
   function show(which) {
-    ['s-login', 's-setup', 's-mfa', 's-portal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
+    ['s-login', 's-setup', 's-ownpw', 's-mfa', 's-portal'].forEach(function (s) { $(s).classList.toggle('hidden', s !== which); });
     $('who').classList.toggle('hidden', which !== 's-portal');
   }
   function say(ok, msg) { $('p-ok').textContent = ok ? msg : ''; $('p-err').textContent = ok ? '' : msg; }
@@ -66,17 +67,46 @@
       });
     }).catch(function (e) { show('s-login'); $('login-err').textContent = plainErr(e); });
   }
-  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, USERNAME = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+  // A username (no @) is a KIRO team login made by the founder: kept as <username>@team.kirobill.com (no mailbox).
+  function loginEmail(v) { v = String(v || '').trim(); if (v.indexOf('@') >= 0) return EMAIL.test(v) ? v : ''; v = v.toLowerCase(); return USERNAME.test(v) ? v + '@team.kirobill.com' : ''; }
   $('login').onclick = function () {
-    var em = $('em').value.trim(), pw = $('pw').value;
-    if (!EMAIL.test(em) || !pw) { $('login-err').textContent = 'Type your email and password.'; return; }
+    var em = loginEmail($('em').value), pw = $('pw').value;
+    if (!em || !pw) { $('login-err').textContent = 'Type your email or username, and your password.'; return; }
     $('login-err').textContent = ''; $('login').disabled = true;
     sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
       $('login').disabled = false; $('pw').value = '';
-      if (r.error) { $('login-err').textContent = 'Email or password is wrong, or the email is not confirmed yet.'; return; }
-      afterPassword();
+      if (r.error) { $('login-err').textContent = 'The username or email, or the password, is wrong.'; return; }
+      checkOwnPassword();
     });
   };
+  // A login with a password the founder handed over must choose its own first (the server checks this too).
+  function checkOwnPassword() {
+    return sb.rpc('my_login_status').then(function (r) {
+      var st = r.data || {};
+      if (!r.error && st.kind === 'team' && st.must_change_password) { show('s-ownpw'); $('op-err').textContent = ''; $('op-pw').focus(); return; }
+      if (!r.error && st.kind === 'demo') { sb.auth.signOut(); show('s-login'); $('login-err').textContent = 'This is a demo login. Open it in the KIRO app: www.kirobill.com/app → Try a demo.'; return; }
+      afterPassword();
+    }, function () { afterPassword(); });
+  }
+  function callTeam(body) {
+    return sb.functions.invoke('team', { body: body }).then(function (r) {
+      if (!r.error) return r.data;
+      var ctx = r.error.context;
+      return (ctx && ctx.json ? ctx.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error((j && j.error) || 'Could not reach the server. Try again.'); });
+    });
+  }
+  $('op-go').onclick = function () {
+    var pw = $('op-pw').value, pw2 = $('op-pw2').value;
+    if (pw.length < 10 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) { $('op-err').textContent = 'Use at least 10 signs, with letters and numbers.'; return; }
+    if (pw !== pw2) { $('op-err').textContent = 'The two passwords are not the same.'; return; }
+    $('op-go').disabled = true; $('op-err').textContent = '';
+    callTeam({ action: 'own_password', password: pw }).then(function () {
+      $('op-go').disabled = false; $('op-pw').value = ''; $('op-pw2').value = '';
+      afterPassword();
+    }).catch(function (e) { $('op-go').disabled = false; $('op-err').textContent = e.message; });
+  };
+  $('op-out').onclick = function () { sb.auth.signOut().then(function () { show('s-login'); }); };
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
   $('forgot').onclick = function () {
     var em = $('em').value.trim();
@@ -142,7 +172,7 @@
     say(true, '');
     document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); t.tabIndex = t.dataset.tab === name ? 0 : -1; });
     TABS.forEach(function (t) { $('t-' + t[0]).classList.toggle('hidden', t[0] !== name); });
-    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, activity: loadLog }[name] || function () {})();
+    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, demos: loadDemos, activity: loadLog }[name] || function () {})();
   }
 
   // Overview
@@ -170,7 +200,7 @@
       $('bars').setAttribute('aria-label', 'Sign-ups per day for 30 days: ' + days.reduce(function (a, d) { return a + d.n; }, 0) + ' in total');
       var list = function (obj, names) { var k = Object.keys(obj || {}).sort(function (a, b) { return obj[b] - obj[a]; }); return k.length ? k.map(function (x) { return '<div><span>' + esc((names && names[x]) || x) + '</span><b>' + esc(obj[x]) + '</b></div>'; }).join('') : '<p class="muted">No shops yet.</p>'; };
       $('by-country').innerHTML = list(o.by_country, { IN: 'India', AE: 'UAE', GB: 'United Kingdom', US: 'United States', CA: 'Canada', AU: 'Australia' });
-      $('by-plan').innerHTML = list(o.by_plan, { basic: 'Basic', pro: 'Pro', custom: 'Custom', none: 'No plan' });
+      $('by-plan').innerHTML = list(o.by_plan, { basic: 'KIRO (old Basic)', pro: 'KIRO', custom: 'KIRO, more outlets', none: 'No plan' });
     }).catch(function (e) { say(false, e.message); });
   }
 
@@ -341,14 +371,13 @@
   function openPlan(s) {
     planShop = s; $('plan-err').textContent = '';
     $('plan-title').textContent = 'Plan: ' + s.name;
-    $('p-plan').value = ['basic', 'pro', 'custom'].indexOf(s.plan_code) >= 0 ? s.plan_code : 'pro';
+    $('p-plan').value = 'pro';                                  // one plan (26 Dec 2026); every old code means it
     $('p-status').value = ['active', 'trial', 'paused', 'cancelled', 'expired'].indexOf(s.status) >= 0 ? s.status : 'active';
     var end = s.current_period_end ? new Date(s.current_period_end) : new Date(Date.now() + 365 * 864e5);
     $('p-end').value = end.toISOString().slice(0, 10); $('p-outlets').value = s.outlets || 1; $('p-reason').value = '';
     syncOutlets(); $('d-plan').showModal();
   }
-  function syncOutlets() { var c = $('p-plan').value === 'custom'; $('p-outlets').disabled = !c; if (!c) $('p-outlets').value = 1; }
-  $('p-plan').onchange = syncOutlets;
+  function syncOutlets() { $('p-outlets').disabled = false; }
   $('plan-cancel').onclick = function () { $('d-plan').close(); };
   $('plan-save').onclick = function () {
     var reason = $('p-reason').value.trim(), outlets = parseInt($('p-outlets').value, 10), end = $('p-end').value;
@@ -356,7 +385,7 @@
     if (!end) { $('plan-err').textContent = 'Choose the date it is valid till.'; return; }
     if (!(outlets >= 1 && outlets <= 500)) { $('plan-err').textContent = 'Outlets must be 1 to 500.'; return; }
     $('plan-save').disabled = true;
-    rpc('admin_set_plan_logged', { p_company: planShop.company_id, p_plan_code: $('p-plan').value, p_status: $('p-status').value,
+    rpc('admin_set_plan_logged', { p_company: planShop.company_id, p_plan_code: outlets > 1 ? 'custom' : 'pro', p_status: $('p-status').value,
       p_period_end: new Date(end + 'T23:59:59+05:30').toISOString(), p_outlets: outlets, p_reason: reason }).then(function () {
       $('plan-save').disabled = false; $('d-plan').close(); say(true, 'Plan saved for ' + planShop.name + '.'); loadShops();
     }).catch(function (e) { $('plan-save').disabled = false; $('plan-err').textContent = e.message; });
@@ -537,14 +566,22 @@
     rpc('admin_team').then(function (d) {
       team = d || [];
       $('team-rows').innerHTML = team.map(function (t, k) {
-        return '<tr><td><b>' + esc(t.name || '') + '</b></td><td>' + esc(t.email) + '</td><td><span class="badge">' + esc(ROLE_NAME[t.role] || t.role) + '</span></td><td>' + (t.last_sign_in_at ? fmtDT(t.last_sign_in_at) : '<span class="muted">never</span>') + '</td>' +
-          '<td>' + (t.email === (me && me.email) ? '<span class="muted">You</span>' : '<button type="button" class="ghost sm" data-tm-edit="' + k + '">Change</button> <button type="button" class="red sm" data-tm-del="' + k + '">Remove</button>') + '</td></tr>';
+        var sign = t.username ? 'Username: <b>' + esc(t.username) + '</b>' + (t.must_change_password ? ' <span class="muted">(has not set own password yet)</span>' : '') : esc(t.email);
+        return '<tr><td><b>' + esc(t.name || '') + '</b></td><td>' + sign + '</td><td><span class="badge">' + esc(ROLE_NAME[t.role] || t.role) + '</span></td><td>' + (t.last_sign_in_at ? fmtDT(t.last_sign_in_at) : '<span class="muted">never</span>') + '</td>' +
+          '<td>' + (t.email === (me && me.email) ? '<span class="muted">You</span>' : (t.username ? '<button type="button" class="ghost sm" data-tm-reset="' + k + '">New password</button> ' : '<button type="button" class="ghost sm" data-tm-edit="' + k + '">Change</button> ') + '<button type="button" class="red sm" data-tm-del="' + k + '">Remove</button>') + '</td></tr>';
       }).join('');
     }).catch(function (e) { say(false, e.message); });
   }
   $('team-rows').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.tmEdit != null) { var t = team[+b.dataset.tmEdit]; $('tm-email').value = t.email; $('tm-name').value = t.name || ''; $('tm-role').value = t.role; $('tm-email').focus(); }
+    if (b.dataset.tmReset != null) {
+      var u = team[+b.dataset.tmReset];
+      if (!window.confirm('Make a new one-time password for ' + (u.name || u.username) + '? Their old password stops working at once.')) return;
+      b.disabled = true;
+      callTeam({ action: 'team_reset', user_id: u.user_id }).then(function (d) { b.disabled = false; showPw('New password for ' + (u.name || d.username), d.username, d.password, 'They sign in at www.kirobill.com/admin/ with this, then choose their own password.'); loadTeam(); })
+        .catch(function (x) { b.disabled = false; say(false, x.message); });
+    }
     if (b.dataset.tmDel != null) {
       var r = team[+b.dataset.tmDel];
       if (!window.confirm('Remove ' + (r.name || r.email) + ' from the KIRO team? They are signed out at once.')) return;
@@ -570,6 +607,67 @@
   };
   $('tm-done').onclick = function () { $('tm-code').textContent = ''; $('tm-out').classList.add('hidden'); };
 
+  // ----- hand-out logins (26 Dec 2026): a username and one password, shown once
+  function showPw(title, user, pass, how) {
+    $('pw-title').textContent = title; $('pw-user').textContent = user; $('pw-pass').textContent = pass; $('pw-how').textContent = how;
+    $('pw-out').classList.remove('hidden');
+    var box = $('pw-out'); if (box.parentNode !== document.querySelector('.pane:not(.hidden) .card')) { var c = document.querySelector('.pane:not(.hidden) .card'); if (c) c.appendChild(box); }
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function hidePw() { $('pw-user').textContent = ''; $('pw-pass').textContent = ''; $('pw-out').classList.add('hidden'); }
+  $('pw-done').onclick = hidePw;
+  $('pw-copy').onclick = function () {
+    var t = $('pw-title').textContent + '\nUsername: ' + $('pw-user').textContent + '\nPassword: ' + $('pw-pass').textContent + '\n' + $('pw-how').textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { say(true, 'Copied. Send it to them privately.'); }, function () { say(false, 'Could not copy. Select the text and copy it.'); });
+  };
+  $('tu-make').onclick = function () {
+    var u = $('tu-user').value.trim().toLowerCase(), nm = $('tu-name').value.trim(), role = $('tu-role').value;
+    if (!USERNAME.test(u)) { say(false, 'Username: 3 to 30 small letters or numbers (dot, dash and underscore allowed).'); return; }
+    if (!nm) { say(false, 'Type their name.'); return; }
+    $('tu-make').disabled = true; hidePw();
+    callTeam({ action: 'team_login', username: u, name: nm, role: role }).then(function (d) {
+      $('tu-make').disabled = false; $('tu-user').value = ''; $('tu-name').value = '';
+      say(true, nm + ' can now sign in as ' + d.username + '.'); loadTeam();
+      showPw(nm + ' (' + (ROLE_NAME[role] || role) + ')', d.username, d.password, 'Sign in at www.kirobill.com/admin/ with this username and password. You will choose your own password, then set up the authenticator app.');
+    }).catch(function (e) { $('tu-make').disabled = false; say(false, e.message); });
+  };
+
+  // Demos (founder, CEO, CMO, team)
+  var demos = [];
+  function loadDemos() {
+    rpc('admin_demos').then(function (d) {
+      demos = d || [];
+      $('demo-rows').innerHTML = demos.map(function (x, k) {
+        var live = !x.ended;
+        return '<tr><td><b>' + esc(x.username) + '</b></td><td>' + esc(x.shop_name || '') + ' <span class="muted">' + esc(x.shop_no || '') + '</span></td><td class="muted">' + esc(x.note || '') + '</td>' +
+          '<td>' + (live ? fmtD(x.expires_at) : '<span class="muted">Ended</span>') + '</td><td>' + (x.last_seen_at ? fmtDT(x.last_seen_at) : '<span class="muted">not yet</span>') + '</td>' +
+          '<td>' + (live ? '<button type="button" class="ghost sm" data-dm-reset="' + k + '">New password</button> <button type="button" class="red sm" data-dm-end="' + k + '">End now</button>' : '') + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="muted">No demos yet.</td></tr>';
+    }).catch(function (e) { say(false, e.message); });
+  }
+  var DEMO_HOW = 'Open www.kirobill.com/app on a phone, tablet or computer, tap "Try a demo", then type this username and password. It is a practice shop: no real money.';
+  $('dm-make').onclick = function () {
+    $('dm-make').disabled = true; hidePw();
+    callTeam({ action: 'demo_create', shop: $('dm-shop').value.trim(), country: 'IN', type: $('dm-type').value, days: +$('dm-days').value, note: $('dm-note').value.trim() }).then(function (d) {
+      $('dm-make').disabled = false; $('dm-shop').value = ''; $('dm-note').value = '';
+      say(true, 'Demo ready until ' + fmtD(d.expires_at) + '.'); loadDemos();
+      showPw('KIRO demo, until ' + fmtD(d.expires_at), d.username, d.password, DEMO_HOW);
+    }).catch(function (e) { $('dm-make').disabled = false; say(false, e.message); });
+  };
+  $('demo-rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dmReset != null) {
+      var x = demos[+b.dataset.dmReset]; b.disabled = true;
+      callTeam({ action: 'demo_reset', company_id: x.company_id }).then(function (d) { b.disabled = false; showPw('KIRO demo, new password', d.username, d.password, DEMO_HOW); })
+        .catch(function (er) { b.disabled = false; say(false, er.message); });
+    }
+    if (b.dataset.dmEnd != null) {
+      var y = demos[+b.dataset.dmEnd];
+      if (!window.confirm('End the demo ' + y.username + ' now? It stops working at once.')) return;
+      rpc('admin_end_demo', { p_company: y.company_id }).then(function () { say(true, 'Demo ' + y.username + ' ended.'); loadDemos(); }).catch(function (er) { say(false, er.message); });
+    }
+  });
+
   // Activity (founder)
   function loadLog() {
     rpc('admin_portal_log', { p_limit: 300 }).then(function (d) {
@@ -579,7 +677,7 @@
     }).catch(function (e) { say(false, e.message); });
   }
 
-  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterPassword(); else show('s-login'); });
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) checkOwnPassword(); else show('s-login'); });
   sb.auth.onAuthStateChange(function (ev) {
     if (ev !== 'PASSWORD_RECOVERY' || settingUp) return;
     var np = window.prompt('Type a new password (at least 10 characters).');

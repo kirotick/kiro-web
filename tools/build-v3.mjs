@@ -114,18 +114,19 @@ for (const t of types) {
 const countries = JSON.parse(read(path.join(src, 'data/countries.json')));
 const portrait = (c, cls, lazy) => `<picture class="${cls}"><source srcset="assets/v3/people/${c.slug}.webp" type="image/webp"><img src="assets/v3/people/${c.slug}.jpg" width="560" height="630" alt="${esc(c.portraitAlt)}"${lazy ? ' loading="lazy"' : ''}></picture>`;
 const TICK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>';
+// One plan (owner decision 26 Dec 2026): everything included, unlimited logins, priced per outlet, paid yearly.
 function plansFor(c) {
   const li = (x) => `<li>${TICK}${esc(x)}</li>`;
-  const plan = (cls, flag, name, who, price, extra, items, btn) =>
-    `        <article class="plan${cls}">${flag}\n          <h3>${name}</h3>\n          <p class="plan-who">${who}</p>\n          <p class="plan-price">${esc(price)} <small>a year</small></p>${extra}\n          <ul>${items.map(li).join('')}</ul>\n          ${btn}\n        </article>`;
-  return '      <div class="plans">\n' + [
-    plan('', '', 'Basic', 'For one counter getting started', c.basic, '', ['Billing: ' + c.pay, 'Menu, tables and kitchen tickets', 'Printed and WhatsApp bills', '3 logins, 1 outlet'], '<a class="btn btn-line" href="contact.html#demo">Ask for Basic</a>'),
-    plan(' plan-pro', '<span class="plan-flag">Most shops pick this</span>', 'Pro', 'For a busy restaurant with a team', c.pro, '', ['Everything in Basic', 'Stock, expenses and ' + c.credit.toLowerCase(), c.reports, 'Staff attendance and salaries', '8 logins, 1 outlet, priority support'], '<a class="btn btn-solid" href="contact.html#demo">Ask for Pro</a>'),
-    plan('', '', 'Custom', 'For more than one outlet', c.custom, `\n          <p class="plan-extra">+ ${esc(c.outlet)} a year for each extra outlet</p>`, ['Everything in Pro', 'Branches and more logins', 'Help moving your old data', 'A support person for your team'], '<a class="btn btn-line" href="contact.html">Talk to us</a>'),
-  ].join('\n') + '\n      </div>';
+  const tax = c.code === 'IN' ? '18% GST' : 'local taxes';
+  const items = ['Billing: ' + c.pay, 'Menu, tables, kitchen tickets and kitchen screen', 'Stock, expenses and ' + c.credit.toLowerCase(), c.reports,
+    'Delivery apps and table QR ordering', 'Staff attendance and salaries', 'Unlimited logins', 'Each extra outlet is one more plan'];
+  return '      <div class="plans plans-one">\n' +
+    `        <article class="plan plan-pro">\n          <h3>KIRO</h3>\n          <p class="plan-who">Everything KIRO does, for one outlet</p>\n` +
+    `          <p class="plan-price">${esc(c.plan)} <small>a year + ${tax}</small></p>\n          <p class="plan-extra">About ${esc(c.month)} a month, paid once a year</p>\n` +
+    `          <ul>${items.map(li).join('')}</ul>\n          <a class="btn btn-solid" href="contact.html#demo">Ask for KIRO</a>\n        </article>\n      </div>`;
 }
 for (const c of countries) {
-  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'basic', 'pro', 'custom', 'outlet', 'priceNote', 'priceIn', 'portraitAlt', 'apps', 'scan']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
+  for (const k of ['slug', 'code', 'flag', 'name', 'word', 'theme', 'money', 'tax', 'bill', 'lead', 'tail', 'intro', 'pay', 'credit', 'reports', 'plan', 'month', 'priceNote', 'priceIn', 'portraitAlt', 'apps', 'scan']) if (!c[k]) throw new Error(`country ${c.slug || '?'}: "${k}" is missing`);
   if (!/^[a-z-]+$/.test(c.slug)) throw new Error('bad slug ' + c.slug);
   const links = countries.map((o) => `<li><a href="${o.slug}.html"${o.slug === c.slug ? ' aria-current="page"' : ''}>${o.flag} ${esc(o.name)}</a></li>`).join('');
   const payNote = c.code === 'IN' ? '' : 'Paying from outside India? <a href="contact.html">Talk to us</a> and we will set up your yearly plan.';
@@ -140,7 +141,7 @@ function countryCards() {
           ${portrait(c, 'country-pic', true).replace(/alt="[^"]*"/, 'alt=""')}
           <span class="country-flag" aria-hidden="true">${c.flag}</span>
           <h3 class="country-name">${esc(c.name)}</h3>
-          <dl class="country-facts"><div><dt>Money</dt><dd>${esc(c.money)}</dd></div><div><dt>Tax</dt><dd>${esc(c.tax)}</dd></div><div><dt>Basic</dt><dd>${esc(c.basic)} a year</dd></div></dl>
+          <dl class="country-facts"><div><dt>Money</dt><dd>${esc(c.money)}</dd></div><div><dt>Tax</dt><dd>${esc(c.tax)}</dd></div><div><dt>KIRO plan</dt><dd>${esc(c.plan)} a year</dd></div></dl>
           <span class="country-go">See ${c.code === 'IN' ? 'plans' : 'prices'} for ${esc(c.name)}</span>
         </a></li>`).join('\n');
 }

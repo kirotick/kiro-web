@@ -29,10 +29,18 @@ jobs:
         with:
           repository: kirotick/kiro-pos
           path: ws/kiro-pos
+      - name: Pick the matching branch (same name as this branch if it exists, else main)
+        id: pair
+        run: |
+          b="${{ github.head_ref || github.ref_name }}"
+          for r in kiro-qa-testing; do
+            if git ls-remote --exit-code --heads "https://github.com/kirotick/$r.git" "$b" >/dev/null 2>&1; then echo "${r//-/_}=$b" >> "$GITHUB_OUTPUT"; else echo "${r//-/_}=main" >> "$GITHUB_OUTPUT"; fi
+          done
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: kirotick/kiro-qa-testing
           path: ws/kiro-qa-testing
+          ref: ${{ steps.pair.outputs.kiro_qa_testing }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       - name: Website v3 build is up to date (sources in web/src/v3)
@@ -41,12 +49,12 @@ jobs:
       - name: Cloudflare Pages rules can be made from netlify.toml
         working-directory: ws/kiro-web
         run: node tools/cf-pages.mjs --check
-      - name: Page tests (shop card from a paid bill, table QR order page) - every check must pass
+      - name: Page tests (shop card, table QR order page, founder portal) - every check must pass
         working-directory: ws/kiro-web
         run: |
           python3 -m pip install --user --break-system-packages playwright==1.63.0 && python3 -m playwright install --with-deps chromium
           (cd web/site && python3 -m http.server 8765 >/dev/null 2>&1 &); sleep 1
-          for t in tools/test-shop-card.py tools/test-table-page.py; do
+          for t in tools/test-shop-card.py tools/test-table-page.py tools/portal-tests/run.py tools/portal-tests/stores.py tools/portal-tests/handout.py; do
             out=$(python3 "$t") || { echo "$out"; exit 1; }
             echo "$out" | tail -1
             echo "$out" | tail -1 | grep -qE '(^| )0 failed' || { echo "$out" | grep FAIL; exit 1; }

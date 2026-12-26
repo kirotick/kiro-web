@@ -32,7 +32,7 @@ export function initContact(): void {
     let first = '';
     for (const k of Object.keys(errs)) { setErr(k, errs[k]!); if (errs[k] && !first) first = k; }
     if (first) { (document.getElementById('f-' + first) as HTMLElement).focus(); return; }
-    const msg = `Hi KIRO, please call me about a demo.\nName: ${v.name}\nMobile: +91 ${v.phone}\nShop: ${v.shop}\nType: ${v.type}\nState: ${v.state}\nPlan: ${v.plan}`;
+    const msg = `Hi KIRO, please call me about a demo.\nName: ${v.name}\nMobile: +91 ${v.phone}\nShop: ${v.shop}\nType: ${v.type}\nState: ${v.state}\nOutlets: ${v.plan}`;
     window.open(WA + encodeURIComponent(msg), '_blank', 'noopener');
     done.querySelector('[data-done-name]')!.textContent = v.name;
     done.querySelector('[data-done-shop]')!.textContent = v.shop;
