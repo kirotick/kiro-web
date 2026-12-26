@@ -119,3 +119,8 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; margin: 6px 
 .qrlic .sm { margin-left: 6px; vertical-align: middle; }
 /* hand-out logins (26 Dec 2026): username and password on one line each */
 .setupcode b.code { display: inline-block; font-size: 22px; letter-spacing: .08em; margin: 0; word-break: break-all; }
+/* Narrow phones: the name shrinks (ellipsis) so the top bar never scrolls sideways. */
+.top { min-width: 0; }
+.who { min-width: 0; }
+#who-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 420px) { .top { padding: 10px 12px; gap: 8px; } .who { gap: 6px; } .who .badge { flex: none; } #out { flex: none; } }
