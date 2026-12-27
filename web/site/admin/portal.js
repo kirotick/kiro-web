@@ -108,26 +108,51 @@
   };
   $('op-out').onclick = function () { sb.auth.signOut().then(function () { show('s-login'); }); };
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
+  // Forgot password (owner 27 Dec 2026): we email an 8-digit code; they type it here with a new password.
+  // Same screen and same check as the first-time setup code (a Supabase recovery code), so one path is tested.
+  var resetMode = false;
+  function setupScreen(reset) {
+    resetMode = reset;
+    $('su-title').textContent = reset ? 'Reset your password' : 'Set up your login';
+    $('su-intro').textContent = reset ? 'We emailed you an 8-digit code. Type it here with a new password. The code works once.' : 'The KIRO founder gave you a setup code. It works once.';
+    $('su-code-l').textContent = reset ? 'Code from the email' : 'Setup code';
+    $('su-go').textContent = reset ? 'Set new password' : 'Set password and continue';
+    $('su-resend').classList.toggle('hidden', !reset);
+    $('su-err').textContent = ''; show('s-setup'); $(reset ? 'su-code' : 'su-em').focus();
+  }
+  function sendReset(em) {
+    return sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+  }
   $('forgot').onclick = function () {
     var em = $('em').value.trim();
-    if (!EMAIL.test(em)) { $('login-err').textContent = 'Type your email first.'; return; }
-    sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname }).then(function () {
-      $('login-err').textContent = 'If that email has an account, a reset link is on its way.';
-    });
+    if (!EMAIL.test(em)) { $('login-err').textContent = 'Type your email first, then click Forgot password.'; return; }
+    $('forgot').disabled = true;
+    sendReset(em).then(function () {
+      $('forgot').disabled = false; $('su-em').value = em; setupScreen(true);
+    }, function () { $('forgot').disabled = false; $('login-err').textContent = 'Could not send the code. Check the internet and try again.'; });
+  };
+  $('su-resend').onclick = function () {
+    var em = $('su-em').value.trim();
+    if (!EMAIL.test(em)) { $('su-err').textContent = 'Type your email.'; return; }
+    $('su-resend').disabled = true;
+    sendReset(em).then(function () { $('su-err').textContent = 'A new code is on its way. Use the newest email.'; },
+      function () { $('su-err').textContent = 'Could not send the code. Try again.'; })
+      .then(function () { setTimeout(function () { $('su-resend').disabled = false; }, 30000); });
   };
   // First time: the founder's setup code (a one-time Supabase recovery code) + a new password, then the authenticator.
   var settingUp = false;
-  $('first').onclick = function () { $('su-em').value = $('em').value.trim(); $('su-err').textContent = ''; show('s-setup'); $('su-em').focus(); };
+  $('first').onclick = function () { $('su-em').value = $('em').value.trim(); setupScreen(false); };
   $('su-back').onclick = function () { show('s-login'); };
   $('su-go').onclick = function () {
     var em = $('su-em').value.trim(), code = $('su-code').value.trim(), pw = $('su-pw').value, pw2 = $('su-pw2').value;
     if (!EMAIL.test(em)) { $('su-err').textContent = 'Type your email.'; return; }
-    if (!/^[0-9]{6,10}$/.test(code)) { $('su-err').textContent = 'Type the setup code (numbers only).'; return; }
+    code = code.replace(/\s/g, '');
+    if (!/^[0-9]{6,10}$/.test(code)) { $('su-err').textContent = resetMode ? 'Type the 8-digit code from the email.' : 'Type the setup code (numbers only).'; return; }
     if (pw.length < 10) { $('su-err').textContent = 'The password needs at least 10 characters.'; return; }
     if (pw !== pw2) { $('su-err').textContent = 'The two passwords are not the same.'; return; }
     $('su-err').textContent = ''; $('su-go').disabled = true; settingUp = true;
     sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }).then(function (r) {
-      if (r.error) throw new Error('That code is wrong, used or expired. Ask the founder for a new one.');
+      if (r.error) throw new Error(resetMode ? 'That code is wrong, used or expired. Click Send a new code.' : 'That code is wrong, used or expired. Ask the founder for a new one.');
       return sb.auth.updateUser({ password: pw }).then(function (u) { if (u.error) throw new Error(plainErr(u.error)); });
     }).then(function () {
       settingUp = false; $('su-go').disabled = false; $('su-code').value = ''; $('su-pw').value = ''; $('su-pw2').value = '';
