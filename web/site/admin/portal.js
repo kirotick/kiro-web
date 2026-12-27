@@ -85,7 +85,7 @@
     return sb.rpc('my_login_status').then(function (r) {
       var st = r.data || {};
       if (!r.error && st.kind === 'team' && st.must_change_password) { show('s-ownpw'); $('op-err').textContent = ''; $('op-pw').focus(); return; }
-      if (!r.error && st.kind === 'demo') { sb.auth.signOut(); show('s-login'); $('login-err').textContent = 'This is a demo login. Open it in the KIRO app: www.kirobill.com/app → Try a demo.'; return; }
+      if (!r.error && st.kind === 'demo') { sb.auth.signOut(); show('s-login'); $('login-err').textContent = 'This is a demo login. Open it in the KIRO app: www.kirobill.com/app → Sign in.'; return; }
       afterPassword();
     }, function () { afterPassword(); });
   }
@@ -670,7 +670,8 @@
       }).join('') || '<tr><td colspan="6" class="muted">No demos yet.</td></tr>';
     }).catch(function (e) { say(false, e.message); });
   }
-  var DEMO_HOW = 'Open www.kirobill.com/app on a phone, tablet or computer, tap "Try a demo", then type this username and password. It is a practice shop: no real money.';
+  // KIRO app v3.9 (27 Dec 2026): the first screen is one Sign in box; a device that already has a shop cannot open a demo.
+  var DEMO_HOW = 'Open www.kirobill.com/app on a phone, tablet or computer that does not have a KIRO shop (or in a private browser window), tap Sign in, then type this username and password. It is a practice shop: no real money.';
   $('dm-make').onclick = function () {
     $('dm-make').disabled = true; hidePw();
     callTeam({ action: 'demo_create', shop: $('dm-shop').value.trim(), country: 'IN', type: $('dm-type').value, days: +$('dm-days').value, note: $('dm-note').value.trim() }).then(function (d) {

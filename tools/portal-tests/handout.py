@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ok('no page errors (first sign-in)', not errs, errs); ctx.close()
     # ---- a demo login is not for the portal ----
     ctx, pg, errs = page(b, 'role=cmo&demologin')
-    ok('a demo login is sent to the app, not the portal', pg.locator('#s-login').is_visible() and 'Try a demo' in pg.locator('#login-err').inner_text())
+    ok('a demo login is sent to the app, not the portal', pg.locator('#s-login').is_visible() and 'Sign in' in pg.locator('#login-err').inner_text())
     ctx.close()
     # ---- founder makes a username login and a new password ----
     for w in (1280, 390):
@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg.fill('#dm-shop', 'Meena Tiffins'); pg.select_option('#dm-days', '3'); pg.fill('#dm-note', 'Meena, Kukatpally'); pg.locator('#dm-make').click(); pg.wait_for_timeout(500)
     c = calls(pg, 'fn:team')[-1]
     ok('demo request sends shop, type, days and note', c[1]['action'] == 'demo_create' and c[1]['days'] == 3 and c[1]['shop'] == 'Meena Tiffins' and c[1]['note'] == 'Meena, Kukatpally', c)
-    ok('demo shows its username and password with the app steps', pg.locator('#pw-out').is_visible() and pg.locator('#pw-user').inner_text().startswith('demo') and 'Try a demo' in pg.locator('#pw-how').inner_text())
+    ok('demo shows its username and password with the app steps', pg.locator('#pw-out').is_visible() and pg.locator('#pw-user').inner_text().startswith('demo') and 'Sign in' in pg.locator('#pw-how').inner_text())
     ok('the password box sits on the Demos tab', pg.evaluate("document.querySelector('#t-demos').contains(document.querySelector('#pw-out'))"))
     ok('the demo is listed with its end date and note', 'Meena Tiffins' in pg.locator('#demo-rows').inner_text() and 'Meena, Kukatpally' in pg.locator('#demo-rows').inner_text())
     pg.on('dialog', lambda d: d.accept())
