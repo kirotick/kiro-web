@@ -77,7 +77,8 @@
       } },
       auth: { signInWithPassword: function (a) { calls.push(['signIn', { email: a.email }]); return Promise.resolve(a.password === 'wrong' ? { data: {}, error: { message: 'Invalid login credentials' } } : { data: { session: {} }, error: null }); },
         getSession: function () { return Promise.resolve({ data: { session: /nosession/.test(location.hash) ? null : { user: {} } } }); },
-        verifyOtp: function (a) { calls.push(['verifyOtp', a]); return Promise.resolve(a.token === '482913' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Token has expired or is invalid' } }); },
+        resetPasswordForEmail: function (em) { calls.push(['reset', em]); return Promise.resolve({ data: {}, error: null }); },
+        verifyOtp: function (a) { calls.push(['verifyOtp', a]); return Promise.resolve(a.token === '482913' || a.token === '48291357' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Token has expired or is invalid' } }); },
         updateUser: function (a) { calls.push(['updateUser', { len: a.password.length }]); return Promise.resolve({ data: {}, error: null }); },
         mfa: { getAuthenticatorAssuranceLevel: function () { return Promise.resolve({ data: { currentLevel: 'aal2' } }); } },
         onAuthStateChange: function () {}, signOut: function () { return Promise.resolve({}); } }

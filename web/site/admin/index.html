@@ -29,15 +29,16 @@
 
   <!-- 1b. first time: setup code from the founder -->
   <section id="s-setup" class="card narrow hidden">
-    <h1>Set up your login</h1>
-    <p class="muted">The KIRO founder gave you a 6-digit setup code. It works once.</p>
+    <h1 id="su-title">Set up your login</h1>
+    <p class="muted" id="su-intro">The KIRO founder gave you a setup code. It works once.</p>
     <label>Email<input id="su-em" type="email" autocomplete="username"></label>
-    <label>Setup code<input id="su-code" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></label>
+    <label><span id="su-code-l">Setup code</span><input id="su-code" inputmode="numeric" maxlength="10" autocomplete="one-time-code"></label>
     <label>New password<input id="su-pw" type="password" autocomplete="new-password" minlength="10"></label>
     <label>Type the password again<input id="su-pw2" type="password" autocomplete="new-password"></label>
     <p class="muted">At least 10 characters. Next you set up the authenticator app.</p>
     <p class="err" id="su-err" role="alert"></p>
     <button type="button" id="su-go" class="gold">Set password and continue</button>
+    <button type="button" id="su-resend" class="ghost hidden">Send a new code</button>
     <button type="button" id="su-back" class="ghost">Back to sign in</button>
   </section>
 
