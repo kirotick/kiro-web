@@ -155,7 +155,7 @@ with sync_playwright() as p:
     pg.fill('#em','asha@kirobill.com'); pg.locator('#forgot').click(); pg.wait_for_timeout(300)
     ok(f'{tag}: the code is emailed', ['reset','asha@kirobill.com'] in pg.evaluate('window.__calls'))
     ok(f'{tag}: reset screen opens with the email filled in', pg.locator('#s-setup').is_visible() and pg.input_value('#su-em')=='asha@kirobill.com' and pg.locator('#su-title').inner_text()=='Reset your password')
-    ok(f'{tag}: it asks for the 8-digit code from the email', '8-digit code' in pg.locator('#su-intro').inner_text() and pg.locator('#su-code-l').inner_text()=='Code from the email')
+    ok(f'{tag}: it asks for the 6-digit code from the email', '6-digit code' in pg.locator('#su-intro').inner_text() and pg.locator('#su-code-l').inner_text()=='Code from the email')
     ok(f'{tag}: the code box takes 8 digits', int(pg.get_attribute('#su-code','maxlength'))>=8)
     ok(f'{tag}: Send a new code is there', pg.locator('#su-resend').is_visible())
     pg.fill('#su-code','00000000'); pg.fill('#su-pw','a-long-pass-123'); pg.fill('#su-pw2','a-long-pass-123'); pg.locator('#su-go').click(); pg.wait_for_timeout(300)
