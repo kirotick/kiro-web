@@ -108,13 +108,13 @@
   };
   $('op-out').onclick = function () { sb.auth.signOut().then(function () { show('s-login'); }); };
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
-  // Forgot password (owner 27 Dec 2026): we email an 8-digit code; they type it here with a new password.
+  // Forgot password (owner 27 Dec 2026): we email a 6-digit code; they type it here with a new password.
   // Same screen and same check as the first-time setup code (a Supabase recovery code), so one path is tested.
   var resetMode = false;
   function setupScreen(reset) {
     resetMode = reset;
     $('su-title').textContent = reset ? 'Reset your password' : 'Set up your login';
-    $('su-intro').textContent = reset ? 'We emailed you an 8-digit code. Type it here with a new password. The code works once.' : 'The KIRO founder gave you a setup code. It works once.';
+    $('su-intro').textContent = reset ? 'We emailed you a 6-digit code. Type it here with a new password. The code works once.' : 'The KIRO founder gave you a setup code. It works once.';
     $('su-code-l').textContent = reset ? 'Code from the email' : 'Setup code';
     $('su-go').textContent = reset ? 'Set new password' : 'Set password and continue';
     $('su-resend').classList.toggle('hidden', !reset);
@@ -147,7 +147,7 @@
     var em = $('su-em').value.trim(), code = $('su-code').value.trim(), pw = $('su-pw').value, pw2 = $('su-pw2').value;
     if (!EMAIL.test(em)) { $('su-err').textContent = 'Type your email.'; return; }
     code = code.replace(/\s/g, '');
-    if (!/^[0-9]{6,10}$/.test(code)) { $('su-err').textContent = resetMode ? 'Type the 8-digit code from the email.' : 'Type the setup code (numbers only).'; return; }
+    if (!/^[0-9]{6,10}$/.test(code)) { $('su-err').textContent = resetMode ? 'Type the 6-digit code from the email.' : 'Type the setup code (numbers only).'; return; }
     if (pw.length < 10) { $('su-err').textContent = 'The password needs at least 10 characters.'; return; }
     if (pw !== pw2) { $('su-err').textContent = 'The two passwords are not the same.'; return; }
     $('su-err').textContent = ''; $('su-go').disabled = true; settingUp = true;
