@@ -90,8 +90,16 @@ input, textarea { caret-color: currentColor; }
 /* Header: on top of the dark hero. Computers get the full menu; phones get a call button and ☰ (like a native app). */
 .site-head { position: absolute; inset: 0 0 auto 0; z-index: 20; color: var(--fg); }
 .head-bar { display: flex; align-items: center; gap: var(--s-3); min-height: 84px; }
-.logo { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 12px; background: #FFFFFF; text-decoration: none; }
-.logo img { display: block; height: 28px; width: auto; }
+/* The KIRO word, no white box (owner request 28 Dec 2026): bigger, drawn in the bright KIRO button red so it reads on
+   the dark page tops (the deep logo red is too dark there), and white on the blue page top. The image stays for its
+   size and its "KIRO home" name; its shape paints the colour. High-contrast mode shows the plain image. */
+.logo { display: inline-flex; align-items: center; padding: 0; border-radius: 0; text-decoration: none;
+  --logo-c: var(--btn-red); background: var(--logo-c);
+  -webkit-mask: url("kiro-logo.png") center / contain no-repeat; mask: url("kiro-logo.png") center / contain no-repeat; }
+.logo img { display: block; height: 44px; width: auto; opacity: 0; }
+body:has(.page-hero.hero-object) .logo { --logo-c: #FFFFFF; }
+@media (max-width: 700px) { .logo img { height: 34px; } }
+@media (forced-colors: active) { .logo { background: none; -webkit-mask: none; mask: none; } .logo img { opacity: 1; } }
 .nav { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
 .nav-links { display: flex; gap: .3rem; }
 .nav-links a {
