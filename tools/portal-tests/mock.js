@@ -12,6 +12,15 @@
     admin_me: function () { return ok({ role: role, name: role === 'founder' ? 'Founder' : role.toUpperCase(), email: role + '@kiro.in' }); },
     admin_overview: function () { return ok({ shops: shops.length, new_7d: 1, new_30d: 1, paying_shops: 0, by_status: { trial: 1 }, trials_ending_48h: 1, signups_30d: [], by_country: { IN: 1 }, by_plan: { pro: 1 } }); },
     admin_list_shops: function () { return ok(shops.slice()); },
+    admin_offers: function () { return ok(Object.keys(window.__offers || {}).map(function (k) { return window.__offers[k]; })); },
+    admin_set_offer: function (a) {
+      var p = a.p, list = 1499900, base = p.kind === 'percent' ? Math.round(list * (100 - p.value) / 100) : p.kind === 'amount_off' ? list - p.value : p.value;
+      base = Math.max(85, Math.min(base, list)); var gst = Math.round(base * 0.18), end = new Date(Date.now() + p.days * 864e5).toISOString();
+      var q = { total_paise: base + gst, base_paise: base, gst_paise: gst, list_paise: list };
+      window.__offers = window.__offers || {}; window.__offers[p.company_id] = { company_id: p.company_id, kind: p.kind, value: p.value, ends_at: end, reason: p.reason, live: true, quote: q };
+      return ok({ ok: true, ends_at: end, quote: q });
+    },
+    admin_clear_offer: function (a) { if (window.__offers) delete window.__offers[a.p_company]; return ok({ ok: true }); },
     admin_accounts: function () { return ok([{ user_id: 'u1', company_id: 'c1', shop_no: 'KR-IN-00001', shop: 'Chai Corner', person: 'Ravi', role: 'owner', email: 'ravi@x.in', phone: null, last_sign_in_at: null, email_confirmed: true, locked: false }]); },
     admin_create_shop: function (a) {
       if (role === 'cmo') return err('not_allowed: your portal role (cmo) cannot do this');

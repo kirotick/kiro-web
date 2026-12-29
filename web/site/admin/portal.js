@@ -243,8 +243,45 @@
       (live ? '<button type="button" class="red sm" data-sub="stop" data-k="' + k + '">Stop</button>' : '') +
       (!live && s.status && new Date(s.current_period_end) > new Date() ? '<button type="button" class="ghost sm" data-sub="resume" data-k="' + k + '">Resume</button>' : '') + '</div>';
   }
+  // ---------- plan discounts (owner 29 Dec 2026): Founder and CEO; one per shop, with an end date and a reason ----------
+  var offers = {};
+  function offerText(o) {
+    var v = o.kind === 'percent' ? o.value + '% off' : o.kind === 'amount_off' ? money(o.value, 'INR') + ' off' : 'special price ' + money(o.value, 'INR') + ' + GST';
+    return v + (o.live ? ' till ' + fmtD(o.ends_at) : ' (ended)');
+  }
+  function openDisc(s) {
+    disc = s; var o = offers[s.company_id];
+    $('disc-title').textContent = 'Discount: ' + s.name + ' (' + (s.shop_no || '') + ')';
+    $('disc-now').textContent = o ? 'Now: ' + offerText(o) + '. Total ' + money(o.quote.total_paise, 'INR') + ' incl. GST. Reason: ' + o.reason : 'No discount now. Normal price: Rs 14,999 + 18% GST = ' + money(1769882, 'INR') + ' a year.';
+    $('disc-kind').value = o && o.live ? o.kind : 'percent';
+    $('disc-val').value = o && o.live ? (o.kind === 'percent' ? o.value : String(o.value / 100)) : '';
+    $('disc-days').value = '30'; $('disc-reason').value = ''; $('disc-err').textContent = '';
+    $('disc-clear').classList.toggle('hidden', !o); discHint();
+    $('d-disc').showModal();
+  }
+  var disc = null;
+  function discHint() { $('disc-unit').textContent = $('disc-kind').value === 'percent' ? '% off (1 to 99)' : $('disc-kind').value === 'amount_off' ? 'Rs off the yearly price' : 'Rs a year, before GST'; }
+  $('disc-kind').addEventListener('change', discHint);
+  $('disc-cancel').onclick = function () { $('d-disc').close(); };
+  $('disc-go').onclick = function () {
+    var kind = $('disc-kind').value, raw = $('disc-val').value.replace(/[, ]/g, ''), reason = $('disc-reason').value.trim(), v;
+    if (kind === 'percent') { if (!/^\d{1,2}$/.test(raw) || +raw < 1) { $('disc-err').textContent = 'Type a percent from 1 to 99.'; return; } v = +raw; }
+    else { if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) { $('disc-err').textContent = 'Type an amount in rupees, like 3000.'; return; } v = Math.round(Number(raw) * 100); }
+    if (reason.length < 3) { $('disc-err').textContent = 'Type a short reason.'; return; }
+    $('disc-go').disabled = true;
+    rpc('admin_set_offer', { p: { company_id: disc.company_id, kind: kind, value: v, days: +$('disc-days').value, reason: reason } }).then(function (r) {
+      $('disc-go').disabled = false; $('d-disc').close();
+      say(true, 'Discount saved for ' + disc.name + '. They now pay ' + money(r.quote.total_paise, 'INR') + ' incl. GST, till ' + fmtD(r.ends_at) + '.');
+      loadShops();
+    }).catch(function (e) { $('disc-go').disabled = false; $('disc-err').textContent = e.message.replace(/^invalid_input:\s*/, ''); });
+  };
+  $('disc-clear').onclick = function () {
+    rpc('admin_clear_offer', { p_company: disc.company_id }).then(function () { $('d-disc').close(); say(true, 'Discount removed for ' + disc.name + '. Normal price again.'); loadShops(); })
+      .catch(function (e) { $('disc-err').textContent = e.message; });
+  };
   function loadShops() {
-    return rpc('admin_list_shops').then(function (d) { shops = d || []; drawShops(); drawRenewals(); }).catch(function (e) { say(false, e.message); });
+    var offersP = canEdit() ? rpc('admin_offers').then(function (d) { offers = {}; (d || []).forEach(function (o) { offers[o.company_id] = o; }); }).catch(function () { offers = {}; }) : Promise.resolve();
+    return Promise.all([rpc('admin_list_shops'), offersP]).then(function (r) { shops = r[0] || []; drawShops(); drawRenewals(); }).catch(function (e) { say(false, e.message); });
   }
   function drawRenewals() {
     var soon = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { return !x.s.current_period_end || new Date(x.s.current_period_end) - new Date() < 30 * 864e5 || !liveOf(x.s); })
@@ -259,9 +296,10 @@
     $('shop-count').textContent = shops.length + (shops.length === 1 ? ' shop' : ' shops');
     $('shop-rows').innerHTML = shops.map(function (s, k) { return { s: s, k: k }; }).filter(function (x) { var lic = (x.s.licence_no || '').toLowerCase(); return !q || ((x.s.shop_no || '') + ' ' + x.s.name + ' ' + (x.s.owner_email || '') + ' ' + lic + ' ' + lic.replace(/-/g, '')).toLowerCase().indexOf(q) >= 0; }).map(function (x) {
       var s = x.s, k = x.k;
-      return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span>' + (s.licence_no ? '<div class="muted lic" title="Licence number">' + esc(s.licence_no) + '</div>' : '') + '</td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
+      var of = offers[s.company_id];
+      return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span>' + (of && of.live ? '<div><span class="tag t-wait" title="' + esc(of.reason) + '">' + esc(offerText(of)) + '</span></div>' : '') + (s.licence_no ? '<div class="muted lic" title="Licence number">' + esc(s.licence_no) + '</div>' : '') + '</td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
         '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
-        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button>' + (s.licence_no ? '<button type="button" class="ghost sm" data-lic="' + k + '">Send licence</button>' : '') + '</div>' + subButtons(k) : '') + '</td></tr>';
+        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button><button type="button" class="ghost sm" data-disc="' + k + '">Discount</button>' + (s.licence_no ? '<button type="button" class="ghost sm" data-lic="' + k + '">Send licence</button>' : '') + '</div>' + subButtons(k) : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="11" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
   }
   $('shop-q').addEventListener('input', drawShops);
@@ -344,7 +382,8 @@
     }).catch(function (e) { $('act-go').disabled = false; $('act-err').textContent = e.message; });
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people], button[data-lic]'); if (!b) return;
+    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people], button[data-lic], button[data-disc]'); if (!b) return;
+    if (b.dataset.disc != null) { openDisc(shops[+b.dataset.disc]); return; }
     if (b.dataset.people != null) { openPeople(shops[+b.dataset.people]); return; }
     if (b.dataset.lic != null) { openLicence(shops[+b.dataset.lic]); return; }
     if (b.dataset.sub) openAct(b.dataset.sub, shops[+b.dataset.k]);

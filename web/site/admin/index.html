@@ -235,6 +235,22 @@
   </form>
 </dialog>
 
+<dialog id="d-disc">
+  <form method="dialog" class="stack">
+    <h3 id="disc-title">Discount</h3>
+    <p class="muted" id="disc-now"></p>
+    <div class="row">
+      <label class="grow">Kind<select id="disc-kind"><option value="percent">% off</option><option value="amount_off">Rs off</option><option value="price">Special price</option></select></label>
+      <label class="grow">Amount<input id="disc-val" inputmode="decimal" placeholder="20"><span class="muted" id="disc-unit"></span></label>
+    </div>
+    <label>For how long<select id="disc-days"><option value="1">1 day</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+    <label>Reason (saved in the shop's log)<input id="disc-reason" maxlength="200" placeholder="Diwali offer, referral, test…"></label>
+    <p class="muted">GST 18% is added on the discounted price. The total never goes below Rs 1. After the end date the normal price comes back by itself.</p>
+    <p class="err" id="disc-err" role="alert"></p>
+    <div class="row"><button type="button" class="red grow hidden" id="disc-clear">Remove discount</button><button type="button" class="ghost grow" id="disc-cancel">Cancel</button><button type="button" class="gold grow" id="disc-go">Save discount</button></div>
+  </form>
+</dialog>
+
 <dialog id="d-plan">
   <form method="dialog" class="stack">
     <h3 id="plan-title">Change plan</h3>

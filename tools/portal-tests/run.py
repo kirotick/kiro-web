@@ -25,9 +25,28 @@ with sync_playwright() as p:
       pg.locator('[data-tab=shops]').click(); pg.wait_for_timeout(200)
       ok(f'{tag}: shop number shown', 'KR-IN-00001' in pg.locator('#shop-rows').inner_text())
       ok(f'{tag}: no People button', pg.locator('[data-people]').count()==0)
+      ok(f'{tag}: no Discount button', pg.locator('[data-disc]').count()==0)
       ok(f'{tag}: no page errors', not errs, errs); ctx.close(); continue
     ok(f'{tag}: New shop tab', 'New shop' in tabs, tabs)
     pg.locator('[data-tab=shops]').click(); pg.wait_for_timeout(200)
+    # ---------- plan discounts (owner 29 Dec 2026) ----------
+    pg.locator('[data-disc]').first.click(); pg.wait_for_timeout(200)
+    ok(f'{tag}: Discount opens with the normal price', pg.locator('#d-disc[open]').count()==1 and '17,698.82' in pg.inner_text('#disc-now'), pg.inner_text('#disc-now'))
+    pg.click('#disc-go'); pg.wait_for_timeout(200)
+    ok(f'{tag}: MUST REFUSE: no amount', 'percent' in pg.inner_text('#disc-err'))
+    pg.fill('#disc-val','20'); pg.click('#disc-go'); pg.wait_for_timeout(200)
+    ok(f'{tag}: MUST REFUSE: no reason', 'reason' in pg.inner_text('#disc-err'))
+    pg.fill('#disc-reason','Diwali offer'); pg.click('#disc-go'); pg.wait_for_timeout(500)
+    sent=[c for c in pg.evaluate('window.__calls') if c[0]=='admin_set_offer'][-1][1]['p']
+    ok(f'{tag}: sends 20 percent for 30 days with the reason', sent['kind']=='percent' and sent['value']==20 and sent['days']==30 and sent['reason']=='Diwali offer', sent)
+    ok(f'{tag}: says the new total', '14,159.06' in pg.locator('#p-ok').inner_text(), pg.locator('#p-ok').inner_text())
+    ok(f'{tag}: the shop row shows the discount', '20% off till' in pg.locator('#shop-rows').inner_text())
+    pg.locator('[data-disc]').first.click(); pg.wait_for_timeout(200)
+    pg.select_option('#disc-kind','price'); pg.fill('#disc-val','0.85'); pg.fill('#disc-reason','Razorpay test'); pg.select_option('#disc-days','1'); pg.click('#disc-go'); pg.wait_for_timeout(500)
+    sent=[c for c in pg.evaluate('window.__calls') if c[0]=='admin_set_offer'][-1][1]['p']
+    ok(f'{tag}: special price in paise (Rs 0.85 = 85), 1 day', sent['kind']=='price' and sent['value']==85 and sent['days']==1, sent)
+    pg.locator('[data-disc]').first.click(); pg.wait_for_timeout(200); pg.click('#disc-clear'); pg.wait_for_timeout(500)
+    ok(f'{tag}: Remove discount', any(c[0]=='admin_clear_offer' for c in pg.evaluate('window.__calls')) and 'off till' not in pg.locator('#shop-rows').inner_text())
     ok(f'{tag}: shop number column', 'KR-IN-00001' in pg.locator('#shop-rows').inner_text())
     pg.fill('#shop-q','kr-in-00001'); pg.wait_for_timeout(100)
     ok(f'{tag}: search by shop number finds it', pg.locator('#shop-rows tr').count()==1 and 'Chai Corner' in pg.locator('#shop-rows').inner_text())
