@@ -144,6 +144,21 @@
   to = "/favicon.png"
   status = 200
 
+# Attendance machines (kiro-database 0030, Edge Function "bio"). ZKTeco-family machines (eSSL, Realtime, Identix)
+# always call /iclock/... at the root of the server they are given, so www.kirobill.com passes those calls on.
+# Hikvision and the open punch API use /bio/... . The query string (the machine's serial number) is passed on as is.
+[[redirects]]
+  from = "/iclock/*"
+  to = "https://smpqzjflsmtwkprrrbdw.supabase.co/functions/v1/bio/iclock/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/bio/*"
+  to = "https://smpqzjflsmtwkprrrbdw.supabase.co/functions/v1/bio/bio/:splat"
+  status = 200
+  force = true
+
 # The KKC shop was renamed KIRO LUX and moved from /kkc/ to /lux/. Old links keep working.
 [[redirects]]
   from = "/kkc/*"
