@@ -86,7 +86,7 @@
     return sb.rpc('my_login_status').then(function (r) {
       var st = r.data || {};
       if (!r.error && st.kind === 'team' && st.must_change_password) { show('s-ownpw'); $('op-err').textContent = ''; $('op-pw').focus(); return; }
-      if (!r.error && st.kind === 'demo') { sb.auth.signOut(); show('s-login'); $('login-err').textContent = 'This is a demo login. Open it in the KIRO app: www.kirobill.com/app → Sign in.'; return; }
+      if (!r.error && st.kind === 'demo') { sb.auth.signOut({ scope: 'local' }); show('s-login'); $('login-err').textContent = 'This is a demo login. Open it in the KIRO app: www.kirobill.com/app → Sign in.'; return; }
       afterPassword();
     }, function () { afterPassword(); });
   }
@@ -107,7 +107,7 @@
       afterPassword();
     }).catch(function (e) { $('op-go').disabled = false; $('op-err').textContent = e.message; });
   };
-  $('op-out').onclick = function () { sb.auth.signOut().then(function () { show('s-login'); }); };
+  $('op-out').onclick = function () { sb.auth.signOut({ scope: 'local' }).then(function () { show('s-login'); }); };
   $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('login').click(); });
   // Forgot password (owner 27 Dec 2026): we email a 6-digit code; they type it here with a new password.
   // Same screen and same check as the first-time setup code (a Supabase recovery code), so one path is tested.
@@ -171,7 +171,7 @@
     });
   };
   $('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('verify').click(); });
-  $('out').onclick = function () { $('tm-code').textContent = ''; $('tm-out').classList.add('hidden'); sb.auth.signOut().then(function () { me = null; shops = []; accounts = []; show('s-login'); }); };
+  $('out').onclick = function () { $('tm-code').textContent = ''; $('tm-out').classList.add('hidden'); sb.auth.signOut({ scope: 'local' }).then(function () { me = null; shops = []; accounts = []; show('s-login'); }); };
 
   // ----- the portal
   function start() {
