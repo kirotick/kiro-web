@@ -305,8 +305,43 @@
   }
   $('shop-q').addEventListener('input', drawShops);
 
+  // Razorpay payments to KIRO: on or off (founder only; the CEO sees it). Server: 0034 admin_switches / admin_set_razorpay.
+  var rzpOn = true;
+  function drawRzp(d) {
+    rzpOn = d.razorpay_on !== false;
+    var sw = $('rzp-sw'), founder = me && me.role === 'founder';
+    sw.setAttribute('aria-checked', String(rzpOn)); sw.classList.toggle('off', !rzpOn); $('rzp-lbl').textContent = rzpOn ? 'On' : 'Off';
+    sw.disabled = !founder; sw.title = founder ? '' : 'Only the founder can change this';
+    $('rzp-state').textContent = (rzpOn ? 'On: new shops can pay online.' : 'Off: new shops cannot pay online right now.') +
+      (d.changed_at ? ' Changed ' + fmtDT(d.changed_at) + (d.reason ? ' (' + d.reason + ')' : '') + '.' : '');
+  }
+  function loadRzp() {
+    rpc('admin_switches', {}).then(drawRzp).catch(function (e) {
+      $('rzp-state').textContent = /admin_switches|function/i.test(e.message) ? 'The switch is not on the server yet (database update 0034).' : e.message;
+      $('rzp-sw').disabled = true;
+    });
+  }
+  function setRzp(on, why) {
+    $('rzp-sw').disabled = true;
+    return rpc('admin_set_razorpay', { p_on: on, p_reason: why || null }).then(function () {
+      say(true, on ? 'Razorpay payments to KIRO are on.' : 'Razorpay payments to KIRO are off.'); loadRzp();
+    }).catch(function (e) { $('rzp-sw').disabled = false; throw e; });
+  }
+  $('rzp-sw').onclick = function () {
+    if (rzpOn) { $('rzp-reason').value = ''; $('rzp-err').textContent = ''; $('d-rzp').showModal(); $('rzp-reason').focus(); return; }
+    setRzp(true).catch(function (e) { say(false, e.message); });
+  };
+  $('rzp-cancel').onclick = function () { $('d-rzp').close(); };
+  $('rzp-go').onclick = function () {
+    var why = $('rzp-reason').value.trim();
+    if (why.length < 3) { $('rzp-err').textContent = 'Write the reason (it is saved in the activity log).'; return; }
+    $('rzp-go').disabled = true;
+    setRzp(false, why).then(function () { $('rzp-go').disabled = false; $('d-rzp').close(); }, function (e) { $('rzp-go').disabled = false; $('rzp-err').textContent = e.message; });
+  };
+
   // Payments
   function loadPayments() {
+    loadRzp();
     rpc('admin_plan_payments', { p_limit: 200, p_offset: 0 }).then(function (d) {
       d = d || [];
       var by = {}; d.forEach(function (p) { by[p.currency_code] = (by[p.currency_code] || 0) + Number(p.amount_minor); });

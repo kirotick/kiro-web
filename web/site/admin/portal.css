@@ -124,3 +124,13 @@ label.inline { display: inline-flex; gap: 8px; align-items: center; margin: 6px 
 .who { min-width: 0; }
 #who-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 420px) { .top { padding: 10px 12px; gap: 8px; } .who { gap: 6px; } .who .badge { flex: none; } #out { flex: none; } }
+
+/* Razorpay on/off switch (31 Dec 2026) */
+.rzp-sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 14px 6px 6px; border-radius: 999px; border: 1px solid #c9c2b8; background: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.rzp-sw .rzp-knob { position: relative; width: 52px; height: 30px; border-radius: 999px; background: #2E7A49; transition: background .2s; }
+.rzp-sw .rzp-knob::after { content: ''; position: absolute; top: 3px; left: 25px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .2s; }
+.rzp-sw.off .rzp-knob { background: #8A817A; }
+.rzp-sw.off .rzp-knob::after { left: 3px; }
+.rzp-sw:disabled { cursor: not-allowed; opacity: .6; }
+.rzp-sw:focus-visible { outline: 3px solid #E06A26; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rzp-sw .rzp-knob, .rzp-sw .rzp-knob::after { transition: none; } }
