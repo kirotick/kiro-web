@@ -114,14 +114,14 @@
     <div class="pane hidden" id="t-team" role="tabpanel">
       <div class="card">
         <h2>KIRO team</h2>
-        <p class="muted">Founder: everything. CEO: everything except the team and the activity log. CMO: growth numbers and shops, no money, no emails, no changes.</p>
+        <p class="muted">Founder: everything. CEO: everything except the team and the activity log. CMO: growth numbers and shops, no money, no emails, no changes. Sales and Team member: demos and the overview only.</p>
         <div class="tablewrap"><table><thead><tr><th>Name</th><th>Sign-in</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody id="team-rows"></tbody></table></div>
         <h2>Add with a username and one password</h2>
         <p class="muted">KIRO makes a strong one-time password. Give the username and password to the person yourself (in person or by phone). At their first sign-in they choose their own password, then set up the authenticator app. Until then they can see nothing.</p>
         <div class="row">
           <input id="tu-user" placeholder="Username, like ravi.sales" aria-label="Username" maxlength="30" autocapitalize="off" spellcheck="false">
           <input id="tu-name" placeholder="Name" aria-label="Name" maxlength="60">
-          <select id="tu-role" aria-label="Role"><option value="team">Team member</option><option value="cmo">CMO</option><option value="ceo">CEO</option><option value="founder">Founder</option></select>
+          <select id="tu-role" aria-label="Role"><option value="sales">Sales</option><option value="team">Team member</option><option value="cmo">CMO</option><option value="ceo">CEO</option><option value="founder">Founder</option></select>
           <button type="button" class="gold" id="tu-make">Make login</button>
         </div>
         <div id="pw-out" class="setupcode hidden" role="status">
@@ -208,6 +208,29 @@
       </div>
     </div>
 
+    <div class="pane hidden" id="t-attendance" role="tabpanel">
+      <div class="card narrowish" style="margin-bottom:16px">
+        <h2>My attendance</h2>
+        <p class="muted" id="at-today">Loading…</p>
+        <div class="row"><button type="button" class="gold grow" id="at-in">Check in</button><button type="button" class="ghost grow" id="at-out">Check out</button></div>
+        <div class="tablewrap"><table><thead><tr><th>Day</th><th>In</th><th>Out</th><th>Hours</th><th></th></tr></thead><tbody id="at-mine"></tbody></table></div>
+      </div>
+      <div class="card hidden" id="at-team-card">
+        <h2>Team attendance</h2>
+        <div class="row">
+          <label class="grow">From<input type="date" id="at-from"></label>
+          <label class="grow">To<input type="date" id="at-to"></label>
+          <button type="button" class="ghost" id="at-load">Show</button>
+          <label class="hidden" id="at-start-wrap">Start time<input type="time" id="at-start"></label>
+          <button type="button" class="ghost hidden" id="at-start-save">Save start time</button>
+        </div>
+        <p class="muted" id="at-sum"></p>
+        <div class="tablewrap"><table><thead><tr><th>Name</th><th>Role</th><th class="num">Present</th><th class="num">Late</th><th class="num">Absent</th><th class="num">Leave</th><th class="num">Hours</th><th>Today</th><th></th></tr></thead><tbody id="at-team"></tbody></table></div>
+        <h2>Day by day</h2>
+        <div class="tablewrap"><table><thead><tr><th>Day</th><th>Name</th><th>In</th><th>Out</th><th>Hours</th><th>Status</th><th></th></tr></thead><tbody id="at-days"></tbody></table></div>
+      </div>
+    </div>
+
     <div class="pane hidden" id="t-activity" role="tabpanel">
       <div class="card">
         <h2>Portal activity</h2>
@@ -248,6 +271,29 @@
     <p class="muted">GST 18% is added on the discounted price. The total never goes below Rs 1. After the end date the normal price comes back by itself.</p>
     <p class="err" id="disc-err" role="alert"></p>
     <div class="row"><button type="button" class="red grow hidden" id="disc-clear">Remove discount</button><button type="button" class="ghost grow" id="disc-cancel">Cancel</button><button type="button" class="gold grow" id="disc-go">Save discount</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-del">
+  <form method="dialog" class="stack">
+    <h3 id="del-title">Delete shop</h3>
+    <p class="muted">This deletes the shop and all its data (bills, menu, staff, devices) for good. Logins that belong only to this shop are removed too. KIRO team logins are never removed.</p>
+    <label>Type the shop number to confirm<input id="del-no" autocapitalize="characters" autocomplete="off" placeholder="KR-IN-00000"></label>
+    <label>Reason (saved in the activity log)<input id="del-reason" maxlength="200" placeholder="Test shop, old demo…"></label>
+    <p class="err" id="del-err" role="alert"></p>
+    <div class="row"><button type="button" class="ghost grow" id="del-cancel">Cancel</button><button type="button" class="red grow" id="del-go">Delete for good</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-atfix">
+  <form method="dialog" class="stack">
+    <h3 id="atfix-title">Correct a day</h3>
+    <label>Day<input type="date" id="atfix-day"></label>
+    <label>Status<select id="atfix-status"><option value="present">Present</option><option value="absent">Absent</option><option value="leave">On leave</option><option value="holiday">Holiday</option></select></label>
+    <div class="row"><label class="grow">In<input type="time" id="atfix-in"></label><label class="grow">Out<input type="time" id="atfix-out"></label></div>
+    <label>Reason (saved in the activity log)<input id="atfix-reason" maxlength="200" placeholder="Forgot to check in, sick leave…"></label>
+    <p class="err" id="atfix-err" role="alert"></p>
+    <div class="row"><button type="button" class="ghost grow" id="atfix-cancel">Cancel</button><button type="button" class="gold grow" id="atfix-go">Save</button></div>
   </form>
 </dialog>
 

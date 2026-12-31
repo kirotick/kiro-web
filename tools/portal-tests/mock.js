@@ -12,6 +12,26 @@
     admin_me: function () { return ok({ role: role, name: role === 'founder' ? 'Founder' : role.toUpperCase(), email: role + '@kiro.in' }); },
     admin_overview: function () { return ok({ shops: shops.length, new_7d: 1, new_30d: 1, paying_shops: 0, by_status: { trial: 1 }, trials_ending_48h: 1, signups_30d: [], by_country: { IN: 1 }, by_plan: { pro: 1 } }); },
     admin_list_shops: function () { return ok(shops.slice()); },
+    admin_delete_shop: function (a) {
+      var s = shops.filter(function (x) { return x.company_id === a.p_company; })[0];
+      if (role !== 'founder') return err('not_allowed: your portal role (' + role + ') cannot do this');
+      if (!s) return err('not_found: no such shop');
+      if (String(a.p_shop_no_typed).toUpperCase() !== s.shop_no) return err('invalid_input: type the shop number exactly');
+      if (window.__paidShop === s.company_id && !a.p_paid_ok) return ok({ ok: false, reason: 'paid' });
+      shops = shops.filter(function (x) { return x !== s; }); return ok({ ok: true, shop_no: s.shop_no, logins_removed: 1 });
+    },
+    team_my_attendance: function () { var t = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); return ok({ today: t, start_time: '10:00', days: (window.__myAtt || []).slice() }); },
+    team_check_in: function () { var t = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); window.__myAtt = [{ day: t, in_at: new Date().toISOString(), out_at: null, status: 'present', minutes: 0, late: false }]; return ok(window.__myAtt[0]); },
+    team_check_out: function () { if (!window.__myAtt || !window.__myAtt.length) return err('not_checked_in: check in first'); window.__myAtt[0].out_at = new Date().toISOString(); window.__myAtt[0].minutes = 1; return ok(window.__myAtt[0]); },
+    admin_team_attendance: function (a) {
+      if (role !== 'founder' && role !== 'ceo') return err('not_allowed: your portal role (' + role + ') cannot do this');
+      var t = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10), y = new Date(Date.now() + 330 * 60000 - 864e5).toISOString().slice(0, 10);
+      return ok({ today: t, start_time: window.__start || '10:00', people: [
+        { user_id: 'u1', name: 'Sana', role: 'sales', days: [{ day: y, in_at: y + 'T10:40:00+05:30', out_at: y + 'T18:00:00+05:30', status: 'present', minutes: 440, late: true }].concat(window.__fixed || []) },
+        { user_id: 'u2', name: 'Teja', role: 'team', days: [] }] });
+    },
+    admin_team_attendance_fix: function (a) { window.__fixed = [{ day: a.p_day, in_at: a.p_in, out_at: a.p_out, status: a.p_status, minutes: 0, late: false, corrected: true, correction: a.p_reason }]; return ok(window.__fixed[0]); },
+    admin_team_set_start: function (a) { window.__start = a.p_time; return ok({ ok: true, start_time: a.p_time }); },
     admin_offers: function () { return ok(Object.keys(window.__offers || {}).map(function (k) { return window.__offers[k]; })); },
     admin_set_offer: function (a) {
       var p = a.p, list = 1499900, base = p.kind === 'percent' ? Math.round(list * (100 - p.value) / 100) : p.kind === 'amount_off' ? list - p.value : p.value;
