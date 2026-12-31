@@ -31,6 +31,8 @@
         { user_id: 'u2', name: 'Teja', role: 'team', days: [] }] });
     },
     admin_team_attendance_fix: function (a) { window.__fixed = [{ day: a.p_day, in_at: a.p_in, out_at: a.p_out, status: a.p_status, minutes: 0, late: false, corrected: true, correction: a.p_reason }]; return ok(window.__fixed[0]); },
+    admin_switches: function () { if (role !== 'founder' && role !== 'ceo') return err('not_allowed: your portal role cannot do this'); return ok(window.__sw || { razorpay_on: true, changed_at: null, reason: null }); },
+    admin_set_razorpay: function (a) { if (role !== 'founder') return err('not_allowed: your portal role (' + role + ') cannot do this'); if (!a.p_on && !(a.p_reason && a.p_reason.length >= 3)) return err('invalid_input: say why payments are turned off'); window.__sw = { razorpay_on: a.p_on, changed_at: new Date().toISOString(), reason: a.p_reason }; return ok({ ok: true, razorpay_on: a.p_on }); },
     admin_team_set_start: function (a) { window.__start = a.p_time; return ok({ ok: true, start_time: a.p_time }); },
     admin_offers: function () { return ok(Object.keys(window.__offers || {}).map(function (k) { return window.__offers[k]; })); },
     admin_set_offer: function (a) {

@@ -89,6 +89,12 @@
     </div>
 
     <div class="pane hidden" id="t-payments" role="tabpanel">
+      <div class="card" id="rzp-card">
+        <div class="row"><div class="grow"><h2>Razorpay payments to KIRO</h2>
+          <p class="muted" id="rzp-note">New shops pay the yearly plan through your Razorpay account. Shops' own Razorpay (their customers paying them) is not changed here.</p></div>
+          <button type="button" class="rzp-sw" id="rzp-sw" role="switch" aria-checked="true" aria-labelledby="rzp-lbl"><span class="rzp-knob" aria-hidden="true"></span><span id="rzp-lbl">On</span></button></div>
+        <p class="muted" id="rzp-state" role="status"></p>
+      </div>
       <div class="card">
         <div class="row"><h2 class="grow">Plan payments</h2><span class="muted" id="pay-total"></span></div>
         <div class="tablewrap"><table><thead><tr><th>Date</th><th>Shop</th><th class="num">Amount</th><th>How</th><th>Reference</th></tr></thead><tbody id="pay-rows"></tbody></table></div>
@@ -282,6 +288,16 @@
     <label>Reason (saved in the activity log)<input id="del-reason" maxlength="200" placeholder="Test shop, old demo…"></label>
     <p class="err" id="del-err" role="alert"></p>
     <div class="row"><button type="button" class="ghost grow" id="del-cancel">Cancel</button><button type="button" class="red grow" id="del-go">Delete for good</button></div>
+  </form>
+</dialog>
+
+<dialog id="d-rzp">
+  <form method="dialog" class="stack">
+    <h3>Turn off Razorpay payments to KIRO?</h3>
+    <p class="muted">New shops will not be able to pay the yearly plan online. They are told to call or WhatsApp the KIRO team, and you record their payment by hand. Payments already made are still checked and recorded.</p>
+    <label>Reason (saved in the activity log)<input id="rzp-reason" maxlength="200" placeholder="Razorpay account under review…"></label>
+    <p class="err" id="rzp-err" role="alert"></p>
+    <div class="row"><button type="button" class="ghost grow" id="rzp-cancel">Cancel</button><button type="button" class="red grow" id="rzp-go">Turn off</button></div>
   </form>
 </dialog>
 
