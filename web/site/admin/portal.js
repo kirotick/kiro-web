@@ -16,14 +16,15 @@
     try { return new Intl.NumberFormat(cur === 'INR' ? 'en-IN' : 'en-GB', { style: 'currency', currency: cur, maximumFractionDigits: minor % 100 ? 2 : 0 }).format(minor / 100); }
     catch (e) { return cur + ' ' + (minor / 100).toFixed(2); }
   }
-  var ROLE_NAME = { founder: 'Founder', ceo: 'CEO', cmo: 'CMO', team: 'Team member' };
+  var ROLE_NAME = { founder: 'Founder', ceo: 'CEO', cmo: 'CMO', team: 'Team member', sales: 'Sales' };
   var TABS = [
-    ['overview', 'Overview', ['founder', 'ceo', 'cmo', 'team']],
+    ['overview', 'Overview', ['founder', 'ceo', 'cmo', 'team', 'sales']],
     ['renewals', 'Renewals', ['founder', 'ceo', 'cmo', 'team']],
     ['payments', 'Payments', ['founder', 'ceo']],
     ['accounts', 'Accounts', ['founder', 'ceo']],
-    ['shops', 'Shops', ['founder', 'ceo', 'cmo', 'team']],
-    ['demos', 'Demos', ['founder', 'ceo', 'cmo', 'team']],
+    ['shops', 'Shops', ['founder', 'ceo', 'cmo', 'team', 'sales']],
+    ['demos', 'Demos', ['founder', 'ceo', 'cmo', 'team', 'sales']],
+    ['attendance', 'Attendance', ['founder', 'ceo', 'cmo', 'team', 'sales']],
     ['newshop', 'New shop', ['founder', 'ceo']],
     ['stores', 'App stores', ['founder', 'ceo']],
     ['team', 'Team', ['founder']],
@@ -197,7 +198,7 @@
     say(true, '');
     document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === name)); t.tabIndex = t.dataset.tab === name ? 0 : -1; });
     TABS.forEach(function (t) { $('t-' + t[0]).classList.toggle('hidden', t[0] !== name); });
-    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, demos: loadDemos, activity: loadLog }[name] || function () {})();
+    ({ overview: loadOverview, renewals: loadShops, payments: loadPayments, accounts: loadAccounts, shops: loadShops, newshop: resetNewShop, stores: loadStores, team: loadTeam, demos: loadDemos, attendance: loadAttendance, activity: loadLog }[name] || function () {})();
   }
 
   // Overview
@@ -299,7 +300,7 @@
       var of = offers[s.company_id];
       return '<tr><td><span class="shopno">' + esc(s.shop_no || '') + '</span>' + (of && of.live ? '<div><span class="tag t-wait" title="' + esc(of.reason) + '">' + esc(offerText(of)) + '</span></div>' : '') + (s.licence_no ? '<div class="muted lic" title="Licence number">' + esc(s.licence_no) + '</div>' : '') + '</td><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.country_code) + ' · since ' + fmtD(s.created_at) + '</div></td><td>' + esc(s.plan_code || '') + '</td><td>' + statusTag(s) + '</td><td>' + fmtD(s.current_period_end) + '</td>' +
         '<td>' + esc(s.outlets) + '</td><td>' + esc(s.owner_email || (me.role === 'cmo' ? '—' : '')) + '</td><td class="num">' + esc(s.staff_count) + '</td><td class="num">' + esc(s.bills_count) + '</td><td>' + (s.last_sync ? fmtD(s.last_sync) : '<span class="muted">never</span>') + '</td>' +
-        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button><button type="button" class="ghost sm" data-disc="' + k + '">Discount</button>' + (s.licence_no ? '<button type="button" class="ghost sm" data-lic="' + k + '">Send licence</button>' : '') + '</div>' + subButtons(k) : '') + '</td></tr>';
+        '<td>' + (canEdit() ? '<div class="acts"><button type="button" class="ghost sm" data-people="' + k + '">People &amp; devices</button><button type="button" class="ghost sm" data-plan="' + k + '">Plan</button><button type="button" class="ghost sm" data-disc="' + k + '">Discount</button>' + (s.licence_no ? '<button type="button" class="ghost sm" data-lic="' + k + '">Send licence</button>' : '') + (me.role === 'founder' ? '<button type="button" class="ghost sm danger" data-del="' + k + '">Delete</button>' : '') + '</div>' + subButtons(k) : '') + '</td></tr>';
     }).join('') || '<tr><td colspan="11" class="muted">No shops' + (q ? ' match.' : ' yet.') + '</td></tr>';
   }
   $('shop-q').addEventListener('input', drawShops);
@@ -382,7 +383,8 @@
     }).catch(function (e) { $('act-go').disabled = false; $('act-err').textContent = e.message; });
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people], button[data-lic], button[data-disc]'); if (!b) return;
+    var b = e.target.closest('button[data-sub], button[data-acc], button[data-plan], button[data-people], button[data-lic], button[data-disc], button[data-del]'); if (!b) return;
+    if (b.dataset.del != null) { openDel(shops[+b.dataset.del]); return; }
     if (b.dataset.disc != null) { openDisc(shops[+b.dataset.disc]); return; }
     if (b.dataset.people != null) { openPeople(shops[+b.dataset.people]); return; }
     if (b.dataset.lic != null) { openLicence(shops[+b.dataset.lic]); return; }
@@ -390,6 +392,102 @@
     else if (b.dataset.acc) openAct(b.dataset.acc, accounts[+b.dataset.k]);
     else openPlan(shops[+b.dataset.plan]);
   });
+
+
+  // ----- Delete a test or demo shop (founder only, 31 Dec 2026). Typed shop number + reason; a paid shop asks twice.
+  var delShop = null, delPaidOk = false;
+  function openDel(s) {
+    delShop = s; delPaidOk = false;
+    $('del-title').textContent = 'Delete ' + s.name + ' (' + (s.shop_no || '') + ')';
+    $('del-no').value = ''; $('del-reason').value = ''; $('del-err').textContent = ''; $('del-go').textContent = 'Delete for good'; $('del-go').disabled = false;
+    $('d-del').showModal();
+  }
+  $('del-cancel').onclick = function () { $('d-del').close(); };
+  $('del-go').onclick = function () {
+    var no = $('del-no').value.trim().toUpperCase(), why = $('del-reason').value.trim();
+    if (no !== String(delShop.shop_no || '').toUpperCase()) { $('del-err').textContent = 'Type the shop number exactly: ' + delShop.shop_no; return; }
+    if (why.length < 3) { $('del-err').textContent = 'Give a reason.'; return; }
+    $('del-go').disabled = true;
+    rpc('admin_delete_shop', { p_company: delShop.company_id, p_shop_no_typed: no, p_reason: why, p_paid_ok: delPaidOk }).then(function (d) {
+      $('del-go').disabled = false;
+      if (d && d.reason === 'paid') { delPaidOk = true; $('del-err').textContent = 'This shop has paid KIRO. Press the button again only if you are sure.'; $('del-go').textContent = 'Yes, delete a paid shop'; return; }
+      $('d-del').close(); say(true, (d.shop_no || delShop.shop_no) + ' deleted' + (d.logins_removed ? ', ' + d.logins_removed + ' logins removed.' : '.')); loadShops();
+    }).catch(function (e) { $('del-go').disabled = false; $('del-err').textContent = e.message; });
+  };
+
+  // ----- KIRO team attendance (31 Dec 2026): everyone checks in and out; founder and CEO see the team and correct days.
+  var atData = null, atFix = null;
+  function tHM(t) { return t ? new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : ''; }
+  function hm24(t) { return t ? new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) : ''; }
+  function hrs(m) { return m == null ? '' : (Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'); }
+  function dayName(d) { return new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }); }
+  var ST_NAME = { present: 'Present', absent: 'Absent', leave: 'On leave', holiday: 'Holiday' };
+  function stTag(a) {
+    if (!a) return '<span class="tag t-bad">Absent</span>';
+    if (a.status !== 'present') return '<span class="tag ' + (a.status === 'absent' ? 't-bad' : 't-wait') + '">' + ST_NAME[a.status] + '</span>';
+    return '<span class="tag t-ok">Present</span>' + (a.late ? ' <span class="tag t-wait">Late</span>' : '') + (a.corrected ? ' <span class="muted" title="' + esc(a.correction || '') + '">corrected</span>' : '');
+  }
+  function istDate(off) { var d = new Date(Date.now() + 330 * 60000 - (off || 0) * 864e5); return d.toISOString().slice(0, 10); }
+  function loadAttendance() {
+    rpc('team_my_attendance', { p_days: 14 }).then(function (d) {
+      var today = (d.days || []).filter(function (x) { return x.day === d.today; })[0];
+      $('at-today').textContent = !today ? 'Not checked in today. Work starts at ' + d.start_time + '.' :
+        today.out_at ? 'Today: in ' + tHM(today.in_at) + ', out ' + tHM(today.out_at) + ' (' + hrs(today.minutes) + ').' : 'Checked in at ' + tHM(today.in_at) + (today.late ? ' (late)' : '') + '. Working ' + hrs(today.minutes) + '.';
+      $('at-in').disabled = !!(today && !today.out_at && today.in_at);
+      $('at-out').disabled = !(today && today.in_at && !today.out_at);
+      $('at-mine').innerHTML = (d.days || []).map(function (a) { return '<tr><td>' + dayName(a.day) + '</td><td>' + tHM(a.in_at) + '</td><td>' + tHM(a.out_at) + '</td><td>' + hrs(a.minutes) + '</td><td>' + stTag(a) + '</td></tr>'; }).join('') || '<tr><td colspan="5" class="muted">No days yet.</td></tr>';
+    }).catch(function (e) { say(false, e.message); });
+    var boss = me.role === 'founder' || me.role === 'ceo';
+    $('at-team-card').classList.toggle('hidden', !boss);
+    $('at-start-wrap').classList.toggle('hidden', me.role !== 'founder'); $('at-start-save').classList.toggle('hidden', me.role !== 'founder');
+    if (boss) { if (!$('at-from').value) { $('at-from').value = istDate(6); $('at-to').value = istDate(0); } loadTeamAtt(); }
+  }
+  $('at-in').onclick = function () { $('at-in').disabled = true; rpc('team_check_in', {}).then(function () { say(true, 'Checked in.'); loadAttendance(); }).catch(function (e) { $('at-in').disabled = false; say(false, e.message); }); };
+  $('at-out').onclick = function () { $('at-out').disabled = true; rpc('team_check_out', {}).then(function () { say(true, 'Checked out.'); loadAttendance(); }).catch(function (e) { $('at-out').disabled = false; say(false, e.message); }); };
+  function workDays(from, to) { var out = [], d = new Date(from + 'T12:00:00Z'); while (d.toISOString().slice(0, 10) <= to) { if (d.getUTCDay() !== 0) out.push(d.toISOString().slice(0, 10)); d = new Date(d.getTime() + 864e5); } return out; }
+  function loadTeamAtt() {
+    var from = $('at-from').value, to = $('at-to').value;
+    rpc('admin_team_attendance', { p_from: from, p_to: to }).then(function (d) {
+      atData = d; $('at-start').value = d.start_time;
+      var days = workDays(from, to < d.today ? to : d.today), rows = [], tot = { p: 0, l: 0, a: 0 };
+      $('at-team').innerHTML = (d.people || []).map(function (p, i) {
+        var by = {}; p.days.forEach(function (a) { by[a.day] = a; });
+        var c = { p: 0, late: 0, a: 0, lv: 0, m: 0 };
+        days.forEach(function (day) {
+          var a = by[day];
+          if (!a) { if (day < d.today) c.a++; } else if (a.status === 'present') { c.p++; if (a.late) c.late++; c.m += a.minutes || 0; } else if (a.status === 'absent') c.a++; else c.lv++;
+          if (a || day < d.today) rows.push({ day: day, p: p, i: i, a: a });
+        });
+        tot.p += c.p; tot.l += c.late; tot.a += c.a;
+        var t = by[d.today];
+        return '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(ROLE_NAME[p.role] || p.role) + '</td><td class="num">' + c.p + '</td><td class="num">' + c.late + '</td><td class="num">' + c.a + '</td><td class="num">' + c.lv + '</td><td class="num">' + hrs(c.m) + '</td><td>' + (t ? (t.in_at ? 'In ' + tHM(t.in_at) + (t.out_at ? ' · out ' + tHM(t.out_at) : '') : stTag(t)) : '<span class="muted">Not in</span>') + '</td><td><button type="button" class="ghost sm" data-atfix="' + i + '|' + d.today + '">Correct</button></td></tr>';
+      }).join('') || '<tr><td colspan="9" class="muted">No team yet.</td></tr>';
+      rows.sort(function (x, y) { return x.day < y.day ? 1 : x.day > y.day ? -1 : x.p.name.localeCompare(y.p.name); });
+      $('at-days').innerHTML = rows.map(function (r) { var a = r.a; return '<tr><td>' + dayName(r.day) + '</td><td>' + esc(r.p.name) + '</td><td>' + tHM(a && a.in_at) + '</td><td>' + tHM(a && a.out_at) + '</td><td>' + hrs(a && a.minutes) + '</td><td>' + stTag(a) + '</td><td><button type="button" class="ghost sm" data-atfix="' + r.i + '|' + r.day + '">Correct</button></td></tr>'; }).join('') || '<tr><td colspan="7" class="muted">No days in this range.</td></tr>';
+      $('at-sum').textContent = days.length + ' work days (Sundays left out). Present ' + tot.p + ', late ' + tot.l + ', absent ' + tot.a + '. Late = more than 10 minutes after ' + d.start_time + '.';
+    }).catch(function (e) { say(false, e.message); });
+  }
+  $('at-load').onclick = loadTeamAtt;
+  $('at-start-save').onclick = function () { rpc('admin_team_set_start', { p_time: $('at-start').value }).then(function (d) { say(true, 'Start time is now ' + d.start_time + '.'); loadTeamAtt(); }).catch(function (e) { say(false, e.message); }); };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-atfix]'); if (!b || !atData) return;
+    var parts = b.dataset.atfix.split('|'), p = atData.people[+parts[0]], a = p.days.filter(function (x) { return x.day === parts[1]; })[0];
+    atFix = p; $('atfix-title').textContent = 'Correct a day: ' + p.name;
+    $('atfix-day').value = parts[1]; $('atfix-day').max = atData.today;
+    $('atfix-status').value = a ? a.status : 'present'; $('atfix-in').value = a && a.in_at ? hm24(a.in_at) : atData.start_time; $('atfix-out').value = a && a.out_at ? hm24(a.out_at) : '';
+    $('atfix-reason').value = ''; $('atfix-err').textContent = ''; $('d-atfix').showModal();
+  });
+  $('atfix-cancel').onclick = function () { $('d-atfix').close(); };
+  $('atfix-go').onclick = function () {
+    var day = $('atfix-day').value, st = $('atfix-status').value, why = $('atfix-reason').value.trim();
+    var t = function (v) { return v ? day + 'T' + v + ':00+05:30' : null; };
+    if (!day) { $('atfix-err').textContent = 'Choose the day.'; return; }
+    if (st === 'present' && !$('atfix-in').value) { $('atfix-err').textContent = 'Present needs an in time.'; return; }
+    if (why.length < 3) { $('atfix-err').textContent = 'Give a reason.'; return; }
+    rpc('admin_team_attendance_fix', { p_user: atFix.user_id, p_day: day, p_status: st, p_in: st === 'present' ? t($('atfix-in').value) : null, p_out: st === 'present' ? t($('atfix-out').value) : null, p_reason: why })
+      .then(function () { $('d-atfix').close(); say(true, 'Saved for ' + atFix.name + '.'); loadTeamAtt(); })
+      .catch(function (e) { $('atfix-err').textContent = e.message; });
+  };
 
   // Send licence: the owner keeps their shop number and licence number for support. It never signs anyone in,
   // so it is safe to send by WhatsApp, SMS or email. Nothing is sent by KIRO: WhatsApp opens with the text typed.
