@@ -59,3 +59,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .cd-opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.2; text-align: left; }
 .cd-opt:disabled { opacity: .55; }
 .cd-ic { font-size: 24px; width: 28px; text-align: center; }
+/* Start ordering (secure table sessions, 2 Jan 2027) */
+.gate { margin: 12px 0 0; padding: 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--amber); display: grid; gap: 10px; }
+.gate p { margin: 0; font-weight: 700; line-height: 1.35; }
+.gate.waiting { border-color: var(--amber); }
+.gate.denied { border-color: var(--line); color: var(--mute); }
+.gate-go { width: 100%; }

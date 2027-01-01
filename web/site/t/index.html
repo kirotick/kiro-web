@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Order at your table · KIRO</title>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="t.css?v=3">
-<script src="t.js?v=3" defer></script>
+<link rel="stylesheet" href="t.css?v=4">
+<script src="t.js?v=4" defer></script>
 </head>
 <body>
 <!-- Table QR ordering (owner request 25 Dec 2026). The table's code comes after "#", so it never reaches any server log.
@@ -17,6 +17,7 @@
   <p class="shop" id="shop"></p>
   <div class="top-row"><h1 id="table"></h1><button class="callbtn" id="call-btn" type="button" hidden>Call staff</button></div>
   <p class="callnote" id="call-note" role="status" hidden></p>
+  <div class="gate" id="gate" role="status" hidden><p id="gate-t"></p><button class="go gate-go" id="gate-go" type="button" hidden>Start ordering</button></div>
 </header>
 <main id="main" aria-live="polite">
   <p class="msg" id="msg">Opening the menu…</p>
