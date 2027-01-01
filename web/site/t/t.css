@@ -47,3 +47,15 @@ textarea { font: inherit; padding: 10px; border-radius: 12px; border: 1px solid 
 .foot { text-align: center; margin-top: 24px; font-size: 13px; color: var(--mute); }
 .foot a { color: inherit; font-weight: 700; }
 button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+
+/* Call staff (Stage 2, 1 Jan 2027) */
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.callbtn { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1; }
+.callbtn:disabled { opacity: .6; }
+.callnote { margin: 10px 0 0; padding: 12px 14px; border-radius: 14px; font-weight: 700; background: var(--card); border: 2px solid var(--amber); color: var(--ink); }
+.callnote.coming { border-color: var(--green); }
+.callnote.gone { border-color: var(--line); color: var(--mute); }
+.cd-opts { display: grid; gap: 10px; margin: 8px 0; }
+.cd-opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.2; text-align: left; }
+.cd-opt:disabled { opacity: .55; }
+.cd-ic { font-size: 24px; width: 28px; text-align: center; }
