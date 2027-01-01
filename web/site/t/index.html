@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Order at your table · KIRO</title>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="t.css?v=2">
-<script src="t.js?v=2" defer></script>
+<link rel="stylesheet" href="t.css?v=3">
+<script src="t.js?v=3" defer></script>
 </head>
 <body>
 <!-- Table QR ordering (owner request 25 Dec 2026). The table's code comes after "#", so it never reaches any server log.
@@ -43,10 +43,23 @@
   <form method="dialog" class="rv">
     <h2 id="cd-h">What do you need?</h2>
     <p class="rv-tax">The staff get this on their phones right away.</p>
-    <div class="cd-opts">
+    <div class="cd-opts" id="cd-main">
       <button class="cd-opt" type="button" data-kind="waiter"><span class="cd-ic" aria-hidden="true">&#128075;</span>Call a waiter</button>
-      <button class="cd-opt" type="button" data-kind="bill"><span class="cd-ic" aria-hidden="true">&#129534;</span>Ask for the bill</button>
-      <button class="cd-opt" type="button" data-kind="water"><span class="cd-ic" aria-hidden="true">&#128167;</span>Water, please</button>
+      <button class="cd-opt" type="button" data-next="water"><span class="cd-ic" aria-hidden="true">&#128167;</span>Water, please</button>
+      <button class="cd-opt" type="button" data-next="bill"><span class="cd-ic" aria-hidden="true">&#129534;</span>Ask for the bill</button>
+      <button class="cd-opt" type="button" data-kind="manager"><span class="cd-ic" aria-hidden="true">&#128100;</span>Call the manager</button>
+    </div>
+    <div class="cd-opts" id="cd-water" hidden>
+      <button class="cd-opt" type="button" data-kind="water" data-detail="normal"><span class="cd-ic" aria-hidden="true">&#129371;</span>Normal water</button>
+      <button class="cd-opt" type="button" data-kind="water" data-detail="bottle"><span class="cd-ic" aria-hidden="true">&#127862;</span>Bottled water</button>
+      <button class="cd-opt" type="button" data-kind="water" data-detail="warm"><span class="cd-ic" aria-hidden="true">&#9749;</span>Warm water</button>
+      <button class="ghost cd-back" type="button">Back</button>
+    </div>
+    <div class="cd-opts" id="cd-bill" hidden>
+      <button class="cd-opt" type="button" data-kind="bill" data-detail="upi"><span class="cd-ic" aria-hidden="true">&#128241;</span>I'll pay by UPI</button>
+      <button class="cd-opt" type="button" data-kind="bill" data-detail="card"><span class="cd-ic" aria-hidden="true">&#128179;</span>I'll pay by card</button>
+      <button class="cd-opt" type="button" data-kind="bill" data-detail="cash"><span class="cd-ic" aria-hidden="true">&#128181;</span>I'll pay by cash</button>
+      <button class="ghost cd-back" type="button">Back</button>
     </div>
     <p class="err" id="cd-err" role="alert"></p>
     <button class="ghost" value="cancel" type="submit">Close</button>
