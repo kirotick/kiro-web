@@ -168,7 +168,11 @@
 
   // Call staff (Stage 2, 1 Jan 2027; database 0035). One secret key per table on this phone, so asking again finds the
   // same call. The note shows "called" → "<first name> is coming" → gone when the waiter taps Done (or it times out).
-  var CALL_WORD = { waiter: 'a waiter', bill: 'the bill', water: 'water' }, callT = null;
+  var CALL_WORD = { waiter: 'a waiter', bill: 'the bill', water: 'water', manager: 'the manager' }, callT = null;
+  var CALL_DETAIL = { normal: 'normal water', bottle: 'bottled water', warm: 'warm water', cash: 'the bill (paying by cash)', upi: 'the bill (paying by UPI)', card: 'the bill (paying by card)' };
+  function callAsked(kind, detail) { return 'You asked for ' + (CALL_DETAIL[detail] || CALL_WORD[kind] || 'help') + '. The staff have been told.'; }
+  function callStep(which) { ['main', 'water', 'bill'].forEach(function (w) { $('cd-' + w).hidden = w !== which; });
+    $('cd-h').textContent = which === 'water' ? 'Which water?' : which === 'bill' ? 'How will you pay?' : 'What do you need?'; }
   function callKey(t) { var k = store('kiro-t-ck-' + t); if (!k) { k = rnd(32); store('kiro-t-ck-' + t, k); } return k; }
   function callShow(t) { if (!/^[2-9A-HJ-NP-Z]{20}$/.test(t || '')) return; $('call-btn').hidden = false; $('top').hidden = false; callWatch(t); }
   function callNote(text, cls) { var n = $('call-note'); if (!text) { n.hidden = true; return; } n.textContent = text; n.className = 'callnote' + (cls ? ' ' + cls : ''); n.hidden = false; }
@@ -177,24 +181,24 @@
     var c = store('kiro-t-call-' + t);
     if (!c || Date.now() - c.at > 35 * 60000) { callNote(''); return; }
     call({ action: 'call_status', id: c.id, key: callKey(t) }).then(function (s) {
-      if (s.status === 'open') { callNote('You asked for ' + CALL_WORD[s.kind] + '. The staff have been told.'); callT = setTimeout(function () { callWatch(t); }, 5000); }
-      else if (s.status === 'coming') { callNote((s.name || 'A waiter') + ' is coming to your table.', 'coming'); callT = setTimeout(function () { callWatch(t); }, 5000); }
+      if (s.status === 'open') { callNote(callAsked(s.kind, s.detail)); callT = setTimeout(function () { callWatch(t); }, 5000); }
+      else if (s.status === 'coming') { callNote((s.name || (s.kind === 'manager' ? 'The manager' : 'A waiter')) + ' is coming to your table' + (s.kind === 'bill' ? ' with your bill.' : '.'), 'coming'); callT = setTimeout(function () { callWatch(t); }, 5000); }
       else { store('kiro-t-call-' + t, null); callNote(s.status === 'done' ? '' : 'No one answered yet. Tap Call staff to ask again.', s.status === 'done' ? '' : 'gone'); }
     }).catch(function () { callT = setTimeout(function () { callWatch(t); }, 10000); });
   }
-  function callSend(kind) {
+  function callSend(kind, detail) {
     var t = token, btns = document.querySelectorAll('.cd-opt');
     Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
     $('cd-err').textContent = '';
-    call({ action: 'call', token: t, kind: kind, key: callKey(t) }).then(function (r) {
+    call(detail ? { action: 'call', token: t, kind: kind, detail: detail, key: callKey(t) } : { action: 'call', token: t, kind: kind, key: callKey(t) }).then(function (r) {
       store('kiro-t-call-' + t, { id: r.id, at: Date.now() });
       var dlg = $('call-dlg'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
-      callNote('You asked for ' + CALL_WORD[kind] + '. The staff have been told.');
+      callNote(callAsked(kind, detail));
       clearTimeout(callT); callT = setTimeout(function () { callWatch(t); }, 5000);
     }).catch(function (e) { $('cd-err').textContent = e.message; })
       .then(function () { Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); });
   }
-  function callOpen() { $('cd-err').textContent = ''; var dlg = $('call-dlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  function callOpen() { $('cd-err').textContent = ''; callStep('main'); var dlg = $('call-dlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
   window.__kiroCall = { watch: callWatch };
 
   function start() {
@@ -218,7 +222,10 @@
     $('go').addEventListener('click', openReview);
     $('rv-send').addEventListener('click', place);
     $('call-btn').addEventListener('click', callOpen);
-    Array.prototype.forEach.call(document.querySelectorAll('.cd-opt'), function (b) { b.addEventListener('click', function () { callSend(b.getAttribute('data-kind')); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.cd-opt'), function (b) { b.addEventListener('click', function () {
+      if (b.getAttribute('data-next')) { $('cd-err').textContent = ''; callStep(b.getAttribute('data-next')); return; }
+      callSend(b.getAttribute('data-kind'), b.getAttribute('data-detail') || undefined); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.cd-back'), function (b) { b.addEventListener('click', function () { callStep('main'); }); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && token) callWatch(token); });
     window.addEventListener('hashchange', start);
     start();

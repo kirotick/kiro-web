@@ -15,7 +15,7 @@ TOKEN = 'ABCDEFGHJKLMNPQRSTUV'
 CID = '9c0c3f1e-2222-4222-8222-222222222222'
 MENU = {'shop': 'Intlo Biryani', 'table': 'T4', 'area': 'Hall', 'mode': 'staff', 'payOnline': False, 'provider': None, 'pricesIncludeTax': False,
         'cats': [{'id': 'c1', 'name': 'Biryani'}], 'items': [{'id': 'i1', 'catId': 'c1', 'name': 'Veg Biryani', 'pricePaise': 25000, 'foodType': 'veg', 'variants': [], 'soldOut': False}]}
-S = {'status': 'open', 'name': None, 'kind': 'waiter', 'limit': False}
+S = {'status': 'open', 'name': None, 'kind': 'waiter', 'detail': None, 'limit': False}
 calls = []
 def api(route):
     if route.request.method == 'OPTIONS': return route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, content-type', 'Access-Control-Allow-Methods': 'POST'})
@@ -24,8 +24,8 @@ def api(route):
     if a == 'menu': return send(200, MENU)
     if a == 'call':
         if S['limit']: return send(429, {'error': 'You called several times just now. A waiter will come; please wait a moment.'})
-        S['kind'] = b.get('kind'); S['status'] = 'open'; return send(200, {'id': CID, 'kind': b.get('kind'), 'status': 'open', 'again': False})
-    if a == 'call_status': return send(200, {'id': CID, 'kind': S['kind'], 'status': S['status'], 'name': S['name']})
+        S['kind'] = b.get('kind'); S['detail'] = b.get('detail'); S['status'] = 'open'; return send(200, {'id': CID, 'kind': b.get('kind'), 'detail': b.get('detail'), 'status': 'open', 'again': False})
+    if a == 'call_status': return send(200, {'id': CID, 'kind': S['kind'], 'status': S['status'], 'detail': S['detail'], 'name': S['name']})
     return send(400, {'error': 'Unknown action.'})
 def serve(route):
     path = route.request.url.split('www.kirobill.com', 1)[1].split('#')[0].split('?')[0]
@@ -49,17 +49,23 @@ with sync_playwright() as p:
     bb = pg.locator('#call-btn').bounding_box()
     check('Call staff is a big enough tap target', bb and bb['height'] >= 44, bb)
     pg.click('#call-btn'); pg.wait_for_timeout(200)
-    check('three choices', pg.locator('.cd-opt').count() == 3 and 'Call a waiter' in pg.inner_text('#call-dlg') and 'Ask for the bill' in pg.inner_text('#call-dlg') and 'Water, please' in pg.inner_text('#call-dlg'))
-    pg.click('.cd-opt[data-kind=bill]'); pg.wait_for_timeout(400)
+    vis = pg.locator('#cd-main .cd-opt')
+    check('four choices', vis.count() == 4 and all(x in pg.inner_text('#cd-main') for x in ['Call a waiter', 'Water, please', 'Ask for the bill', 'Call the manager']))
+    pg.click('[data-next=bill]'); pg.wait_for_timeout(150)
+    check('bill asks how you will pay: UPI, card, cash', pg.locator('#cd-bill').is_visible() and pg.locator('#cd-main').is_hidden() and 'How will you pay' in pg.inner_text('#cd-h') and all(x in pg.inner_text('#cd-bill') for x in ['UPI', 'card', 'cash']))
+    check('no call sent before choosing how to pay', not last('call'))
+    pg.click('#cd-bill .cd-back'); pg.wait_for_timeout(150)
+    check('Back returns to the four choices', pg.locator('#cd-main').is_visible() and 'What do you need' in pg.inner_text('#cd-h'))
+    pg.click('[data-next=bill]'); pg.click('[data-kind=bill][data-detail=upi]'); pg.wait_for_timeout(400)
     c = last('call')
-    check('sends a bill call with the table code and a key', c and c[-1]['kind'] == 'bill' and c[-1]['token'] == TOKEN and 24 <= len(c[-1]['key']) <= 64)
+    check('sends a bill call, paying by UPI, with the table code and a key', c and c[-1]['kind'] == 'bill' and c[-1].get('detail') == 'upi' and c[-1]['token'] == TOKEN and 24 <= len(c[-1]['key']) <= 64, c[-1:] )
     check('dialog closes', not pg.locator('#call-dlg').evaluate('d=>d.open'))
-    check('note: you asked for the bill', 'You asked for the bill' in pg.inner_text('#call-note'))
+    check('note: you asked for the bill (paying by UPI)', 'the bill (paying by UPI)' in pg.inner_text('#call-note'), pg.inner_text('#call-note'))
     key1 = c[-1]['key']
     # Waiter taps I'm going.
     S['status'] = 'coming'; S['name'] = 'Ravi'
     pg.wait_for_timeout(5600)
-    check('note: Ravi is coming', 'Ravi is coming to your table' in pg.inner_text('#call-note'), pg.inner_text('#call-note'))
+    check('note: Ravi is coming with your bill', 'Ravi is coming to your table with your bill' in pg.inner_text('#call-note'), pg.inner_text('#call-note'))
     check('status check uses the same key', last('call_status') and last('call_status')[-1]['key'] == key1 and last('call_status')[-1]['id'] == CID)
     # Reload: still remembers the call.
     pg.reload(); pg.wait_for_timeout(900)
@@ -68,17 +74,27 @@ with sync_playwright() as p:
     S['status'] = 'done'; pg.wait_for_timeout(5600)
     check('after Done: note goes away', pg.locator('#call-note').is_hidden())
     # Second call reuses the same key for this table.
-    pg.click('#call-btn'); pg.click('.cd-opt[data-kind=water]'); pg.wait_for_timeout(400)
-    check('water call, same phone key', last('call')[-1]['kind'] == 'water' and last('call')[-1]['key'] == key1)
-    check('note: you asked for water', 'You asked for water' in pg.inner_text('#call-note'))
+    pg.click('#call-btn'); pg.wait_for_timeout(150)
+    check('dialog opens on the four choices again', pg.locator('#cd-main').is_visible())
+    pg.click('[data-next=water]'); pg.wait_for_timeout(150)
+    check('water asks which: normal, bottled, warm', 'Which water' in pg.inner_text('#cd-h') and all(x in pg.inner_text('#cd-water') for x in ['Normal', 'Bottled', 'Warm']))
+    pg.click('[data-kind=water][data-detail=bottle]'); pg.wait_for_timeout(400)
+    check('bottled water call, same phone key', last('call')[-1]['kind'] == 'water' and last('call')[-1].get('detail') == 'bottle' and last('call')[-1]['key'] == key1)
+    check('note: you asked for bottled water', 'You asked for bottled water' in pg.inner_text('#call-note'))
     # Timed out with no answer.
     S['status'] = 'expired'; pg.wait_for_timeout(5600)
     check('expired: says to ask again', 'ask again' in pg.inner_text('#call-note'))
     # Too many calls: plain words, dialog stays open.
     S['limit'] = True
-    pg.click('#call-btn'); pg.click('.cd-opt[data-kind=waiter]'); pg.wait_for_timeout(400)
+    pg.click('#call-btn'); pg.click('[data-kind=waiter]'); pg.wait_for_timeout(400)
     check('too many calls: plain message in the dialog', 'called several times' in pg.inner_text('#cd-err') and pg.locator('#call-dlg').evaluate('d=>d.open'))
     check('choices usable again after the error', not pg.locator('.cd-opt').first.is_disabled())
+    # Call the manager: no second step, no choice sent.
+    S['limit'] = False; pg.click('#cd-main [data-kind=manager]'); pg.wait_for_timeout(400)
+    check('manager call sent with no choice', last('call')[-1]['kind'] == 'manager' and 'detail' not in last('call')[-1])
+    check('note: you asked for the manager', 'You asked for the manager' in pg.inner_text('#call-note'))
+    S['status'] = 'coming'; S['name'] = None; pg.wait_for_timeout(5600)
+    check('note: The manager is coming (no name on record)', 'The manager is coming to your table.' in pg.inner_text('#call-note'), pg.inner_text('#call-note'))
     check('no page errors', not errs, errs[:3])
     check('no Content-Security-Policy blocks', not [m for m in csp if 'Content Security Policy' in m], csp[:3])
     # Dark mode keeps contrast on the button.
