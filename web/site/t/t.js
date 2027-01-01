@@ -127,7 +127,7 @@
     $('menu').textContent = ''; $('cats').hidden = true; $('bar').hidden = true; $('msg').hidden = true;
     var box = $('status'); box.hidden = false;
     if (!saved) { box.textContent = ''; box.appendChild(el('p', 'big no', 'This order was made on another phone.')); box.appendChild(el('p', 'sub', 'Ask the staff about your order.')); return; }
-    token = saved.token;
+    token = saved.token; callShow(token);
     clearTimeout(pollT);
     call({ action: 'status', id: id, key: saved.key }).then(function (s) { drawStatus(id, saved, s); }).catch(function (e) {
       box.textContent = ''; box.appendChild(el('p', 'big no', e.message));
@@ -166,6 +166,37 @@
     if (['placed', 'awaiting_payment', 'paid'].indexOf(s.status) >= 0) pollT = setTimeout(function () { showStatus(id); }, 4000);
   }
 
+  // Call staff (Stage 2, 1 Jan 2027; database 0035). One secret key per table on this phone, so asking again finds the
+  // same call. The note shows "called" → "<first name> is coming" → gone when the waiter taps Done (or it times out).
+  var CALL_WORD = { waiter: 'a waiter', bill: 'the bill', water: 'water' }, callT = null;
+  function callKey(t) { var k = store('kiro-t-ck-' + t); if (!k) { k = rnd(32); store('kiro-t-ck-' + t, k); } return k; }
+  function callShow(t) { if (!/^[2-9A-HJ-NP-Z]{20}$/.test(t || '')) return; $('call-btn').hidden = false; $('top').hidden = false; callWatch(t); }
+  function callNote(text, cls) { var n = $('call-note'); if (!text) { n.hidden = true; return; } n.textContent = text; n.className = 'callnote' + (cls ? ' ' + cls : ''); n.hidden = false; }
+  function callWatch(t) {
+    clearTimeout(callT);
+    var c = store('kiro-t-call-' + t);
+    if (!c || Date.now() - c.at > 35 * 60000) { callNote(''); return; }
+    call({ action: 'call_status', id: c.id, key: callKey(t) }).then(function (s) {
+      if (s.status === 'open') { callNote('You asked for ' + CALL_WORD[s.kind] + '. The staff have been told.'); callT = setTimeout(function () { callWatch(t); }, 5000); }
+      else if (s.status === 'coming') { callNote((s.name || 'A waiter') + ' is coming to your table.', 'coming'); callT = setTimeout(function () { callWatch(t); }, 5000); }
+      else { store('kiro-t-call-' + t, null); callNote(s.status === 'done' ? '' : 'No one answered yet. Tap Call staff to ask again.', s.status === 'done' ? '' : 'gone'); }
+    }).catch(function () { callT = setTimeout(function () { callWatch(t); }, 10000); });
+  }
+  function callSend(kind) {
+    var t = token, btns = document.querySelectorAll('.cd-opt');
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    $('cd-err').textContent = '';
+    call({ action: 'call', token: t, kind: kind, key: callKey(t) }).then(function (r) {
+      store('kiro-t-call-' + t, { id: r.id, at: Date.now() });
+      var dlg = $('call-dlg'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
+      callNote('You asked for ' + CALL_WORD[kind] + '. The staff have been told.');
+      clearTimeout(callT); callT = setTimeout(function () { callWatch(t); }, 5000);
+    }).catch(function (e) { $('cd-err').textContent = e.message; })
+      .then(function () { Array.prototype.forEach.call(btns, function (b) { b.disabled = false; }); });
+  }
+  function callOpen() { $('cd-err').textContent = ''; var dlg = $('call-dlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  window.__kiroCall = { watch: callWatch };
+
   function start() {
     clearTimeout(pollT);
     $('status').hidden = true;
@@ -178,6 +209,7 @@
       M = m; cart = {};
       $('top').hidden = false; $('shop').textContent = m.shop || ''; $('table').textContent = 'Table ' + m.table;
       document.title = (m.shop ? m.shop + ' · ' : '') + 'Table ' + m.table;
+      callShow(token);
       if (!m.items.length) { showMsg('The menu is empty right now. Please ask the staff.'); return; }
       renderMenu();
     }).catch(function (e) { if (e.shop) { $('top').hidden = false; $('shop').textContent = e.shop; } showMsg(e.message); });
@@ -185,6 +217,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     $('go').addEventListener('click', openReview);
     $('rv-send').addEventListener('click', place);
+    $('call-btn').addEventListener('click', callOpen);
+    Array.prototype.forEach.call(document.querySelectorAll('.cd-opt'), function (b) { b.addEventListener('click', function () { callSend(b.getAttribute('data-kind')); }); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && token) callWatch(token); });
     window.addEventListener('hashchange', start);
     start();
   });
