@@ -65,3 +65,26 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .gate.waiting { border-color: var(--amber); }
 .gate.denied { border-color: var(--line); color: var(--mute); }
 .gate-go { width: 100%; }
+/* Guest details (2 Jan 2027) */
+.guest { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 16px; margin: 16px 0; }
+.guest h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+.gs-sub { margin: 0 0 14px; color: var(--mute); }
+.gs-f { display: grid; gap: 6px; margin: 0 0 12px; font-weight: 700; border: 0; padding: 0; }
+.gs-f legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.gs-f input, .gs-bd select { font: inherit; font-weight: 500; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); width: 100%; }
+.gs-ph { position: relative; display: block; }
+.gs-cc { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--mute); }
+.gs-ph input { padding-left: 52px; }
+.gs-h { margin: -6px 0 12px; font-size: 14px; color: var(--mute); }
+.gs-bd { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.gs-bd legend { grid-column: 1 / -1; }
+.gs-bd select { margin: 0; }
+.gs-opt { font-weight: 500; color: var(--mute); }
+.gs-ok { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 6px; font-size: 15px; line-height: 1.4; }
+.gs-ok input { flex: none; width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--green); }
+.gs-go { justify-content: center; }
+.gs-code { font-size: 26px !important; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.gs-test { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 12px; border: 2px dashed var(--amber); color: var(--ink); font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+input:focus-visible, input[type=checkbox]:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.guest button { font-family: inherit; font-weight: 700; font-size: 17px; }
