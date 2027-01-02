@@ -106,18 +106,69 @@
       $('rv-total').textContent = money(q.total);
       $('rv-tax').textContent = (q.tax ? 'Includes ' + money(q.tax) + ' tax' : 'No tax') + (q.roundOff ? ', round-off ' + money(q.roundOff) : '') + '.';
       send.disabled = false; send.textContent = M.payOnline ? 'Pay ' + money(q.total) : 'Send order · ' + money(q.total);
+      reviewGate();
     }).catch(function (e) { if (n === quoteN) { $('rv-err').textContent = e.message; $('rv-tax').textContent = ''; } });
   }
+  // ---------- Secure table sessions (2 Jan 2027; database 0039) ----------
+  // When the restaurant checks phones, this phone must be allowed by the staff before it can order. The phone keeps its
+  // own random secret for this table (never shown); the server stores only a fingerprint of it. Closing the table at
+  // the end of the meal ends the secret's use; the next visit asks again.
+  var GATE = { state: 'none', by: null, t: null };
+  function devKey(t) { var k = store('kiro-t-dk-' + t); if (!k) { k = rnd(32); store('kiro-t-dk-' + t, k); } return k; }
+  function devLabel() {
+    var u = navigator.userAgent || '';
+    return /iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android phone' : /Macintosh|Windows|Linux/.test(u) ? 'Computer' : 'A phone';
+  }
+  function gateNeeded() { return !!(M && M.checkPhones) && GATE.state !== 'allowed'; }
+  function gateDraw() {
+    var g = $('gate'); if (!M || !M.checkPhones) { g.hidden = true; return; }
+    var t = $('gate-t'), b = $('gate-go'), st = GATE.state;
+    g.className = 'gate ' + st;
+    if (st === 'allowed') { g.hidden = true; return; }
+    g.hidden = false;
+    t.textContent = st === 'waiting' ? 'Waiting for the staff to allow this phone… Keep this page open.'
+      : st === 'denied' ? 'The staff did not allow this phone. Please ask them if you are at this table.'
+      : st === 'closed' ? 'This table was closed. To order again, tap Start ordering.'
+      : 'To order from your phone, tap Start ordering. The staff will allow your phone.';
+    b.hidden = st === 'waiting' || st === 'denied';
+  }
+  function gateSet(s) {
+    var st = !s || !s.check ? 'allowed' : s.device === 'allowed' && s.session === 'open' ? 'allowed' : s.device === 'waiting' ? 'waiting'
+      : s.device === 'denied' || s.device === 'revoked' ? 'denied' : s.session === 'closed' ? 'closed' : 'none';
+    var was = GATE.state; GATE.state = st; GATE.by = s && s.by;
+    gateDraw();
+    if (was === 'waiting' && st === 'allowed') callNote((GATE.by || 'The staff') + ' allowed this phone. You can order now.', 'coming');
+    clearTimeout(GATE.t);
+    if (st === 'waiting' || st === 'allowed') GATE.t = setTimeout(gateCheck, st === 'waiting' ? 4000 : 20000);
+    var send = $('rv-send'); if (send && $('review').open) reviewGate();
+  }
+  function gateCheck() {
+    if (!M || !M.checkPhones) return;
+    call({ action: 'join_status', token: token, device: devKey(token) }).then(gateSet).catch(function () { clearTimeout(GATE.t); GATE.t = setTimeout(gateCheck, 8000); });
+  }
+  function gateJoin() {
+    var b = $('gate-go'); b.disabled = true;
+    call({ action: 'join', token: token, device: devKey(token), label: devLabel() }).then(gateSet)
+      .catch(function (e) { $('gate-t').textContent = e.message; })
+      .then(function () { b.disabled = false; });
+  }
+  function reviewGate() {
+    var send = $('rv-send');
+    if (gateNeeded()) { send.disabled = GATE.state === 'waiting' || GATE.state === 'denied'; send.textContent = GATE.state === 'waiting' ? 'Waiting for the staff…' : 'Start ordering'; send.dataset.gate = '1'; }
+    else if (send.dataset.gate) { delete send.dataset.gate; openReview(); }
+  }
+
   function place() {
+    if (gateNeeded()) { if (GATE.state !== 'waiting' && GATE.state !== 'denied') gateJoin(); return; }
     var send = $('rv-send'); send.disabled = true;
     var key = rnd(32), idem = rnd(20);
-    call({ action: 'order', token: token, key: key, idem: idem, lines: picks(), note: $('rv-note').value.trim() }).then(function (r) {
+    call(Object.assign({ action: 'order', token: token, key: key, idem: idem, lines: picks(), note: $('rv-note').value.trim() }, M && M.checkPhones ? { device: devKey(token) } : {})).then(function (r) {
       store('kiro-t-' + r.id, { key: key, token: token, at: Date.now() });
       store('kiro-t-last', r.id);
       cart = {}; var dlg = $('review'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
       if (r.pay && r.pay.url) { location.href = r.pay.url; return; }
       location.hash = 'o=' + r.id;   // hashchange shows the order's status
-    }).catch(function (e) { $('rv-err').textContent = e.message; send.disabled = false; });
+    }).catch(function (e) { $('rv-err').textContent = e.message; send.disabled = false; if (M && M.checkPhones) gateCheck(); });
   }
 
   // After ordering: what is happening to my order. Checks every 4 seconds until it is settled.
@@ -210,7 +261,7 @@
     if (!/^[2-9A-HJ-NP-Z]{20}$/.test(token)) { showMsg('This QR code is not complete. Please scan the QR on your table again, or ask the staff.'); return; }
     showMsg('Opening the menu…');
     call({ action: 'menu', token: token }).then(function (m) {
-      M = m; cart = {};
+      M = m; cart = {}; GATE.state = 'none'; gateDraw(); if (M.checkPhones) gateCheck();
       $('top').hidden = false; $('shop').textContent = m.shop || ''; $('table').textContent = 'Table ' + m.table;
       document.title = (m.shop ? m.shop + ' · ' : '') + 'Table ' + m.table;
       callShow(token);
@@ -221,12 +272,13 @@
   document.addEventListener('DOMContentLoaded', function () {
     $('go').addEventListener('click', openReview);
     $('rv-send').addEventListener('click', place);
+    $('gate-go').addEventListener('click', gateJoin);
     $('call-btn').addEventListener('click', callOpen);
     Array.prototype.forEach.call(document.querySelectorAll('.cd-opt'), function (b) { b.addEventListener('click', function () {
       if (b.getAttribute('data-next')) { $('cd-err').textContent = ''; callStep(b.getAttribute('data-next')); return; }
       callSend(b.getAttribute('data-kind'), b.getAttribute('data-detail') || undefined); }); });
     Array.prototype.forEach.call(document.querySelectorAll('.cd-back'), function (b) { b.addEventListener('click', function () { callStep('main'); }); });
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && token) callWatch(token); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && token) { callWatch(token); if (M && M.checkPhones) gateCheck(); } });
     window.addEventListener('hashchange', start);
     start();
   });
