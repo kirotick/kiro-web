@@ -16,7 +16,7 @@
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function call(body) {
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Something went wrong. Please ask the staff.'); e.shop = j.shop; throw e; } return j; }); },
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || 'Something went wrong. Please ask the staff.'); e.shop = j.shop; e.wait = j.wait; e.left = j.left; throw e; } return j; }); },
         function () { throw new Error('No internet. Check your connection and try again.'); });
   }
   function hashParam(name) { var m = new RegExp('[#&]' + name + '=([^&]+)').exec(location.hash); return m ? decodeURIComponent(m[1]) : ''; }
@@ -121,7 +121,7 @@
   }
   function gateNeeded() { return !!(M && M.checkPhones) && GATE.state !== 'allowed'; }
   function gateDraw() {
-    var g = $('gate'); if (!M || !M.checkPhones) { g.hidden = true; return; }
+    var g = $('gate'); if (!M || !M.checkPhones || (M.askGuest && !GS.done)) { g.hidden = true; return; }
     var t = $('gate-t'), b = $('gate-go'), st = GATE.state;
     g.className = 'gate ' + st;
     if (st === 'allowed') { g.hidden = true; return; }
@@ -147,6 +147,7 @@
     call({ action: 'join_status', token: token, device: devKey(token) }).then(gateSet).catch(function () { clearTimeout(GATE.t); GATE.t = setTimeout(gateCheck, 8000); });
   }
   function gateJoin() {
+    if (M && M.askGuest && !GS.done) { gsCheck(); return; }
     var b = $('gate-go'); b.disabled = true;
     call({ action: 'join', token: token, device: devKey(token), label: devLabel() }).then(gateSet)
       .catch(function (e) { $('gate-t').textContent = e.message; })
@@ -162,13 +163,14 @@
     if (gateNeeded()) { if (GATE.state !== 'waiting' && GATE.state !== 'denied') gateJoin(); return; }
     var send = $('rv-send'); send.disabled = true;
     var key = rnd(32), idem = rnd(20);
-    call(Object.assign({ action: 'order', token: token, key: key, idem: idem, lines: picks(), note: $('rv-note').value.trim() }, M && M.checkPhones ? { device: devKey(token) } : {})).then(function (r) {
+    call(Object.assign({ action: 'order', token: token, key: key, idem: idem, lines: picks(), note: $('rv-note').value.trim() }, M && (M.checkPhones || M.askGuest) ? { device: devKey(token) } : {})).then(function (r) {
       store('kiro-t-' + r.id, { key: key, token: token, at: Date.now() });
       store('kiro-t-last', r.id);
       cart = {}; var dlg = $('review'); if (dlg.close) dlg.close(); else dlg.removeAttribute('open');
       if (r.pay && r.pay.url) { location.href = r.pay.url; return; }
       location.hash = 'o=' + r.id;   // hashchange shows the order's status
-    }).catch(function (e) { $('rv-err').textContent = e.message; send.disabled = false; if (M && M.checkPhones) gateCheck(); });
+    }).catch(function (e) { $('rv-err').textContent = e.message; send.disabled = false; if (M && M.checkPhones) gateCheck();
+      if (M && M.askGuest && /name and mobile/.test(e.message)) { var dl = $('review'); if (dl.close) dl.close(); gsCheck(); } });
   }
 
   // After ordering: what is happening to my order. Checks every 4 seconds until it is settled.
@@ -252,6 +254,88 @@
   function callOpen() { $('cd-err').textContent = ''; callStep('main'); var dlg = $('call-dlg'); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
   window.__kiroCall = { watch: callWatch };
 
+
+  // ---------- Guest details (2 Jan 2027, database 0040) ----------
+  // When the restaurant asks for them: name and mobile (required), birthday day + month (optional), and a consent
+  // tick, before the menu. With OTP on, a 6-digit code checks the number (by SMS; in test mode the staff tell it).
+  // The phone's own secret (the same as Start ordering) ties the details to this phone; the last details are kept
+  // on this phone only, to fill the form next time.
+  var GS = { done: true, otp: false, test: false, t: null };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function gsInit() {
+    var d = $('gs-day'), m = $('gs-month');
+    if (d.options.length < 2) { for (var i = 1; i <= 31; i++) { var o = el('option', null, String(i)); o.value = String(i); d.appendChild(o); } }
+    if (m.options.length < 2) MONTHS.forEach(function (n, i) { var o = el('option', null, n); o.value = String(i + 1); m.appendChild(o); });
+  }
+  function gsShow(which) {
+    var on = which !== 'none';
+    $('guest').hidden = !on; $('gs-form').hidden = which !== 'form'; $('gs-otp').hidden = which !== 'code';
+    $('menu').hidden = on; $('cats').hidden = on || !$('cats').childNodes.length; if (on) $('bar').hidden = true; else updateBar();
+    gateDraw();
+    if (which === 'form') { var f = $('gs-name'); if (f && !f.value) setTimeout(function () { try { f.focus(); } catch (e) {} }, 50); }
+    if (which === 'code') setTimeout(function () { try { $('gs-code').focus(); } catch (e) {} }, 50);
+  }
+  function gsFill() {
+    gsInit();
+    var last = store('kiro-t-guest') || {};
+    if (last.name && !$('gs-name').value) $('gs-name').value = last.name;
+    if (last.phone && !$('gs-phone').value) $('gs-phone').value = last.phone;
+    if (last.month && !$('gs-month').value) { $('gs-month').value = String(last.month); $('gs-day').value = String(last.day); }
+    $('gs-consent-t').textContent = 'I agree that ' + ((M && M.shop) || 'this restaurant') + ' keeps my name, mobile number and birthday for my orders and offers. I can ask them to delete it.';
+    $('gs-go').textContent = M && M.guestOtp ? 'Send code' : 'Continue';
+    $('gs-sub').textContent = M && M.guestOtp ? 'We will send a 6-digit code to your mobile. Then you can see the menu and order.' : 'Then you can see the menu and order.';
+  }
+  function gsCodeText(end, test) {
+    var p = $('gs-otp-t'); p.textContent = test ? '' : 'We sent it by SMS to the number ending ' + end + '.';
+    if (test) { p.appendChild(document.createTextNode('Number ending ' + end + '.')); p.appendChild(el('span', 'gs-test', 'Test mode: SMS is not switched on yet. Please ask the staff for your code.')); }
+  }
+  function gsAgainTimer(sec) {
+    var b = $('gs-again'); clearInterval(GS.t); var left = Math.max(0, sec | 0);
+    function tick() { b.disabled = left > 0; b.textContent = left > 0 ? 'Send again in ' + left + ' s' : 'Send again'; left--; if (left < -1) clearInterval(GS.t); }
+    tick(); GS.t = setInterval(tick, 1000);
+  }
+  function gsCheck() {
+    if (!M || !M.askGuest) { GS.done = true; gsShow('none'); return Promise.resolve(); }
+    return call({ action: 'guest_state', token: token, device: devKey(token) }).then(function (r) {
+      GS.done = !!r.done || !r.ask; GS.otp = !!r.otp; GS.test = !!r.test;
+      if (GS.done) { gsShow('none'); return; }
+      gsFill();
+      if (r.status === 'code_sent') { gsCodeText(r.phoneEnd || '', r.test); gsAgainTimer(r.wait || 0); gsShow('code'); }
+      else gsShow('form');
+    }).catch(function (e) { gsFill(); gsShow('form'); $('gs-err').textContent = e.message; });
+  }
+  function gsGive(ev) {
+    if (ev) ev.preventDefault();
+    var name = $('gs-name').value.trim(), phone = $('gs-phone').value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+    var m = $('gs-month').value, d = $('gs-day').value, err = $('gs-err');
+    err.textContent = '';
+    if (name.length < 2) { err.textContent = 'Please type your name.'; $('gs-name').focus(); return; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { err.textContent = 'Please type a 10-digit Indian mobile number.'; $('gs-phone').focus(); return; }
+    if (!!m !== !!d) { err.textContent = 'Pick both the day and the month of your birthday, or leave both empty.'; return; }
+    if (!$('gs-consent').checked) { err.textContent = 'Please tick the box to agree, so the restaurant can keep your details.'; $('gs-consent').focus(); return; }
+    var b = $('gs-go'); b.disabled = true;
+    var body = { action: 'guest_give', token: token, device: devKey(token), name: name, phone: phone, consent: true };
+    if (m && d) body.birthday = { month: +m, day: +d };
+    call(body).then(function (r) {
+      store('kiro-t-guest', { name: name, phone: phone, month: m ? +m : null, day: d ? +d : null });
+      if (r.done) { GS.done = true; gsShow('none'); if (M && M.checkPhones) gateCheck(); return; }
+      $('gs-code').value = ''; $('gs-otp-err').textContent = '';
+      gsCodeText(r.phoneEnd || phone.slice(-4), r.test); gsAgainTimer(30); gsShow('code');
+    }).catch(function (e) { err.textContent = e.message; if (e.wait) { gsCodeText(phone.slice(-4), GS.test); gsAgainTimer(e.wait); gsShow('code'); } })
+      .then(function () { b.disabled = false; });
+  }
+  function gsVerify(ev) {
+    if (ev) ev.preventDefault();
+    var code = $('gs-code').value.replace(/\D/g, ''), err = $('gs-otp-err');
+    err.textContent = '';
+    if (!/^\d{6}$/.test(code)) { err.textContent = 'Type the 6 digits of the code.'; $('gs-code').focus(); return; }
+    var b = $('gs-verify'); b.disabled = true;
+    call({ action: 'guest_verify', token: token, device: devKey(token), code: code }).then(function (r) {
+      if (r.done) { GS.done = true; clearInterval(GS.t); gsShow('none'); callNote('Thank you! Your number is checked. You can order now.', 'coming'); if (M && M.checkPhones) gateCheck(); }
+    }).catch(function (e) { err.textContent = e.message + (e.left != null ? ' (' + e.left + ' tries left)' : ''); $('gs-code').select(); })
+      .then(function () { b.disabled = false; });
+  }
+
   function start() {
     clearTimeout(pollT);
     $('status').hidden = true;
@@ -261,18 +345,24 @@
     if (!/^[2-9A-HJ-NP-Z]{20}$/.test(token)) { showMsg('This QR code is not complete. Please scan the QR on your table again, or ask the staff.'); return; }
     showMsg('Opening the menu…');
     call({ action: 'menu', token: token }).then(function (m) {
-      M = m; cart = {}; GATE.state = 'none'; gateDraw(); if (M.checkPhones) gateCheck();
+      M = m; cart = {}; GS.done = !m.askGuest; GATE.state = 'none'; gateDraw(); if (M.checkPhones) gateCheck();
       $('top').hidden = false; $('shop').textContent = m.shop || ''; $('table').textContent = 'Table ' + m.table;
       document.title = (m.shop ? m.shop + ' · ' : '') + 'Table ' + m.table;
       callShow(token);
       if (!m.items.length) { showMsg('The menu is empty right now. Please ask the staff.'); return; }
       renderMenu();
+      if (m.askGuest) { $('menu').hidden = true; $('cats').hidden = true; $('bar').hidden = true; }
+      gsCheck();
     }).catch(function (e) { if (e.shop) { $('top').hidden = false; $('shop').textContent = e.shop; } showMsg(e.message); });
   }
   document.addEventListener('DOMContentLoaded', function () {
     $('go').addEventListener('click', openReview);
     $('rv-send').addEventListener('click', place);
     $('gate-go').addEventListener('click', gateJoin);
+    $('gs-form').addEventListener('submit', gsGive);
+    $('gs-otp').addEventListener('submit', gsVerify);
+    $('gs-again').addEventListener('click', function () { gsShow('form'); gsGive(); });
+    $('gs-change').addEventListener('click', function () { clearInterval(GS.t); gsShow('form'); $('gs-phone').focus(); });
     $('call-btn').addEventListener('click', callOpen);
     Array.prototype.forEach.call(document.querySelectorAll('.cd-opt'), function (b) { b.addEventListener('click', function () {
       if (b.getAttribute('data-next')) { $('cd-err').textContent = ''; callStep(b.getAttribute('data-next')); return; }

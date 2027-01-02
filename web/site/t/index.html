@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Order at your table · KIRO</title>
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="t.css?v=4">
-<script src="t.js?v=4" defer></script>
+<link rel="stylesheet" href="t.css?v=5">
+<script src="t.js?v=5" defer></script>
 </head>
 <body>
 <!-- Table QR ordering (owner request 25 Dec 2026). The table's code comes after "#", so it never reaches any server log.
@@ -21,6 +21,33 @@
 </header>
 <main id="main" aria-live="polite">
   <p class="msg" id="msg">Opening the menu…</p>
+  <!-- Guest details (2 Jan 2027): name and mobile required, birthday (day and month) optional. The restaurant switches
+       this on. With OTP on, a 6-digit code checks the mobile number. -->
+  <section class="guest" id="guest" hidden aria-labelledby="gs-h">
+    <form id="gs-form" novalidate>
+      <h2 id="gs-h">Welcome! Tell us who you are</h2>
+      <p class="gs-sub" id="gs-sub">Then you can see the menu and order.</p>
+      <label class="gs-f" for="gs-name">Your name<input id="gs-name" name="name" autocomplete="name" maxlength="60" required></label>
+      <label class="gs-f" for="gs-phone">Mobile number
+        <span class="gs-ph"><span class="gs-cc" aria-hidden="true">+91</span><input id="gs-phone" name="tel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="17" required aria-describedby="gs-ph-h"></span></label>
+      <p class="gs-h" id="gs-ph-h">10 digits, starting with 6, 7, 8 or 9.</p>
+      <fieldset class="gs-f gs-bd"><legend>Birthday <span class="gs-opt">(optional)</span></legend>
+        <label class="sr" for="gs-day">Day</label><select id="gs-day"><option value="">Day</option></select>
+        <label class="sr" for="gs-month">Month</label><select id="gs-month"><option value="">Month</option></select></fieldset>
+      <label class="gs-ok"><input type="checkbox" id="gs-consent"><span id="gs-consent-t"></span></label>
+      <p class="err" id="gs-err" role="alert"></p>
+      <button class="go gs-go" id="gs-go" type="submit">Continue</button>
+    </form>
+    <form id="gs-otp" novalidate hidden>
+      <h2>Enter the 6-digit code</h2>
+      <p class="gs-sub" id="gs-otp-t"></p>
+      <label class="gs-f" for="gs-code">Code<input id="gs-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" class="gs-code"></label>
+      <p class="err" id="gs-otp-err" role="alert"></p>
+      <button class="go gs-go" id="gs-verify" type="submit">Check code</button>
+      <button class="ghost" id="gs-again" type="button">Send again</button>
+      <button class="ghost" id="gs-change" type="button">Change number</button>
+    </form>
+  </section>
   <nav class="cats" id="cats" aria-label="Menu sections" hidden></nav>
   <div id="menu"></div>
   <section class="status" id="status" hidden></section>
